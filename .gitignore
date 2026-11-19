@@ -31,3 +31,7 @@ yarn-error.log
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# The global excludes file ignores /.claude: the project rules and skills are versioned here.
+!/.claude/
+/.claude/settings.local.json
