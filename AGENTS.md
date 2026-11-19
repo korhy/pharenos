@@ -104,3 +104,16 @@ things up in the project instead of relying on memory:
 - Read the installed source and docblocks under `vendor/`.
 - Docs: https://symfony.com/doc/current/ (switch to the version matching
   `composer.json` if it differs).
+
+## Project documentation
+
+The functional and technical reference lives in `docs/` (written in French):
+
+- `docs/cahier-des-charges.md`: scope, roles, functional specifications, first-release
+  perimeter, technical constraints. Read the relevant section before building a feature.
+- `docs/modele-de-donnees.dbml`: logical data model. It must match the Doctrine entities.
+- `docs/adr/`: architecture decision records, one file per decision.
+
+Keep it current in the same commit as the code: a change to a business rule or to the
+scope updates the cahier des charges, a migration that adds, removes or changes a table
+or column updates the DBML file, and a structural technical choice gets an ADR.
