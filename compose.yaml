@@ -1,25 +1,102 @@
+# Local development stack — `make up` (= docker compose up -d --build) starts the whole project.
+# Production is NOT built from this file: Coolify runs the image built by CI (see docs/deploiement.md).
+#
+# Published ports are shifted (8092, 3308, 8084, 1027/8027) so this stack runs alongside the
+# other projects of the workspace. Per-developer overrides go in a git-ignored compose.local.yaml.
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/frankenphp/Dockerfile
+  restart: unless-stopped
+  volumes:
+    - ./:/app
+    - ./docker/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
+  environment: &app-env
+    APP_ENV: dev
+    APP_DEBUG: "1"
+    # Fixed (not ${...}): the containers talk to the `database` and `mailer` services by name.
+    # Compose auto-reads Symfony's host-oriented .env (127.0.0.1) for interpolation, so these
+    # must not be interpolated or the containers would inherit the host addresses.
+    DATABASE_URL: "mysql://root:root@database:3306/pharenos?serverVersion=11.8.2-MariaDB&charset=utf8mb4"
+    MAILER_DSN: "smtp://mailer:1025"
+  depends_on:
+    database:
+      condition: service_healthy
 
 services:
-###> doctrine/doctrine-bundle ###
-  database:
-    image: postgres:${POSTGRES_VERSION:-16}-alpine
+  # ─── FrankenPHP (PHP 8.5 + Caddy) — the Symfony app ─────────────────────────
+  frankenphp:
+    <<: *app
+    ports:
+      - "127.0.0.1:8092:80"
+
+  # ─── Messenger worker — emails, Stripe webhooks, scheduled tasks ────────────
+  # Same image as the app. Restarts every hour (--time-limit) to pick up code changes.
+  worker:
+    <<: *app
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-      # You should definitely change the password in production
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-!ChangeMe!}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-    healthcheck:
-      test: ["CMD", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
-      timeout: 5s
-      retries: 5
-      start_period: 60s
+      <<: *app-env
+      RUN_MIGRATIONS: "0"
+    command: ["php", "bin/console", "messenger:consume", "--all", "--exclude-receivers=failed", "--time-limit=3600", "-vv"]
+    depends_on:
+      frankenphp:
+        condition: service_started
+
+  # ─── Node 22 — Webpack Encore asset watcher ─────────────────────────────────
+  node:
+    image: node:22-bookworm-slim
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install && npm run watch"
     volumes:
-      - database_data:/var/lib/postgresql/data:rw
-      # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
-      # - ./docker/db/data:/var/lib/postgresql/data:rw
-###< doctrine/doctrine-bundle ###
+      - ./:/app
+      # Keep the container's Linux node_modules separate from the host's.
+      - node_modules_data:/app/node_modules
+    environment:
+      NODE_ENV: development
+
+  # ─── MariaDB 11.8 LTS — same engine in dev, CI and production (CDC §9) ──────
+  database:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: pharenos
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - database_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  # ─── Adminer — lightweight database web UI ──────────────────────────────────
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8084:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: database
+    depends_on:
+      - database
+
+  # ─── Stripe CLI — forwards test-mode webhooks to the app ────────────────────
+  # Opt-in: `make stripe-listen` (profile "stripe"). Needs STRIPE_SECRET_KEY (test key)
+  # in .env.local; copy the printed whsec_… into STRIPE_WEBHOOK_SECRET.
+  stripe:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    env_file:
+      - path: .env.local
+        required: false
+    entrypoint: ["sh", "-c", "exec stripe listen --api-key \"$$STRIPE_SECRET_KEY\" --forward-to http://frankenphp/webhook/stripe"]
+    depends_on:
+      - frankenphp
 
 volumes:
-###> doctrine/doctrine-bundle ###
   database_data:
-###< doctrine/doctrine-bundle ###
+  node_modules_data:

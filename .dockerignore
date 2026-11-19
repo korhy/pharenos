@@ -1,0 +1,19 @@
+# Keeps the build context small. vendor/ and node_modules/ are rebuilt inside the
+# image (Dockerfile.prod) or bind-mounted at runtime (dev).
+.git
+.github
+.idea
+.vscode
+.claude
+node_modules
+vendor
+public/build
+var/cache
+var/log
+var/sessions
+var/storage
+test-results
+playwright-report
+.env.local
+.env.*.local
+compose.local.yaml

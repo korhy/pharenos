@@ -1,0 +1,14 @@
+# FrankenPHP Caddyfile — LOCAL DEVELOPMENT only.
+# Mounted into the container at /etc/frankenphp/Caddyfile by compose.yaml.
+{
+	frankenphp
+	order php_server before file_server
+	# Plain HTTP on :80 in development — no automatic HTTPS.
+	auto_https off
+}
+
+:80 {
+	root * /app/public
+	encode zstd gzip
+	php_server
+}
