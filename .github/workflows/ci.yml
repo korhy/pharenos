@@ -1,0 +1,265 @@
+name: CI
+
+# Every push to main and every pull request runs the full gate; merging is blocked
+# when a job fails (branch protection on main). A green push on main then builds the
+# production image and redeploys the preproduction.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PHP_VERSION: '8.5'
+  NODE_VERSION: '22'
+  REGISTRY: ghcr.io
+  # Same engine as dev and production (CDC §9). The test env suffixes the name with _test.
+  DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/pharenos?serverVersion=11.8.2-MariaDB&charset=utf8mb4'
+
+jobs:
+  php-cs-fixer:
+    name: PHP-CS-Fixer (@Symfony)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+      - name: Run PHP-CS-Fixer
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+  twig-cs-fixer:
+    name: Twig-CS-Fixer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+      - name: Run Twig-CS-Fixer
+        run: vendor/bin/twig-cs-fixer lint
+
+  javascript:
+    name: ESLint + Prettier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+      # Symfony UX packages are npm deps wired as file:vendor/…, so vendor/ must exist.
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install JS dependencies
+        run: npm ci
+      - name: Run ESLint
+        run: node_modules/.bin/eslint assets
+      - name: Run Prettier
+        run: node_modules/.bin/prettier --check "assets/**/*.{js,css}"
+
+  static:
+    name: PHPStan + Symfony linters + audits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+      - name: Warm the dev container (read by phpstan-symfony)
+        run: php bin/console cache:warmup --env=dev
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Symfony linters
+        run: |
+          php bin/console lint:twig templates
+          php bin/console lint:yaml config --parse-tags
+          php bin/console lint:container
+          php bin/console doctrine:schema:validate --skip-sync
+      - name: Composer audit
+        run: composer audit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+  tests:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+      # Migrations, not schema:create: the CI builds the schema exactly like production.
+      - name: Create the test database and run migrations
+        run: |
+          php bin/console doctrine:database:create --if-not-exists --env=test
+          php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=test
+          php bin/console doctrine:schema:validate --env=test
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit
+
+  e2e:
+    name: Playwright (E2E)
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    env:
+      APP_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+          tools: composer:v2, symfony-cli
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install JS dependencies
+        run: npm ci
+      # Production build: the E2E suite runs against an app built like production (CDC §9).
+      - name: Build assets (production)
+        run: npm run build
+      - name: Create the test database, run migrations, load fixtures
+        run: |
+          php bin/console doctrine:database:create --if-not-exists --env=test
+          php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --env=test
+          php bin/console doctrine:fixtures:load --no-interaction --env=test
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-shell-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright headless shell
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium-headless-shell
+          else
+            npx playwright install --with-deps --only-shell chromium
+          fi
+      - name: Run Playwright tests
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # ─── Continuous deployment ────────────────────────────────────────────────
+  # Build & push the production image to GHCR, tagged `latest` and the commit SHA.
+  # Runs ONLY on push to main and ONLY once every check above is green, so a broken
+  # commit never produces a `latest` image. Coolify pulls it — see docs/deploiement.md.
+  build-images:
+    name: Build & Push Image (GHCR)
+    needs: [php-cs-fixer, twig-cs-fixer, javascript, static, tests, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/frankenphp
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=,format=long
+      - name: Build & Push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/frankenphp/Dockerfile.prod
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=frankenphp
+          cache-to: type=gha,mode=max,scope=frankenphp
+
+  # Preproduction follows main: Coolify is told to pull `latest` and redeploy (app + worker).
+  # Skipped (not failed) until the COOLIFY_* secrets are configured.
+  deploy-preprod:
+    name: Deploy preproduction (Coolify)
+    needs: [build-images]
+    runs-on: ubuntu-latest
+    environment: preprod
+    steps:
+      - name: Trigger the Coolify deployment
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK_PREPROD }}
+        run: |
+          if [ -z "$COOLIFY_WEBHOOK" ] || [ -z "$COOLIFY_TOKEN" ]; then
+            echo "::warning::COOLIFY_WEBHOOK_PREPROD / COOLIFY_TOKEN not set — redeploy manually in Coolify."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_WEBHOOK"

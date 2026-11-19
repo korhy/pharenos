@@ -1,6 +1,8 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import 'tw-animate-css';
-/* Explicit sources: the utility classes live in the Twig templates and in PHP
+/* Auto-detection is off (source(none)): in the Docker build stage there is no
+   .gitignore, so Tailwind would scan vendor/ and node_modules/ (300+ KB of CSS).
+   Explicit sources: the utility classes live in the Twig templates and in PHP
    Form field attrs (src/Form). Declaring them makes the purge deterministic —
    and both trees are copied into the assets build stage (docker/frankenphp/Dockerfile.prod). */
 @source '../../templates';
