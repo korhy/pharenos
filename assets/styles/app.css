@@ -1,3 +1,91 @@
-body {
-    background-color: skyblue;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+/* Explicit sources: the utility classes live in the Twig templates and in PHP
+   Form field attrs (src/Form). Declaring them makes the purge deterministic —
+   and both trees are copied into the assets build stage (docker/frankenphp/Dockerfile.prod). */
+@source '../../templates';
+@source '../../src';
+@source not "../../public";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   shadcn (Symfony UX Toolkit) theme — required by the shadcn components.
+   Values come from the Figma colour variables (collection « Pharenos »),
+   listed in docs/cahier-des-charges.md §4. Rebrand by editing :root, never
+   the components. Light theme only (dark theme is a bonus, CDC §10).
+   ───────────────────────────────────────────────────────────────────────── */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* shadcn semantic tokens */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    /* Pharenos-specific tokens (same names as in Figma) */
+    --color-bg: var(--background);
+    --color-fg: var(--foreground);
+    --color-muted-fg: var(--muted-foreground);
+    --color-primary-fg: var(--primary-foreground);
+    --color-primary-soft: var(--primary-soft);
+    --color-primary-strong: var(--primary-strong);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+    --background: #ffffff; /* bg */
+    --foreground: #18181b; /* fg */
+    --card: #ffffff;
+    --card-foreground: #18181b;
+    --popover: #ffffff;
+    --popover-foreground: #18181b;
+    --muted: #f4f4f5; /* muted */
+    --muted-foreground: #71717a; /* muted-fg */
+    --border: #e4e4e7; /* border */
+    --input: #e4e4e7;
+    --ring: #4f6b3c;
+    /* Button text on primary is very dark green, not white: white fails AA on #7D9C65. */
+    --primary: #7d9c65; /* primary */
+    --primary-foreground: #17210f; /* primary-fg */
+    --primary-soft: #eef3ea; /* primary-soft */
+    --primary-strong: #4f6b3c; /* primary-strong */
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+    --accent: #eef3ea;
+    --accent-foreground: #17210f;
+    --destructive: #b93636; /* destructive */
+    --warning: #b45309; /* warning */
+    --warning-soft: #fef3c7; /* warning-soft */
+    --radius: 0.625rem;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+    }
 }
