@@ -1,0 +1,42 @@
+#!/bin/sh
+# Pre-commit gate (CDC §9): runs the linters on the staged files only.
+# Installed by `make hooks` (git config core.hooksPath tools/git-hooks).
+# Bypass in an emergency with `git commit --no-verify` — the CI runs the same checks anyway.
+set -e
+
+staged() {
+	git diff --cached --name-only --diff-filter=ACMR | grep -E "$1" || true
+}
+
+PHP_FILES=$(staged '\.php$')
+TWIG_FILES=$(staged '\.twig$')
+ASSET_FILES=$(staged '^assets/.*\.(js|css)$')
+YAML_FILES=$(staged '^config/.*\.ya?ml$')
+
+if [ -n "$PHP_FILES" ]; then
+	echo "[pre-commit] PHP-CS-Fixer"
+	# shellcheck disable=SC2086
+	vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php --path-mode=intersection $PHP_FILES
+fi
+
+if [ -n "$TWIG_FILES" ]; then
+	echo "[pre-commit] Twig-CS-Fixer"
+	# shellcheck disable=SC2086
+	vendor/bin/twig-cs-fixer lint $TWIG_FILES
+fi
+
+if [ -n "$ASSET_FILES" ]; then
+	echo "[pre-commit] ESLint + Prettier"
+	# shellcheck disable=SC2086
+	node_modules/.bin/eslint --no-warn-ignored $ASSET_FILES
+	# shellcheck disable=SC2086
+	node_modules/.bin/prettier --check $ASSET_FILES
+fi
+
+if [ -n "$YAML_FILES" ]; then
+	echo "[pre-commit] lint:yaml"
+	# shellcheck disable=SC2086
+	php bin/console lint:yaml --parse-tags $YAML_FILES
+fi
+
+echo "[pre-commit] OK"

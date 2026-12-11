@@ -1,0 +1,255 @@
+// Pharenos — modèle logique de données
+// À ouvrir dans https://dbdiagram.io (coller le contenu) ou à importer dans drawDB.
+
+Project pharenos {
+  database_type: 'MySQL'
+  Note: 'Plateforme de ramassage à domicile d’appareils électroniques'
+}
+
+Enum user_status {
+  active
+  suspended
+  anonymized
+}
+
+Enum collector_status {
+  pending
+  approved
+  rejected
+}
+
+Enum vehicle_type {
+  cargo_bike
+  car
+  van
+}
+
+Enum collection_point_type {
+  dechetterie
+  recycling_center
+  drop_off_point
+}
+
+Enum pickup_status {
+  draft
+  published
+  accepted
+  collected
+  deposited
+  closed
+  cancelled
+  expired
+}
+
+Enum item_condition {
+  working
+  out_of_order
+}
+
+Enum payment_status {
+  pending
+  paid
+  transferred
+  refunded
+}
+
+Enum report_status {
+  open
+  in_progress
+  resolved
+}
+
+Table user {
+  id int [pk, increment]
+  email varchar(180) [not null, unique]
+  password varchar(255) [not null]
+  roles json [not null]
+  first_name varchar(100) [not null]
+  last_name varchar(100) [not null]
+  phone varchar(20)
+  is_verified boolean [not null, default: false]
+  status user_status [not null, default: 'active']
+  created_at datetime [not null]
+  last_login_at datetime
+}
+
+Table collector_profile {
+  id int [pk, increment]
+  user_id int [not null, unique]
+  validated_by_id int
+  status collector_status [not null, default: 'pending']
+  siret varchar(14) [not null]
+  vehicle_type vehicle_type [not null]
+  radius_km smallint [not null]
+  base_city varchar(120) [not null]
+  base_latitude decimal(10,7) [not null]
+  base_longitude decimal(10,7) [not null]
+  payment_account_id varchar(255)
+  payouts_enabled boolean [not null, default: false]
+  validated_at datetime
+
+  indexes {
+    status
+    (base_latitude, base_longitude)
+  }
+}
+
+Table address {
+  id int [pk, increment]
+  user_id int [not null]
+  label varchar(60) [not null]
+  street varchar(255) [not null]
+  postal_code varchar(10) [not null]
+  city varchar(120) [not null]
+  latitude decimal(10,7) [not null]
+  longitude decimal(10,7) [not null]
+  access_info varchar(255)
+}
+
+Table device_category {
+  id int [pk, increment]
+  name varchar(100) [not null, unique]
+  description text
+  price_cents int [not null]
+  is_bulky boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+}
+
+Table collection_point {
+  id int [pk, increment]
+  name varchar(150) [not null]
+  type collection_point_type [not null]
+  street varchar(255) [not null]
+  postal_code varchar(10) [not null]
+  city varchar(120) [not null]
+  latitude decimal(10,7) [not null]
+  longitude decimal(10,7) [not null]
+  opening_hours varchar(255)
+  source varchar(100)
+  is_active boolean [not null, default: true]
+
+  indexes {
+    (latitude, longitude)
+    is_active
+  }
+}
+
+Table collection_point_device_category {
+  collection_point_id int [not null]
+  device_category_id int [not null]
+
+  indexes {
+    (collection_point_id, device_category_id) [pk]
+  }
+
+  Note: 'Catégories acceptées par chaque point de collecte'
+}
+
+Table pickup_request {
+  id int [pk, increment]
+  reference varchar(20) [not null, unique]
+  requester_id int [not null]
+  collector_id int [note: 'Nul tant que la demande n’est pas acceptée']
+  address_id int [note: 'Adresse d’origine du carnet ; nul si elle a été supprimée']
+  collection_point_id int [note: 'Nul avant le dépôt']
+  status pickup_status [not null, default: 'draft']
+  street varchar(255) [not null, note: 'Copie de l’adresse à la publication']
+  postal_code varchar(10) [not null]
+  city varchar(120) [not null]
+  latitude decimal(10,7) [not null]
+  longitude decimal(10,7) [not null]
+  access_info varchar(255)
+  contact_phone varchar(20)
+  comment text
+  handover_code varchar(255) [note: 'Code de remise, haché']
+  deposit_proof_file varchar(255)
+  created_at datetime [not null]
+  accepted_at datetime
+  collected_at datetime
+  deposited_at datetime
+  closed_at datetime
+  cancelled_at datetime
+  cancel_reason varchar(255)
+
+  indexes {
+    status
+    (latitude, longitude)
+    created_at
+  }
+}
+
+Table pickup_item {
+  id int [pk, increment]
+  pickup_request_id int [not null]
+  device_category_id int [not null]
+  label varchar(150) [not null]
+  quantity smallint [not null, default: 1]
+  condition item_condition [not null]
+  unit_price_cents int [not null, note: 'Prix figé à la publication']
+  photo_file varchar(255)
+}
+
+Table availability_slot {
+  id int [pk, increment]
+  pickup_request_id int [not null]
+  start_at datetime [not null]
+  end_at datetime [not null]
+  is_selected boolean [not null, default: false]
+}
+
+Table status_history {
+  id int [pk, increment]
+  pickup_request_id int [not null]
+  actor_id int [note: 'Nul pour une transition automatique']
+  from_status pickup_status
+  to_status pickup_status [not null]
+  created_at datetime [not null]
+}
+
+Table payment {
+  id int [pk, increment]
+  pickup_request_id int [not null, unique]
+  amount_cents int [not null]
+  platform_fee_cents int [not null]
+  collector_amount_cents int [not null]
+  currency char(3) [not null, default: 'EUR']
+  status payment_status [not null, default: 'pending']
+  checkout_session_id varchar(255) [unique]
+  payment_intent_id varchar(255) [unique]
+  transfer_id varchar(255) [unique]
+  refund_id varchar(255) [unique]
+  paid_at datetime
+  transferred_at datetime
+  refunded_at datetime
+}
+
+Table report {
+  id int [pk, increment]
+  pickup_request_id int [not null]
+  author_id int [not null]
+  handled_by_id int
+  reason varchar(150) [not null]
+  description text [not null]
+  status report_status [not null, default: 'open']
+  created_at datetime [not null]
+  resolved_at datetime
+}
+
+Ref: collector_profile.user_id - user.id
+Ref: collector_profile.validated_by_id > user.id
+Ref: address.user_id > user.id
+Ref: collection_point_device_category.collection_point_id > collection_point.id
+Ref: collection_point_device_category.device_category_id > device_category.id
+Ref: pickup_request.requester_id > user.id
+Ref: pickup_request.collector_id > user.id
+Ref: pickup_request.address_id > address.id
+Ref: pickup_request.collection_point_id > collection_point.id
+Ref: pickup_item.pickup_request_id > pickup_request.id
+Ref: pickup_item.device_category_id > device_category.id
+Ref: availability_slot.pickup_request_id > pickup_request.id
+Ref: status_history.pickup_request_id > pickup_request.id
+Ref: status_history.actor_id > user.id
+Ref: payment.pickup_request_id - pickup_request.id
+Ref: report.pickup_request_id > pickup_request.id
+Ref: report.author_id > user.id
+Ref: report.handled_by_id > user.id

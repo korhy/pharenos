@@ -1,0 +1,16 @@
+# Static analysis (CDC §9: "PHPStan, niveau élevé dès le départ").
+# Symfony & Doctrine extensions are registered by phpstan/extension-installer.
+parameters:
+    level: 8
+    paths:
+        - bin/
+        - config/
+        - public/
+        - src/
+        - tests/
+    excludePaths:
+        - config/reference.php
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php

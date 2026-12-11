@@ -1,0 +1,48 @@
+# Workflow d'une demande de ramassage
+
+Description technique du cycle de vie (livrable du cahier des charges, §8). La règle métier est dans
+le [cahier des charges §7](cahier-des-charges.md#cycle-de-vie-dune-demande) ; les règles de code dans
+`.claude/rules/technical/workflow-messenger.md`.
+
+## Machine à états
+
+Composant Symfony Workflow, `state_machine` nommée `pickup_request`, marquage porté par la propriété
+`status` (énumération `PickupStatus`).
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> published: publish (webhook paiement confirmé)
+  published --> accepted: accept (collecteur)
+  accepted --> published: withdraw (collecteur)
+  accepted --> collected: confirm_handover (code de remise)
+  collected --> deposited: declare_deposit (point + photo)
+  deposited --> closed: close (particulier ou 7 jours)
+  published --> expired: expire (30 jours)
+  published --> cancelled: cancel
+  accepted --> cancelled: cancel
+  closed --> [*]
+  cancelled --> [*]
+  expired --> [*]
+```
+
+| Transition | Déclencheur | Gardes | Effets (via Messenger) |
+|---|---|---|---|
+| `publish` | Webhook `checkout.session.completed` | Paiement confirmé | Référence et date de publication, email de reçu |
+| `accept` | Collecteur validé | Voter `ACCEPT`, pas sa propre demande, moins de 3 demandes en cours, verrou en base | Créneau retenu, code de remise généré, email au particulier |
+| `withdraw` | Collecteur | Avant la collecte | Email au particulier |
+| `confirm_handover` | Collecteur | Code correct (5 essais, puis blocage et signalement) | Email au particulier |
+| `declare_deposit` | Collecteur | Point acceptant toutes les catégories, photo de preuve | Email au particulier |
+| `close` | Particulier, ou Scheduler à J+7 | Aucun signalement ouvert, compte collecteur apte aux versements | Transfert Stripe, masquage des coordonnées |
+| `cancel` | Particulier ou administrateur | Avant `collected` | Remboursement intégral, email au collecteur éventuel |
+| `expire` | Scheduler à J+30 | Toujours `published` | Remboursement intégral, email au particulier |
+
+Chaque transition écrit une ligne dans `status_history` (auteur nul pour le Scheduler).
+
+## Tâches planifiées
+
+Symfony Scheduler, consommé par le worker Messenger : expiration des demandes publiées depuis plus
+de 30 jours, clôture automatique des demandes déposées depuis plus de 7 jours sans signalement ouvert.
+
+> Ce document est à compléter au fil de l'implémentation (noms définitifs des messages, des
+> listeners et des gardes).

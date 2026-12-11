@@ -1,0 +1,49 @@
+name: Release
+
+# Production is promoted, never rebuilt: pushing a tag vX.Y.Z on a commit of main
+# re-tags the image CI already built and tested for that exact commit (vX.Y.Z + prod),
+# then asks Coolify to redeploy production (app + worker), which pulls `prod`.
+#
+#   git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}/frankenphp
+
+jobs:
+  promote:
+    name: Promote image to production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Fails if CI never built this commit (not on main, or CI red) — which is the point.
+      - name: Re-tag the tested image
+        run: |
+          docker buildx imagetools create \
+            --tag "$IMAGE:${GITHUB_REF_NAME}" \
+            --tag "$IMAGE:prod" \
+            "$IMAGE:${GITHUB_SHA}"
+      - name: Trigger the Coolify deployment
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK_PROD }}
+        run: |
+          if [ -z "$COOLIFY_WEBHOOK" ] || [ -z "$COOLIFY_TOKEN" ]; then
+            echo "::warning::COOLIFY_WEBHOOK_PROD / COOLIFY_TOKEN not set — redeploy manually in Coolify."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_WEBHOOK"

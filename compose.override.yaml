@@ -1,17 +1,14 @@
 
 services:
-###> doctrine/doctrine-bundle ###
-  database:
-    ports:
-      - "5432"
-###< doctrine/doctrine-bundle ###
-
 ###> symfony/mailer ###
   mailer:
     image: axllent/mailpit
+    # Host-mapped so both run modes reach it: the containers via `mailer:1025`
+    # (see MAILER_DSN in compose.yaml) and a host-run `symfony server` via 127.0.0.1:1027.
+    # Web UI to read caught emails: http://localhost:8027
     ports:
-      - "1025"
-      - "8025"
+      - "127.0.0.1:1027:1025"
+      - "127.0.0.1:8027:8025"
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
