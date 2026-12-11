@@ -133,6 +133,15 @@ jobs:
           tools: composer:v2
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+      # Functional tests render base.html.twig, whose Encore tags need public/build/entrypoints.json.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install JS dependencies
+        run: npm ci
+      - name: Build assets
+        run: npm run build
       # Migrations, not schema:create: the CI builds the schema exactly like production.
       - name: Create the test database and run migrations
         run: |
