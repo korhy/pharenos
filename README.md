@@ -109,9 +109,9 @@ Le dépôt est configuré pour [Claude Code](https://claude.com/claude-code) (`C
 
 | Commande | Rôle |
 |---|---|
-| `/spec-feature` | Workflow spec-driven (`spec.md` → `plan.md` → `tasks.md`) pour une fonctionnalité non triviale |
-| `/new-feature` | Générer un CRUD complet (entité → migration → listing → formulaire → menu) |
-| `/make-listing` | Générer un listing paginé et filtrable pour une entité existante |
+| `/feature` | Cycle complet d'une fonctionnalité : spec → plan → plan de tests → tests rouges → code → revue → PR, via cinq agents (`test-planner`, `test-writer`, `coder`, `reviewer`, `pr-opener`) ; tout est consigné dans `docs/specs/NNN-slug/` |
+| `/new-feature` | Recette de CRUD complet (entité → migration → listing → formulaire → menu), appliquée par `/feature` |
+| `/make-listing` | Recette de listing paginé et filtrable, appliquée par `/feature` |
 | `/new-adr` | Consigner une décision d'architecture dans `docs/adr/` |
 | `/audit-existing` | Auditer le code vis-à-vis des normes |
 

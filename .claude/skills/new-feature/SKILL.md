@@ -1,6 +1,6 @@
 ---
 name: new-feature
-description: Scaffold a complete CRUD feature (entity, enum, repository, migration, DBML, form, controller, paginated listing in a Turbo Frame, templates, translations, navigation entry, tests) following the Pharenos conventions. Typically for admin referentials (categories, collection points). Use when the user asks to create a new section, CRUD, listing + form for an entity, or "/new-feature".
+description: Recipe for a complete CRUD (entity, enum, repository, migration, DBML, form, controller, paginated listing in a Turbo Frame, templates, translations, navigation entry, tests) following the Pharenos conventions. Typically for admin referentials (categories, collection points). Applied by the coder when a /feature plan points to it; call it directly only for a quick scaffold outside the pipeline, or "/new-feature".
 ---
 
 # /new-feature — CRUD scaffolding
@@ -8,7 +8,11 @@ description: Scaffold a complete CRUD feature (entity, enum, repository, migrati
 Generate a consistent CRUD for an entity. This is **plain Symfony CRUD**: Turbo Drive request /
 redirect, listing in a Turbo Frame with KnpPaginator + the shadcn `Table`, shadcn `Dialog` for the
 delete confirmation. Anything with a lifecycle, a payment or real business workflow is **not** a CRUD
-→ use `/spec-feature`.
+→ use `/feature` with a full spec.
+
+**Inside `/feature`** this file is a recipe: the coder applies Steps 0, 2 and 4 to what the plan
+scoped; inputs (Step 1) come from `spec.md` / `plan.md`, and tests (Step 3) were already written by
+test-writer from `test-plan.md`. **Called directly** (outside the pipeline), every step applies.
 
 **Reference implementation**: the first CRUD built with this skill (planned: admin
 `DeviceCategory`, CDC §7 IV.E) becomes the pattern to mirror. Until it exists, follow the steps

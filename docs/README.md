@@ -8,7 +8,7 @@
 | [deploiement.md](deploiement.md) | Environnement Docker, CI/CD, préproduction et production Coolify |
 | [Maquettes Figma](https://www.figma.com/design/IB5yYuLvuuqoe8WRBBlmDx) | 64 écrans, composants et jetons de couleur |
 | `adr/` | Décisions d'architecture, une par fichier |
-| `specs/` | Spécifications de fonctionnalités (`/spec-feature`) : `spec.md`, `plan.md`, `tasks.md` |
+| `specs/` | Une fonctionnalité par dossier (`/feature`) : `spec.md`, `plan.md`, `test-plan.md` |
 
 ## Décisions d'architecture
 

@@ -7,7 +7,7 @@ description: Audit the existing codebase against the project standards (English 
 
 Produce a prioritized, evidence-based report of where the current code diverges from this project's
 standards, and what to redo vs keep. **This skill does not implement anything** — it inventories and
-recommends; fixes go through `/new-feature`, `/make-listing`, `/spec-feature` or manual work.
+recommends; fixes go through `/feature` or manual work.
 
 ## Constitution = the standards to audit against
 `CLAUDE.md` + `.claude/rules/**`. The audit dimensions:
@@ -61,7 +61,7 @@ Write a committed report (create `docs/audit/` if missing):
 
 - **Summary**: counts per dimension, top risks, top quick wins.
 - **Findings table**: `# | dimension | file:line | issue | classification | effort | recommended skill`
-  (e.g. → `/spec-feature`, `/new-feature`, manual). Most impactful first.
+  (e.g. → `/feature`, manual). Most impactful first.
 - **Suggested migration order**: primitives/components first (unblocks the rest), then screens, then
   cleanups. Call out anything that **blocks** others (e.g. a shared component still non-shadcn).
 - **Explicitly "keep"** list — so the team knows what was reviewed and deliberately left alone.
