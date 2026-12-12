@@ -9,7 +9,7 @@ paths:
 # Payments — Stripe Connect
 
 > Source: CDC §9 « Paiement » and ADR 0004. **Any payment-related change is non-trivial → use
-> `/spec-feature`.**
+> `/feature` (full spec).**
 
 ## Model: separate charges and transfers
 The requester pays the **platform** at publication (Stripe Checkout, hosted page). The collector's

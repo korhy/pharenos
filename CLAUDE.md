@@ -58,24 +58,39 @@ only when relevant.
 
 ---
 
-## 🤖 Skills
+## 🤖 Feature lifecycle, skills and agents
+
+**`/feature <need | #issue>` is the single entry point for building a feature.** The main session
+writes the spec and the plan with you, then delegates to the agents in `.claude/agents/`:
+
+```
+0. setup         issue, branch feat/<slug>, folder docs/specs/NNN-slug/
+1. spec.md       what & why, no tech                         ⏸ clarify every [NEEDS CLARIFICATION]
+2. plan.md       how — V1-scope gate, conformance gate, ADR   ⏸ approval
+3. test-planner  → test-plan.md (incl. testing.md's required tests)   ⏸ approval
+4. test-writer   → failing tests in tests/Unit, tests/Functional, tests/e2e
+5. coder         → code until make lint-all / phpunit / e2e pass; DBML, CDC, ADR updated
+                   (a hook blocks or undoes any change to tests/, docs/specs/, runner configs)
+6. reviewer      → APPROVED / CHANGES_REQUESTED (max 3 rounds, then back to you)
+7. consistency   spec ↔ plan ↔ test-plan ↔ code
+8. pr-opener     → commit (English, Closes #N), push, PR. Never merges.
+```
+
+Trivial changes (a typo, a one-file fix with its test) skip the pipeline.
 
 ```
 .claude/skills/
-├── spec-feature/SKILL.md     # /spec-feature — spec-driven workflow for non-trivial features
-├── new-feature/SKILL.md      # /new-feature — full CRUD (entity → migration → listing → form → nav)
-├── make-listing/SKILL.md     # /make-listing — paginated, filterable listing in a Turbo Frame
+├── feature/SKILL.md          # /feature — the lifecycle above
+├── new-feature/SKILL.md      # recipe: full CRUD (entity → migration → listing → form → nav)
+├── make-listing/SKILL.md     # recipe: paginated, filterable listing in a Turbo Frame
 ├── new-adr/SKILL.md          # /new-adr — record an architecture decision in docs/adr/
 ├── audit-existing/SKILL.md   # /audit-existing — audit the code vs the standards, report what to redo
 └── playwright-skill/SKILL.md # browser-automation helper (exploratory checks; committed E2E is in tests/e2e)
 ```
 
-- **`/spec-feature`** — the default for anything with a lifecycle, a payment, geolocation or several
-  entities: `spec.md` → `plan.md` → `tasks.md` in `docs/specs/NNN-slug/`, with conformance, scope
-  and ADR gates; delegates CRUD parts to the skills below.
-- **`/new-feature`** — plain CRUD, typically admin referentials (categories, collection points).
-- **`/make-listing`** — a listing for an existing entity (« Mes demandes », « Demandes à proximité »…).
-- **`/new-adr`** — whenever a structural technical choice is made.
+- **`/new-feature`**, **`/make-listing`** — recipes the coder applies when a plan points to them;
+  call them directly only for a quick scaffold outside the pipeline.
+- **`/new-adr`** — whenever a structural technical choice is made (run from the plan phase).
 - **`/audit-existing`** — read-only audit against the standards; prioritized report in `docs/audit/`.
 
 ---

@@ -1,12 +1,17 @@
 ---
 name: make-listing
-description: Scaffold a paginated, filterable listing for an existing entity — repository query builder (no N+1), filter form + DTO, KnpPaginator in the controller, shadcn Table inside a Turbo Frame, empty state, translations. Use when the user asks to add a listing/table/index page, or "/make-listing".
+description: Scaffold a paginated, filterable listing for an existing entity — repository query builder (no N+1), filter form + DTO, KnpPaginator in the controller, shadcn Table inside a Turbo Frame, empty state, translations. Applied by the coder when a /feature plan points to it; call it directly only for a quick listing outside the pipeline, or "/make-listing".
 ---
 
 # /make-listing — Paginated listing scaffolding
 
 Generate a listing for an **existing** entity: « Mes demandes », « Demandes à proximité »,
 « Mes collectes », the admin lists… For a full entity → form → delete CRUD, use `/new-feature`.
+
+**Inside `/feature`** this file is a recipe: the coder applies Steps 0 and 2–5 to what the plan
+scoped; inputs (Step 1) come from `spec.md` / `plan.md`, and the tests of Step 6 were already written
+by test-writer from `test-plan.md` (the verify part still applies). **Called directly**, every step
+applies.
 
 ## Step 0 — Read the rules
 [backend-php.md](../../rules/technical/backend-php.md), [database.md](../../rules/technical/database.md),

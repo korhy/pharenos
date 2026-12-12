@@ -1,0 +1,47 @@
+{
+  "env": {
+    "ECC_GATEGUARD": "off"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(php bin/phpunit:*)",
+      "Bash(php bin/console:*)",
+      "Bash(vendor/bin/php-cs-fixer:*)",
+      "Bash(vendor/bin/twig-cs-fixer:*)",
+      "Bash(vendor/bin/phpstan:*)",
+      "Bash(npx playwright test:*)",
+      "Bash(npx eslint:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(make lint-all)",
+      "Bash(make lint)",
+      "Bash(make format)",
+      "Bash(make lint-symfony)",
+      "Bash(make phpstan)",
+      "Bash(make php-cs-fixer)",
+      "Bash(make php-cs-fixer-fix)",
+      "Bash(make twig-cs-fixer)",
+      "Bash(make twig-cs-fixer-fix)",
+      "Bash(make phpunit)",
+      "Bash(make phpunit:*)",
+      "Bash(make e2e)",
+      "Bash(make db-test)",
+      "Bash(make migration)",
+      "Bash(make db-migrate)"
+    ],
+    "deny": [
+      "Bash(gh pr merge:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Bash(php bin/console doctrine:database:drop:*)",
+      "Bash(php bin/console doctrine:schema:update:*)",
+      "Bash(php bin/console doctrine:schema:create:*)",
+      "Bash(php bin/console doctrine:schema:drop:*)",
+      "Bash(php bin/console doctrine:fixtures:load:*)"
+    ]
+  }
+}
