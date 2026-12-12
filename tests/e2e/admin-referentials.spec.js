@@ -5,7 +5,7 @@ import { adminAccount } from './support/admin-account.js';
 test('E1: an administrator creates a category then a collection point that accepts it', async ({
     page,
 }, testInfo) => {
-    const suffix = `${testInfo.project.name}-${Date.now()}`;
+    const suffix = `${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const categoryName = `Ordinateur E2E ${suffix}`;
     const pointName = `Déchetterie E2E ${suffix}`;
     const isMobile = testInfo.project.name === 'mobile';
@@ -45,6 +45,9 @@ test('E1: an administrator creates a category then a collection point that accep
     await expect(page.getByRole('status')).toBeVisible();
     await page.getByLabel(/Rechercher/).fill(categoryName);
     await page.getByLabel(/Rechercher/).press('Enter');
+    // The search is a Turbo frame visit: let it finish before clicking anything else.
+    await expect(page).toHaveURL(new RegExp('[?&]q='));
+    await expect(page.locator('html')).not.toHaveAttribute('aria-busy', /.*/);
     const categoryRow = page.getByRole('row', { name: new RegExp(categoryName) });
     await expect(categoryRow).toContainText('12,50 €');
 
@@ -69,6 +72,9 @@ test('E1: an administrator creates a category then a collection point that accep
     await expect(page.getByRole('status')).toBeVisible();
     await page.getByLabel(/Rechercher/).fill(pointName);
     await page.getByLabel(/Rechercher/).press('Enter');
+    // The search is a Turbo frame visit: let it finish before clicking anything else.
+    await expect(page).toHaveURL(new RegExp('[?&]q='));
+    await expect(page.locator('html')).not.toHaveAttribute('aria-busy', /.*/);
     const pointRow = page.getByRole('row', { name: new RegExp(pointName) });
     await expect(pointRow).toContainText('Déchetterie');
     await expect(pointRow).toContainText('Paris');
