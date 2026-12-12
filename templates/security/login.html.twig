@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'login.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <twig:AuthCard :title="'login.title'|trans" :description="'login.description'|trans">
+        <form method="post" action="{{ path('app_login') }}" class="flex flex-col gap-6">
+            {% if error %}
+                <twig:Alert variant="destructive">
+                    <twig:ux:icon name="lucide:circle-alert" aria-hidden="true" />
+                    <twig:Alert:Description>{{ error.messageKey|trans(error.messageData, 'security') }}</twig:Alert:Description>
+                </twig:Alert>
+            {% endif %}
+
+            <twig:Field:Group>
+                <twig:Field data-invalid="{{ error ? 'true' : 'false' }}">
+                    <twig:Field:Label for="username">{{ 'user.email.label'|trans }}</twig:Field:Label>
+                    <twig:Input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required aria-invalid="{{ error ? 'true' : 'false' }}" class="h-11 md:h-9" />
+                </twig:Field>
+                <twig:Field data-invalid="{{ error ? 'true' : 'false' }}">
+                    <div class="flex items-center justify-between gap-2">
+                        <twig:Field:Label for="password">{{ 'user.password.label'|trans }}</twig:Field:Label>
+                        <a href="{{ path('app_forgot_password_request') }}" class="text-sm text-primary-strong underline-offset-4 hover:underline">{{ 'login.forgot_password'|trans }}</a>
+                    </div>
+                    <twig:Input type="password" id="password" name="_password" autocomplete="current-password" required aria-invalid="{{ error ? 'true' : 'false' }}" class="h-11 md:h-9" />
+                </twig:Field>
+                <twig:Field orientation="horizontal">
+                    <twig:Checkbox id="remember_me" name="_remember_me" value="on" />
+                    <twig:Field:Label for="remember_me">{{ 'login.remember_me'|trans }}</twig:Field:Label>
+                </twig:Field>
+            </twig:Field:Group>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" data-controller="csrf-protection">
+
+            <twig:Button type="submit" class="h-11 w-full md:h-9">{{ 'login.submit'|trans }}</twig:Button>
+
+            <p class="text-center text-sm text-muted-foreground">
+                {{ 'login.no_account'|trans }}
+                <a href="{{ path('app_register') }}" class="font-medium text-primary-strong underline-offset-4 hover:underline">{{ 'nav.register'|trans }}</a>
+            </p>
+        </form>
+    </twig:AuthCard>
+{% endblock %}

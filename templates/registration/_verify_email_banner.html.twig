@@ -1,0 +1,14 @@
+{#- Shown on every page while the account's email is not verified (CDC §7.I.C). -#}
+<div class="mx-auto w-full max-w-5xl px-4 pt-4">
+    <twig:Alert role="status" class="border-warning/30 bg-warning-soft">
+        <twig:ux:icon name="lucide:mail-check" aria-hidden="true" />
+        <twig:Alert:Title>{{ 'verify_email.banner.title'|trans }}</twig:Alert:Title>
+        <twig:Alert:Description>
+            <p>{{ 'verify_email.banner.text'|trans({'%email%': app.user.userIdentifier}) }}</p>
+            <form method="post" action="{{ path('app_verify_email_resend') }}" class="mt-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('resend_verification_email') }}">
+                <twig:Button type="submit" variant="outline" class="h-11 md:h-8">{{ 'verify_email.banner.resend'|trans }}</twig:Button>
+            </form>
+        </twig:Alert:Description>
+    </twig:Alert>
+</div>

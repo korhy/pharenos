@@ -52,7 +52,7 @@ tests/
 └── e2e/           # Playwright *.spec.js
 ```
 - `declare(strict_types=1)`, `final` test classes, one class per subject suffixed `Test`.
-- Hard-code URLs in functional tests (`'/demandes/nouvelle'`, not `generateUrl()`), so a renamed
+- Hard-code URLs in functional tests (`'/register'`, not `generateUrl()`), so a renamed
   route fails the test.
 - Services from `static::getContainer()`; never `new` a service that has dependencies.
 

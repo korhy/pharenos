@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Project messages for the security domain; Symfony's own French security messages still apply. -->
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+        <body>
+            <trans-unit id="security.login.account_suspended">
+                <source>security.login.account_suspended</source>
+                <target>Votre compte est suspendu. Contactez le support pour en savoir plus.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

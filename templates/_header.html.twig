@@ -1,0 +1,23 @@
+<header class="border-b border-border">
+    <nav aria-label="{{ 'nav.main'|trans }}" class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2">
+        <a href="{{ path('app_home') }}" class="text-base font-semibold">{{ 'app.name'|trans }}</a>
+        <ul class="flex items-center gap-2">
+            {% if app.user %}
+                <li class="hidden text-sm text-muted-foreground sm:block">{{ app.user.firstName }}</li>
+                <li>
+                    <form method="post" action="{{ logout_path('main') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                        <twig:Button type="submit" variant="ghost" class="h-11 md:h-8">{{ 'nav.logout'|trans }}</twig:Button>
+                    </form>
+                </li>
+            {% else %}
+                <li>
+                    <twig:Button as="a" href="{{ path('app_login') }}" variant="ghost" class="h-11 md:h-8">{{ 'nav.login'|trans }}</twig:Button>
+                </li>
+                <li>
+                    <twig:Button as="a" href="{{ path('app_register') }}" class="h-11 md:h-8">{{ 'nav.register'|trans }}</twig:Button>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+</header>

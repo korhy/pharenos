@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'registration.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <twig:AuthCard :title="'registration.title'|trans" :description="'registration.description'|trans">
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-6'}}) }}
+            {{ form_errors(form) }}
+
+            <twig:Field:Group>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    {{ form_row(form.firstName) }}
+                    {{ form_row(form.lastName) }}
+                </div>
+                {{ form_row(form.email) }}
+                {{ form_row(form.plainPassword.first) }}
+                {{ form_row(form.plainPassword.second) }}
+                {{ form_row(form.agreeTerms) }}
+            </twig:Field:Group>
+
+            <twig:Button type="submit" class="h-11 w-full md:h-9">{{ 'registration.submit'|trans }}</twig:Button>
+
+            <p class="text-center text-sm text-muted-foreground">
+                {{ 'registration.has_account'|trans }}
+                <a href="{{ path('app_login') }}" class="font-medium text-primary-strong underline-offset-4 hover:underline">{{ 'nav.login'|trans }}</a>
+            </p>
+        {{ form_end(form) }}
+    </twig:AuthCard>
+{% endblock %}

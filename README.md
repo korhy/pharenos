@@ -43,6 +43,23 @@ make db-fixtures # jeu de données de dev (le schéma est créé au démarrage p
 | Adminer | http://localhost:8084 (serveur `database`, root / root) |
 | Mailpit | http://localhost:8027 |
 
+Comptes de démonstration créés par `make db-fixtures`, tous avec le mot de passe
+`pharenos-demo-password` (`UserFactory::DEFAULT_PASSWORD`, dev uniquement) :
+
+| Profil | Email |
+|---|---|
+| Particulier | `particulier@pharenos.test` |
+| Particulier, email non vérifié | `non-verifie@pharenos.test` |
+| Collecteur | `collecteur@pharenos.test` |
+| Administrateur | `admin@pharenos.test` |
+| Compte suspendu | `suspendu@pharenos.test` |
+
+Un administrateur ne s'inscrit jamais par le site (CDC §6) ; en préproduction et en production :
+
+```bash
+php bin/console app:user:create-admin <email> <first-name> <last-name>   # mot de passe demandé en masqué
+```
+
 `.env` ne porte que des valeurs par défaut. Les vraies valeurs (clés Stripe de test, secrets) vont
 dans `.env.local`, jamais versionné.
 

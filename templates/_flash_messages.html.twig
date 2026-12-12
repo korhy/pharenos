@@ -1,0 +1,13 @@
+{% set flashes = app.flashes %}
+{% if flashes is not empty %}
+    <div class="mx-auto flex w-full max-w-md flex-col gap-2 px-4 pt-4">
+        {% for type, messages in flashes %}
+            {% for message in messages %}
+                <twig:Alert variant="{{ type == 'error' ? 'destructive' : 'default' }}" role="{{ type == 'error' ? 'alert' : 'status' }}">
+                    <twig:ux:icon name="{{ type == 'error' ? 'lucide:circle-alert' : 'lucide:check' }}" aria-hidden="true" />
+                    <twig:Alert:Description>{{ message|trans }}</twig:Alert:Description>
+                </twig:Alert>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

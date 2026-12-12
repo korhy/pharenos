@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'reset_password.reset.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <twig:AuthCard :title="'reset_password.reset.title'|trans">
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-6'}}) }}
+            {{ form_errors(form) }}
+
+            <twig:Field:Group>
+                {{ form_row(form.plainPassword.first) }}
+                {{ form_row(form.plainPassword.second) }}
+            </twig:Field:Group>
+
+            <twig:Button type="submit" class="h-11 w-full md:h-9">{{ 'reset_password.reset.submit'|trans }}</twig:Button>
+        {{ form_end(form) }}
+    </twig:AuthCard>
+{% endblock %}

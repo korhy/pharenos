@@ -3,9 +3,17 @@ security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+    # Every account is a particulier (ROLE_USER, granted by User::getRoles()); a collector or an
+    # admin keeps the particulier space (CDC §6).
+    role_hierarchy:
+        ROLE_COLLECTOR: ROLE_USER
+        ROLE_ADMIN: ROLE_USER
+
     providers:
-        users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
 
     firewalls:
         dev:
@@ -14,18 +22,36 @@ security:
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+            # Suspended and anonymized accounts cannot log in.
+            user_checker: App\Security\UserChecker
 
-            # Activate different ways to authenticate:
-            # https://symfony.com/doc/current/security.html#the-firewall
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                default_target_path: app_home
 
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
+            # Signed cookie (no table): invalidated as soon as the password changes.
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 2592000 # 30 days
+                signature_properties: [password]
+
+            # CDC §7.I.D: blocked after 5 failures in 15 minutes (per email + IP, and per IP).
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+
+            # POST with a CSRF token only (the form lives in the header).
+            logout:
+                path: /logout
+                enable_csrf: true
+                target: app_home
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/admin, roles: ROLE_ADMIN }
 
 when@test:
     security:

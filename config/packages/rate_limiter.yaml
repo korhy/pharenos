@@ -1,0 +1,16 @@
+# Rate limits on the public, unauthenticated forms (CDC §9 « Sécurité »). Login has its own limiter
+# (security.yaml → login_throttling). Keyed by client IP.
+framework:
+    rate_limiter:
+        registration:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
+        password_reset:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+        verification_email:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
