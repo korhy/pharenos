@@ -1,0 +1,19 @@
+{{ form_start(form, {attr: {class: 'flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
+    <twig:Field:Group>
+        {{ form_row(form.name) }}
+        {{ form_row(form.type) }}
+        {{ form_row(form.street) }}
+        <div class="grid gap-5 sm:grid-cols-2">
+            {{ form_row(form.postalCode) }}
+            {{ form_row(form.city) }}
+        </div>
+        {{ form_row(form.openingHours) }}
+        {{ form_row(form.acceptedCategories) }}
+        {{ form_row(form.isActive) }}
+    </twig:Field:Group>
+    <div class="flex flex-wrap gap-2">
+        <twig:Button type="submit" class="h-11 md:h-9">{{ 'admin.save'|trans }}</twig:Button>
+        <twig:Button as="a" href="{{ path('app_admin_collection_point_index') }}" variant="ghost" class="h-11 md:h-9">{{ 'admin.cancel'|trans }}</twig:Button>
+    </div>
+{{ form_end(form) }}

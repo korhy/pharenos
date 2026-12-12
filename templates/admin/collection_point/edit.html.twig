@@ -1,0 +1,10 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% set admin_section = 'collection_point' %}
+
+{% block title %}{{ 'collection_point.edit.title'|trans({'%name%': point.name}) }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-6 text-2xl font-semibold">{{ 'collection_point.edit.title'|trans({'%name%': point.name}) }}</h1>
+    <div class="max-w-xl">{{ include('admin/collection_point/_form.html.twig') }}</div>
+{% endblock %}

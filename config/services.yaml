@@ -23,3 +23,11 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Geocoding: the Base Adresse Nationale (ADR 0006).
+    App\Geo\Geocoder: '@App\Geo\BanGeocoder'
+
+when@test:
+    services:
+        # No network in tests: fixed coordinates (see InMemoryGeocoder).
+        App\Geo\Geocoder: '@App\Geo\InMemoryGeocoder'

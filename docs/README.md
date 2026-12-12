@@ -19,6 +19,8 @@
 | [0003](adr/0003-deploiement-ghcr-coolify.md) | Image construite par la CI, tirée par Coolify ; préprod sur `main`, production sur tag |
 | [0004](adr/0004-stripe-connect.md) | Stripe Connect, charges et transferts séparés |
 | [0005](adr/0005-authentification.md) | Authentification : Symfony Security, bundles SymfonyCasts, limitation de débit |
+| [0006](adr/0006-geocodage-ban.md) | Géocodage par la Base Adresse Nationale (Géoplateforme IGN) |
+| [0007](adr/0007-journal-administration.md) | Journal des actions d'administration par écouteur Doctrine |
 
 ## Tenir la documentation à jour
 

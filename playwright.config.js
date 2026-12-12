@@ -10,6 +10,7 @@ const baseURL = process.env.BASE_URL || 'http://127.0.0.1:8100';
 
 export default defineConfig({
     testDir: './tests/e2e',
+    globalSetup: './tests/e2e/global-setup.js',
     // The suite hits a real (non-transactional) database: keep tests within a file serial.
     fullyParallel: false,
     forbidOnly: !!process.env.CI,
@@ -38,6 +39,8 @@ export default defineConfig({
         env: {
             APP_ENV: process.env.APP_ENV || 'test',
             APP_DEBUG: '0',
+            // Own database (doctrine.yaml `dbname_suffix`): PHPUnit's stays empty.
+            TEST_TOKEN: 'e2e',
         },
     },
 });

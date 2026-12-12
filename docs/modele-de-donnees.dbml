@@ -30,6 +30,11 @@ Enum collection_point_type {
   drop_off_point
 }
 
+Enum admin_action {
+  created
+  updated
+}
+
 Enum pickup_status {
   draft
   published
@@ -245,11 +250,29 @@ Table report {
   resolved_at datetime
 }
 
+Table admin_action_log {
+  id int [pk, increment]
+  admin_id int [not null, note: 'Administrateur à l’origine de l’action (compte jamais supprimé, seulement anonymisé)']
+  action admin_action [not null]
+  subject_type varchar(100) [not null, note: 'Nom court de la classe : DeviceCategory, CollectionPoint…']
+  subject_id int [not null]
+  changes json [note: '{champ: {old, new}} ; catégories acceptées en listes d’identifiants triées']
+  occurred_at datetime [not null]
+
+  indexes {
+    (subject_type, subject_id)
+    occurred_at
+  }
+
+  Note: 'Journal des créations et modifications faites par un administrateur (ADR 0007)'
+}
+
 Ref: collector_profile.user_id - user.id
 Ref: collector_profile.validated_by_id > user.id
 Ref: address.user_id > user.id
-Ref: collection_point_device_category.collection_point_id > collection_point.id
-Ref: collection_point_device_category.device_category_id > device_category.id
+Ref: admin_action_log.admin_id > user.id [delete: restrict]
+Ref: collection_point_device_category.collection_point_id > collection_point.id [delete: cascade]
+Ref: collection_point_device_category.device_category_id > device_category.id [delete: cascade]
 Ref: pickup_request.requester_id > user.id
 Ref: pickup_request.collector_id > user.id
 Ref: pickup_request.address_id > address.id

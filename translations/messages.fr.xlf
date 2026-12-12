@@ -230,6 +230,206 @@
                 <source>email.reset_password.expiry</source>
                 <target>Ce lien est valable 1 heure et ne fonctionne qu’une seule fois.</target>
             </trans-unit>
+            <trans-unit id="nav.admin">
+                <source>nav.admin</source>
+                <target>Administration</target>
+            </trans-unit>
+            <trans-unit id="admin.nav.label">
+                <source>admin.nav.label</source>
+                <target>Navigation de l’administration</target>
+            </trans-unit>
+            <trans-unit id="admin.nav.device_categories">
+                <source>admin.nav.device_categories</source>
+                <target>Catégories</target>
+            </trans-unit>
+            <trans-unit id="admin.nav.collection_points">
+                <source>admin.nav.collection_points</source>
+                <target>Points de collecte</target>
+            </trans-unit>
+            <trans-unit id="admin.filter.search">
+                <source>admin.filter.search</source>
+                <target>Rechercher</target>
+            </trans-unit>
+            <trans-unit id="admin.filter.submit">
+                <source>admin.filter.submit</source>
+                <target>Filtrer</target>
+            </trans-unit>
+            <trans-unit id="admin.save">
+                <source>admin.save</source>
+                <target>Enregistrer</target>
+            </trans-unit>
+            <trans-unit id="admin.cancel">
+                <source>admin.cancel</source>
+                <target>Annuler</target>
+            </trans-unit>
+            <trans-unit id="admin.actions">
+                <source>admin.actions</source>
+                <target>Actions</target>
+            </trans-unit>
+            <trans-unit id="admin.yes">
+                <source>admin.yes</source>
+                <target>oui</target>
+            </trans-unit>
+            <trans-unit id="admin.no">
+                <source>admin.no</source>
+                <target>non</target>
+            </trans-unit>
+            <trans-unit id="admin.edit_named">
+                <source>admin.edit_named</source>
+                <target>Modifier %name%</target>
+            </trans-unit>
+            <trans-unit id="pagination.label">
+                <source>pagination.label</source>
+                <target>Pagination</target>
+            </trans-unit>
+            <trans-unit id="pagination.previous">
+                <source>pagination.previous</source>
+                <target>Précédent</target>
+            </trans-unit>
+            <trans-unit id="pagination.next">
+                <source>pagination.next</source>
+                <target>Suivant</target>
+            </trans-unit>
+            <trans-unit id="device_category.name">
+                <source>device_category.name</source>
+                <target>Nom</target>
+            </trans-unit>
+            <trans-unit id="device_category.description">
+                <source>device_category.description</source>
+                <target>Description</target>
+            </trans-unit>
+            <trans-unit id="device_category.price">
+                <source>device_category.price</source>
+                <target>Prix</target>
+            </trans-unit>
+            <trans-unit id="device_category.price_help">
+                <source>device_category.price_help</source>
+                <target>Prix unitaire en euros, de 0,01 € à 10 000 €.</target>
+            </trans-unit>
+            <trans-unit id="device_category.is_bulky">
+                <source>device_category.is_bulky</source>
+                <target>Encombrant</target>
+            </trans-unit>
+            <trans-unit id="device_category.is_active">
+                <source>device_category.is_active</source>
+                <target>Active</target>
+            </trans-unit>
+            <trans-unit id="device_category.add">
+                <source>device_category.add</source>
+                <target>Ajouter une catégorie</target>
+            </trans-unit>
+            <trans-unit id="device_category.list.title">
+                <source>device_category.list.title</source>
+                <target>Catégories d’appareils</target>
+            </trans-unit>
+            <trans-unit id="device_category.list.caption">
+                <source>device_category.list.caption</source>
+                <target>Liste des catégories d’appareils et de leur prix</target>
+            </trans-unit>
+            <trans-unit id="device_category.list.empty">
+                <source>device_category.list.empty</source>
+                <target>Aucune catégorie ne correspond.</target>
+            </trans-unit>
+            <trans-unit id="device_category.new.title">
+                <source>device_category.new.title</source>
+                <target>Nouvelle catégorie</target>
+            </trans-unit>
+            <trans-unit id="device_category.edit.title">
+                <source>device_category.edit.title</source>
+                <target>Modifier la catégorie %name%</target>
+            </trans-unit>
+            <trans-unit id="collection_point.name">
+                <source>collection_point.name</source>
+                <target>Nom</target>
+            </trans-unit>
+            <trans-unit id="collection_point.type.label">
+                <source>collection_point.type.label</source>
+                <target>Type</target>
+            </trans-unit>
+            <trans-unit id="collection_point.type.dechetterie">
+                <source>collection_point.type.dechetterie</source>
+                <target>Déchetterie</target>
+            </trans-unit>
+            <trans-unit id="collection_point.type.recycling_center">
+                <source>collection_point.type.recycling_center</source>
+                <target>Centre de recyclage</target>
+            </trans-unit>
+            <trans-unit id="collection_point.type.drop_off_point">
+                <source>collection_point.type.drop_off_point</source>
+                <target>Point d’apport</target>
+            </trans-unit>
+            <trans-unit id="collection_point.street">
+                <source>collection_point.street</source>
+                <target>Voie</target>
+            </trans-unit>
+            <trans-unit id="collection_point.postal_code">
+                <source>collection_point.postal_code</source>
+                <target>Code postal</target>
+            </trans-unit>
+            <trans-unit id="collection_point.city">
+                <source>collection_point.city</source>
+                <target>Commune</target>
+            </trans-unit>
+            <trans-unit id="collection_point.opening_hours">
+                <source>collection_point.opening_hours</source>
+                <target>Horaires</target>
+            </trans-unit>
+            <trans-unit id="collection_point.accepted_categories">
+                <source>collection_point.accepted_categories</source>
+                <target>Catégories acceptées</target>
+            </trans-unit>
+            <trans-unit id="collection_point.is_active">
+                <source>collection_point.is_active</source>
+                <target>Actif</target>
+            </trans-unit>
+            <trans-unit id="collection_point.add">
+                <source>collection_point.add</source>
+                <target>Ajouter un point de collecte</target>
+            </trans-unit>
+            <trans-unit id="collection_point.filter.all_types">
+                <source>collection_point.filter.all_types</source>
+                <target>Tous les types</target>
+            </trans-unit>
+            <trans-unit id="collection_point.list.title">
+                <source>collection_point.list.title</source>
+                <target>Points de collecte</target>
+            </trans-unit>
+            <trans-unit id="collection_point.list.caption">
+                <source>collection_point.list.caption</source>
+                <target>Liste des points de collecte</target>
+            </trans-unit>
+            <trans-unit id="collection_point.list.empty">
+                <source>collection_point.list.empty</source>
+                <target>Aucun point de collecte ne correspond.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.new.title">
+                <source>collection_point.new.title</source>
+                <target>Nouveau point de collecte</target>
+            </trans-unit>
+            <trans-unit id="collection_point.edit.title">
+                <source>collection_point.edit.title</source>
+                <target>Modifier le point de collecte %name%</target>
+            </trans-unit>
+            <trans-unit id="flash.device_category.created">
+                <source>flash.device_category.created</source>
+                <target>La catégorie a été créée.</target>
+            </trans-unit>
+            <trans-unit id="flash.device_category.updated">
+                <source>flash.device_category.updated</source>
+                <target>La catégorie a été enregistrée.</target>
+            </trans-unit>
+            <trans-unit id="flash.collection_point.created">
+                <source>flash.collection_point.created</source>
+                <target>Le point de collecte a été créé.</target>
+            </trans-unit>
+            <trans-unit id="flash.collection_point.updated">
+                <source>flash.collection_point.updated</source>
+                <target>Le point de collecte a été enregistré.</target>
+            </trans-unit>
+            <trans-unit id="device_category.choice_label_inactive">
+                <source>device_category.choice_label_inactive</source>
+                <target>%name% (inactive)</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -1,0 +1,55 @@
+{#
+    KnpPaginator sliding pagination rendered with the shadcn Pagination component.
+    Links keep the current query string (search, filters) through knp_pagination_query().
+#}
+{% if pageCount > 1 %}
+    <twig:Pagination aria-label="{{ 'pagination.label'|trans }}" class="mt-4">
+        <twig:Pagination:Content class="flex-wrap justify-center">
+            <twig:Pagination:Item>
+                {% if previous is defined %}
+                    <twig:Pagination:Previous href="{{ path(route, knp_pagination_query(query, previous, options)) }}" rel="prev" text="{{ 'pagination.previous'|trans }}" aria-label="{{ 'pagination.previous'|trans }}" class="h-11 md:h-8" />
+                {% endif %}
+            </twig:Pagination:Item>
+
+            {% if startPage > 1 %}
+                <twig:Pagination:Item>
+                    <twig:Pagination:Link href="{{ path(route, knp_pagination_query(query, 1, options)) }}" class="size-11 md:size-8">1</twig:Pagination:Link>
+                </twig:Pagination:Item>
+                {% if startPage == 3 %}
+                    <twig:Pagination:Item>
+                        <twig:Pagination:Link href="{{ path(route, knp_pagination_query(query, 2, options)) }}" class="size-11 md:size-8">2</twig:Pagination:Link>
+                    </twig:Pagination:Item>
+                {% elseif startPage != 2 %}
+                    <twig:Pagination:Item><twig:Pagination:Ellipsis /></twig:Pagination:Item>
+                {% endif %}
+            {% endif %}
+
+            {% for page in pagesInRange %}
+                <twig:Pagination:Item>
+                    <twig:Pagination:Link href="{{ path(route, knp_pagination_query(query, page, options)) }}" :active="page == current" class="size-11 md:size-8">{{ page }}</twig:Pagination:Link>
+                </twig:Pagination:Item>
+            {% endfor %}
+
+            {% if pageCount > endPage %}
+                {% if pageCount > (endPage + 1) %}
+                    {% if pageCount > (endPage + 2) %}
+                        <twig:Pagination:Item><twig:Pagination:Ellipsis /></twig:Pagination:Item>
+                    {% else %}
+                        <twig:Pagination:Item>
+                            <twig:Pagination:Link href="{{ path(route, knp_pagination_query(query, pageCount - 1, options)) }}" class="size-11 md:size-8">{{ pageCount - 1 }}</twig:Pagination:Link>
+                        </twig:Pagination:Item>
+                    {% endif %}
+                {% endif %}
+                <twig:Pagination:Item>
+                    <twig:Pagination:Link href="{{ path(route, knp_pagination_query(query, pageCount, options)) }}" class="size-11 md:size-8">{{ pageCount }}</twig:Pagination:Link>
+                </twig:Pagination:Item>
+            {% endif %}
+
+            <twig:Pagination:Item>
+                {% if next is defined %}
+                    <twig:Pagination:Next href="{{ path(route, knp_pagination_query(query, next, options)) }}" rel="next" text="{{ 'pagination.next'|trans }}" aria-label="{{ 'pagination.next'|trans }}" class="h-11 md:h-8" />
+                {% endif %}
+            </twig:Pagination:Item>
+        </twig:Pagination:Content>
+    </twig:Pagination>
+{% endif %}

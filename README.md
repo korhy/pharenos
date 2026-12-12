@@ -61,7 +61,9 @@ php bin/console app:user:create-admin <email> <first-name> <last-name>   # mot d
 ```
 
 `.env` ne porte que des valeurs par défaut. Les vraies valeurs (clés Stripe de test, secrets) vont
-dans `.env.local`, jamais versionné.
+dans `.env.local`, jamais versionné. `GEOCODER_BASE_URI` (API de géocodage de la Base Adresse
+Nationale, Géoplateforme IGN — ADR 0006) a une valeur par défaut publique dans `.env`, sans clé ; en
+test, un géocodeur en mémoire remplace l'API.
 
 Détails, CI/CD et déploiement Coolify : [docs/deploiement.md](docs/deploiement.md).
 
