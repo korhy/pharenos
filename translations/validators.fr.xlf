@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+    <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+        <body>
+            <trans-unit id="user.email.already_used">
+                <source>user.email.already_used</source>
+                <target>Un compte existe déjà avec cette adresse email.</target>
+            </trans-unit>
+            <trans-unit id="user.email.not_blank">
+                <source>user.email.not_blank</source>
+                <target>Saisissez votre adresse email.</target>
+            </trans-unit>
+            <trans-unit id="user.password.not_blank">
+                <source>user.password.not_blank</source>
+                <target>Choisissez un mot de passe.</target>
+            </trans-unit>
+            <trans-unit id="user.password.too_short">
+                <source>user.password.too_short</source>
+                <target>Le mot de passe doit contenir au moins {{ limit }} caractères.</target>
+            </trans-unit>
+            <trans-unit id="user.password.compromised">
+                <source>user.password.compromised</source>
+                <target>Ce mot de passe figure dans une fuite de données connue. Choisissez-en un autre.</target>
+            </trans-unit>
+            <trans-unit id="user.password.mismatch">
+                <source>user.password.mismatch</source>
+                <target>Les deux mots de passe ne sont pas identiques.</target>
+            </trans-unit>
+            <trans-unit id="registration.agree_terms_required">
+                <source>registration.agree_terms_required</source>
+                <target>Vous devez accepter les conditions générales d’utilisation.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

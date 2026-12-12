@@ -18,6 +18,7 @@
 | [0002](adr/0002-webpack-encore.md) | Webpack Encore plutôt qu'AssetMapper |
 | [0003](adr/0003-deploiement-ghcr-coolify.md) | Image construite par la CI, tirée par Coolify ; préprod sur `main`, production sur tag |
 | [0004](adr/0004-stripe-connect.md) | Stripe Connect, charges et transferts séparés |
+| [0005](adr/0005-authentification.md) | Authentification : Symfony Security, bundles SymfonyCasts, limitation de débit |
 
 ## Tenir la documentation à jour
 

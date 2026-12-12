@@ -1,5 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
+    # Every form_row renders through the shadcn Field / Input / Checkbox components.
+    form_themes: ['form/form_theme_layout.html.twig']
 
 when@test:
     twig:

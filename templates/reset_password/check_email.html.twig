@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'reset_password.check_email.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    {#- Same page whether the email is known or not (CDC §7.I.E). -#}
+    <twig:AuthCard :title="'reset_password.check_email.title'|trans">
+        <div class="flex flex-col gap-4 text-sm">
+            <p>{{ 'reset_password.check_email.text'|trans }}</p>
+            <p class="text-muted-foreground">{{ 'reset_password.check_email.not_received'|trans }}</p>
+            <p>
+                <a href="{{ path('app_login') }}" class="text-primary-strong underline-offset-4 hover:underline">{{ 'reset_password.back_to_login'|trans }}</a>
+            </p>
+        </div>
+    </twig:AuthCard>
+{% endblock %}

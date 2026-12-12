@@ -10,6 +10,226 @@
                 <source>home.tagline</source>
                 <target>Faites enlever vos appareils électroniques à domicile, et suivez-les jusqu’au centre de recyclage.</target>
             </trans-unit>
+
+            <!-- Navigation -->
+            <trans-unit id="nav.main">
+                <source>nav.main</source>
+                <target>Menu principal</target>
+            </trans-unit>
+            <trans-unit id="nav.skip_to_content">
+                <source>nav.skip_to_content</source>
+                <target>Aller au contenu</target>
+            </trans-unit>
+            <trans-unit id="nav.login">
+                <source>nav.login</source>
+                <target>Se connecter</target>
+            </trans-unit>
+            <trans-unit id="nav.register">
+                <source>nav.register</source>
+                <target>Créer un compte</target>
+            </trans-unit>
+            <trans-unit id="nav.logout">
+                <source>nav.logout</source>
+                <target>Se déconnecter</target>
+            </trans-unit>
+
+            <!-- User fields -->
+            <trans-unit id="user.first_name">
+                <source>user.first_name</source>
+                <target>Prénom</target>
+            </trans-unit>
+            <trans-unit id="user.last_name">
+                <source>user.last_name</source>
+                <target>Nom</target>
+            </trans-unit>
+            <trans-unit id="user.email.label">
+                <source>user.email.label</source>
+                <target>Adresse email</target>
+            </trans-unit>
+            <trans-unit id="user.password.label">
+                <source>user.password.label</source>
+                <target>Mot de passe</target>
+            </trans-unit>
+            <trans-unit id="user.password.confirm_label">
+                <source>user.password.confirm_label</source>
+                <target>Confirmation du mot de passe</target>
+            </trans-unit>
+            <trans-unit id="user.password.help">
+                <source>user.password.help</source>
+                <target>%min% caractères minimum. Évitez un mot de passe déjà utilisé ailleurs.</target>
+            </trans-unit>
+
+            <!-- Login -->
+            <trans-unit id="login.title">
+                <source>login.title</source>
+                <target>Connexion</target>
+            </trans-unit>
+            <trans-unit id="login.description">
+                <source>login.description</source>
+                <target>Accédez à vos demandes de ramassage.</target>
+            </trans-unit>
+            <trans-unit id="login.forgot_password">
+                <source>login.forgot_password</source>
+                <target>Mot de passe oublié ?</target>
+            </trans-unit>
+            <trans-unit id="login.remember_me">
+                <source>login.remember_me</source>
+                <target>Se souvenir de moi</target>
+            </trans-unit>
+            <trans-unit id="login.submit">
+                <source>login.submit</source>
+                <target>Se connecter</target>
+            </trans-unit>
+            <trans-unit id="login.no_account">
+                <source>login.no_account</source>
+                <target>Pas encore de compte ?</target>
+            </trans-unit>
+
+            <!-- Registration -->
+            <trans-unit id="registration.title">
+                <source>registration.title</source>
+                <target>Créer un compte</target>
+            </trans-unit>
+            <trans-unit id="registration.description">
+                <source>registration.description</source>
+                <target>Quelques informations pour publier votre première demande.</target>
+            </trans-unit>
+            <trans-unit id="registration.agree_terms">
+                <source>registration.agree_terms</source>
+                <target>J’accepte les conditions générales d’utilisation</target>
+            </trans-unit>
+            <trans-unit id="registration.submit">
+                <source>registration.submit</source>
+                <target>Créer mon compte</target>
+            </trans-unit>
+            <trans-unit id="registration.has_account">
+                <source>registration.has_account</source>
+                <target>Déjà inscrit ?</target>
+            </trans-unit>
+
+            <!-- Email verification -->
+            <trans-unit id="verify_email.banner.title">
+                <source>verify_email.banner.title</source>
+                <target>Vérifiez votre adresse email</target>
+            </trans-unit>
+            <trans-unit id="verify_email.banner.text">
+                <source>verify_email.banner.text</source>
+                <target>Nous avons envoyé un lien à %email%. Tant que l’adresse n’est pas vérifiée, vous ne pouvez ni publier ni accepter de demande.</target>
+            </trans-unit>
+            <trans-unit id="verify_email.banner.resend">
+                <source>verify_email.banner.resend</source>
+                <target>Renvoyer le lien</target>
+            </trans-unit>
+
+            <!-- Password reset -->
+            <trans-unit id="reset_password.request.title">
+                <source>reset_password.request.title</source>
+                <target>Mot de passe oublié</target>
+            </trans-unit>
+            <trans-unit id="reset_password.request.description">
+                <source>reset_password.request.description</source>
+                <target>Saisissez votre adresse email, nous vous enverrons un lien pour choisir un nouveau mot de passe.</target>
+            </trans-unit>
+            <trans-unit id="reset_password.request.submit">
+                <source>reset_password.request.submit</source>
+                <target>Envoyer le lien</target>
+            </trans-unit>
+            <trans-unit id="reset_password.check_email.title">
+                <source>reset_password.check_email.title</source>
+                <target>Consultez votre messagerie</target>
+            </trans-unit>
+            <trans-unit id="reset_password.check_email.text">
+                <source>reset_password.check_email.text</source>
+                <target>Si un compte correspond à cette adresse, un email contenant un lien de réinitialisation vient d’être envoyé. Ce lien est valable 1 heure et ne fonctionne qu’une fois.</target>
+            </trans-unit>
+            <trans-unit id="reset_password.check_email.not_received">
+                <source>reset_password.check_email.not_received</source>
+                <target>Rien reçu ? Vérifiez vos courriers indésirables, ou recommencez dans quelques minutes.</target>
+            </trans-unit>
+            <trans-unit id="reset_password.reset.title">
+                <source>reset_password.reset.title</source>
+                <target>Nouveau mot de passe</target>
+            </trans-unit>
+            <trans-unit id="reset_password.reset.submit">
+                <source>reset_password.reset.submit</source>
+                <target>Enregistrer le mot de passe</target>
+            </trans-unit>
+            <trans-unit id="reset_password.back_to_login">
+                <source>reset_password.back_to_login</source>
+                <target>Retour à la connexion</target>
+            </trans-unit>
+
+            <!-- Flash messages -->
+            <trans-unit id="flash.too_many_attempts">
+                <source>flash.too_many_attempts</source>
+                <target>Trop de tentatives. Réessayez dans quelques minutes.</target>
+            </trans-unit>
+            <trans-unit id="flash.registration.success">
+                <source>flash.registration.success</source>
+                <target>Votre compte est créé. Un email de vérification vient de vous être envoyé.</target>
+            </trans-unit>
+            <trans-unit id="flash.verify_email.success">
+                <source>flash.verify_email.success</source>
+                <target>Votre adresse email est vérifiée.</target>
+            </trans-unit>
+            <trans-unit id="flash.verify_email.invalid_link">
+                <source>flash.verify_email.invalid_link</source>
+                <target>Ce lien de vérification n’est pas valide.</target>
+            </trans-unit>
+            <trans-unit id="flash.verify_email.resent">
+                <source>flash.verify_email.resent</source>
+                <target>Un nouveau lien de vérification vient de vous être envoyé.</target>
+            </trans-unit>
+            <trans-unit id="flash.reset_password.success">
+                <source>flash.reset_password.success</source>
+                <target>Votre mot de passe est modifié. Vous pouvez vous connecter.</target>
+            </trans-unit>
+
+            <!-- Emails -->
+            <trans-unit id="email.greeting">
+                <source>email.greeting</source>
+                <target>Bonjour %first_name%,</target>
+            </trans-unit>
+            <trans-unit id="email.ignore">
+                <source>email.ignore</source>
+                <target>Si vous n’êtes pas à l’origine de cette demande, ignorez simplement cet email.</target>
+            </trans-unit>
+            <trans-unit id="email.signature">
+                <source>email.signature</source>
+                <target>L’équipe Pharenos</target>
+            </trans-unit>
+            <trans-unit id="email.verify_email.subject">
+                <source>email.verify_email.subject</source>
+                <target>Confirmez votre adresse email</target>
+            </trans-unit>
+            <trans-unit id="email.verify_email.intro">
+                <source>email.verify_email.intro</source>
+                <target>Bienvenue sur Pharenos ! Confirmez votre adresse email pour pouvoir publier ou accepter des demandes de ramassage.</target>
+            </trans-unit>
+            <trans-unit id="email.verify_email.cta">
+                <source>email.verify_email.cta</source>
+                <target>Confirmer mon adresse</target>
+            </trans-unit>
+            <trans-unit id="email.verify_email.expiry">
+                <source>email.verify_email.expiry</source>
+                <target>Ce lien est valable 1 heure. Passé ce délai, demandez-en un nouveau depuis votre compte.</target>
+            </trans-unit>
+            <trans-unit id="email.reset_password.subject">
+                <source>email.reset_password.subject</source>
+                <target>Réinitialisation de votre mot de passe</target>
+            </trans-unit>
+            <trans-unit id="email.reset_password.intro">
+                <source>email.reset_password.intro</source>
+                <target>Vous avez demandé à changer votre mot de passe. Cliquez sur le lien ci-dessous pour en choisir un nouveau.</target>
+            </trans-unit>
+            <trans-unit id="email.reset_password.cta">
+                <source>email.reset_password.cta</source>
+                <target>Choisir un nouveau mot de passe</target>
+            </trans-unit>
+            <trans-unit id="email.reset_password.expiry">
+                <source>email.reset_password.expiry</source>
+                <target>Ce lien est valable 1 heure et ne fonctionne qu’une seule fois.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

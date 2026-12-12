@@ -73,6 +73,16 @@ Table user {
   last_login_at datetime
 }
 
+// Lien « mot de passe oublié » (symfonycasts/reset-password-bundle) : usage unique, valable 1 heure.
+Table reset_password_request {
+  id int [pk, increment]
+  user_id int [not null, note: 'ON DELETE CASCADE']
+  selector varchar(20) [not null]
+  hashed_token varchar(100) [not null]
+  requested_at datetime [not null]
+  expires_at datetime [not null]
+}
+
 Table collector_profile {
   id int [pk, increment]
   user_id int [not null, unique]
@@ -253,3 +263,4 @@ Ref: payment.pickup_request_id - pickup_request.id
 Ref: report.pickup_request_id > pickup_request.id
 Ref: report.author_id > user.id
 Ref: report.handled_by_id > user.id
+Ref: reset_password_request.user_id > user.id [delete: cascade]

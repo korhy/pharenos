@@ -1,0 +1,29 @@
+{#- Centered card shared by the login, sign-up and password reset pages. Carries the page <main> and <h1>. -#}
+{%- props
+    ## string The page heading (the only <h1> of the page).
+    title,
+    ## string|null A short line under the heading.
+    description = null
+-%}
+{#- Captured here: inside the nested Card components, outerBlocks.content would point at Card's own block. -#}
+{%- set card_content -%}
+    {%- block content %}{% endblock -%}
+{%- endset -%}
+<main
+    id="main"
+    {{ attributes.defaults({
+        class: 'mx-auto w-full max-w-md px-4 py-8 sm:py-16'|tailwind_classes,
+    }) }}
+>
+    <twig:Card>
+        <twig:Card:Header>
+            <h1 class="text-xl leading-snug font-semibold">{{ title }}</h1>
+            {%- if description -%}
+                <twig:Card:Description>{{ description }}</twig:Card:Description>
+            {%- endif -%}
+        </twig:Card:Header>
+        <twig:Card:Content>
+            {{- card_content -}}
+        </twig:Card:Content>
+    </twig:Card>
+</main>

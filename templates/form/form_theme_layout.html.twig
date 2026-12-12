@@ -1,0 +1,111 @@
+{#
+    Project form theme: every form_row renders through the shadcn kit (Field, Field:Label, Input,
+    Checkbox, Field:Description, Field:Error). Help and error texts are linked to the input with
+    aria-describedby, and an invalid input carries aria-invalid (RGAA).
+#}
+{% use 'form_div_layout.html.twig' %}
+
+{#-
+    The widget is rendered *before* the Field component and printed inside it: within a component's
+    content, block() would resolve against the component template, not this theme.
+-#}
+{%- block form_row -%}
+    {%- set widget_html -%}{{ block('_accessible_widget') }}{%- endset -%}
+    <twig:Field data-invalid="{{ errors|length > 0 ? 'true' : 'false' }}">
+        {{- form_label(form) -}}
+        {{- widget_html -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </twig:Field>
+{%- endblock -%}
+
+{%- block checkbox_row -%}
+    {%- set widget_html -%}{{ block('_accessible_widget') }}{%- endset -%}
+    <div class="flex flex-col gap-2">
+        <twig:Field orientation="horizontal" data-invalid="{{ errors|length > 0 ? 'true' : 'false' }}">
+            {{- widget_html -}}
+            {{- form_label(form) -}}
+        </twig:Field>
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock -%}
+
+{#- The widget with aria-describedby (help, error) and aria-invalid added to its attrs. -#}
+{%- block _accessible_widget -%}
+    {%- set described_by = [] -%}
+    {%- set widget_attr = attr -%}
+    {%- if help is not empty -%}
+        {%- set described_by = described_by|merge([id ~ '_help']) -%}
+    {%- endif -%}
+    {%- if errors|length > 0 -%}
+        {%- set described_by = described_by|merge([id ~ '_error']) -%}
+        {%- set widget_attr = widget_attr|merge({'aria-invalid': 'true'}) -%}
+    {%- endif -%}
+    {%- if described_by is not empty -%}
+        {%- set widget_attr = widget_attr|merge({'aria-describedby': described_by|join(' ')}) -%}
+    {%- endif -%}
+    {{- form_widget(form, {attr: widget_attr}) -}}
+{%- endblock -%}
+
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- if label is empty -%}
+            {%- set label = name|humanize -%}
+        {%- endif -%}
+        <twig:Field:Label for="{{ id }}">
+            {{- translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain) -}}
+        </twig:Field:Label>
+    {%- endif -%}
+{%- endblock -%}
+
+{%- block form_widget_simple -%}
+    {#- 44 px touch target on mobile (CDC §4), the kit's compact height on desktop. -#}
+    {%- set input_attr = attr|merge({type: type|default('text'), id: id, name: full_name, class: ('h-11 md:h-9 ' ~ (attr.class ?? ''))|trim}) -%}
+    {%- if value is not empty -%}
+        {%- set input_attr = input_attr|merge({value: value}) -%}
+    {%- endif -%}
+    {%- if required -%}
+        {%- set input_attr = input_attr|merge({required: true}) -%}
+    {%- endif -%}
+    {%- if disabled -%}
+        {%- set input_attr = input_attr|merge({disabled: true}) -%}
+    {%- endif -%}
+    {{ component('Input', input_attr) }}
+{%- endblock -%}
+
+{#- Hidden fields (CSRF token…) stay plain inputs, outside the shadcn Input styling. -#}
+{%- block hidden_widget -%}
+    <input type="hidden" {{ block('widget_attributes') }}{% if value is not empty %} value="{{ value }}"{% endif %}>
+{%- endblock -%}
+
+{%- block checkbox_widget -%}
+    {%- set input_attr = attr|merge({id: id, name: full_name}) -%}
+    {%- if value is defined -%}
+        {%- set input_attr = input_attr|merge({value: value}) -%}
+    {%- endif -%}
+    {%- if checked -%}
+        {%- set input_attr = input_attr|merge({checked: true}) -%}
+    {%- endif -%}
+    {%- if required -%}
+        {%- set input_attr = input_attr|merge({required: true}) -%}
+    {%- endif -%}
+    {%- if disabled -%}
+        {%- set input_attr = input_attr|merge({disabled: true}) -%}
+    {%- endif -%}
+    {{ component('Checkbox', input_attr) }}
+{%- endblock -%}
+
+{%- block form_help -%}
+    {%- if help is not empty -%}
+        <twig:Field:Description id="{{ id }}_help">
+            {{- translation_domain is same as(false) ? help : help|trans(help_translation_parameters, translation_domain) -}}
+        </twig:Field:Description>
+    {%- endif -%}
+{%- endblock -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <twig:Field:Error id="{{ id }}_error" :errors="errors" />
+    {%- endif -%}
+{%- endblock -%}
