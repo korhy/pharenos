@@ -79,6 +79,54 @@
     <input type="hidden" {{ block('widget_attributes') }}{% if value is not empty %} value="{{ value }}"{% endif %}>
 {%- endblock -%}
 
+{#- Selects render through the shadcn NativeSelect (44 px touch target on mobile). -#}
+{%- block choice_widget_collapsed -%}
+    {%- set options_html -%}
+        {%- if placeholder is not none -%}
+            <option value=""{% if required and value is empty %} selected="selected"{% endif %}>{{ placeholder != '' ? (translation_domain is same as(false) ? placeholder : placeholder|trans({}, translation_domain)) }}</option>
+        {%- endif -%}
+        {%- set options = choices -%}
+        {%- set render_preferred_choices = false -%}
+        {{- block('choice_widget_options') -}}
+    {%- endset -%}
+    {%- set select_attr = attr|merge({id: id, name: multiple ? full_name ~ '[]' : full_name}) -%}
+    {%- if multiple -%}
+        {%- set select_attr = select_attr|merge({multiple: true}) -%}
+    {%- endif -%}
+    {%- if required -%}
+        {%- set select_attr = select_attr|merge({required: true}) -%}
+    {%- endif -%}
+    {%- if disabled -%}
+        {%- set select_attr = select_attr|merge({disabled: true}) -%}
+    {%- endif -%}
+    <twig:NativeSelect {{ ...select_attr }}>{{ options_html }}</twig:NativeSelect>
+{%- endblock -%}
+
+{#- Expanded choices (checkbox / radio lists): one Field-like line per choice. -#}
+{%- block choice_widget_expanded -%}
+    <div {{ block('widget_container_attributes') }}>
+        <div class="flex flex-col gap-1">
+            {%- for child in form -%}
+                <div class="flex min-h-11 items-center gap-2 md:min-h-0">
+                    {{- form_widget(child) -}}
+                    {{- form_label(child, null, {translation_domain: choice_translation_domain}) -}}
+                </div>
+            {%- endfor -%}
+        </div>
+    </div>
+{%- endblock -%}
+
+{%- block textarea_widget -%}
+    {%- set textarea_attr = attr|merge({id: id, name: full_name}) -%}
+    {%- if required -%}
+        {%- set textarea_attr = textarea_attr|merge({required: true}) -%}
+    {%- endif -%}
+    {%- if disabled -%}
+        {%- set textarea_attr = textarea_attr|merge({disabled: true}) -%}
+    {%- endif -%}
+    <twig:Textarea {{ ...textarea_attr }}>{{ value }}</twig:Textarea>
+{%- endblock -%}
+
 {%- block checkbox_widget -%}
     {%- set input_attr = attr|merge({id: id, name: full_name}) -%}
     {%- if value is defined -%}

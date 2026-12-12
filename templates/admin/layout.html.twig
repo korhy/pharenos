@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{#
+    Administration layout (CDC §3): sidebar from md: up, horizontal navigation on mobile.
+    Pages fill `admin_content`; `admin_section` names the active entry (device_category|collection_point).
+#}
+{% set admin_entries = [
+    {section: 'device_category', route: 'app_admin_device_category_index', label: 'admin.nav.device_categories', icon: 'lucide:layers'},
+    {section: 'collection_point', route: 'app_admin_collection_point_index', label: 'admin.nav.collection_points', icon: 'lucide:map-pin'},
+] %}
+
+{% block body %}
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 md:flex-row md:gap-8">
+        <nav data-testid="admin-mobile-nav" aria-label="{{ 'admin.nav.label'|trans }}" class="md:hidden">
+            <ul class="flex gap-2 overflow-x-auto">
+                {% for entry in admin_entries %}
+                    {% set active = entry.section == admin_section|default('') %}
+                    <li>
+                        <twig:Button as="a" href="{{ path(entry.route) }}" variant="{{ active ? 'secondary' : 'ghost' }}" class="h-11" aria-current="{{ active ? 'page' : 'false' }}">
+                            <twig:ux:icon name="{{ entry.icon }}" aria-hidden="true" />
+                            {{ entry.label|trans }}
+                        </twig:Button>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+
+        <aside data-testid="admin-sidebar" class="hidden w-56 shrink-0 md:block">
+            <nav aria-label="{{ 'admin.nav.label'|trans }}">
+                <ul class="flex flex-col gap-1">
+                    {% for entry in admin_entries %}
+                        {% set active = entry.section == admin_section|default('') %}
+                        <li>
+                            <twig:Button as="a" href="{{ path(entry.route) }}" variant="{{ active ? 'secondary' : 'ghost' }}" class="w-full justify-start" aria-current="{{ active ? 'page' : 'false' }}">
+                                <twig:ux:icon name="{{ entry.icon }}" aria-hidden="true" />
+                                {{ entry.label|trans }}
+                            </twig:Button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        </aside>
+
+        <main id="main" class="min-w-0 flex-1">
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+{% endblock %}

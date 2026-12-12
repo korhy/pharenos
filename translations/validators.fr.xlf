@@ -30,6 +30,74 @@
                 <source>registration.agree_terms_required</source>
                 <target>Vous devez accepter les conditions générales d’utilisation.</target>
             </trans-unit>
+            <trans-unit id="device_category.name.not_blank">
+                <source>device_category.name.not_blank</source>
+                <target>Saisissez le nom de la catégorie.</target>
+            </trans-unit>
+            <trans-unit id="device_category.name.too_long">
+                <source>device_category.name.too_long</source>
+                <target>Le nom ne peut pas dépasser {{ limit }} caractères.</target>
+            </trans-unit>
+            <trans-unit id="device_category.name.already_used">
+                <source>device_category.name.already_used</source>
+                <target>Une catégorie porte déjà ce nom.</target>
+            </trans-unit>
+            <trans-unit id="device_category.price.not_blank">
+                <source>device_category.price.not_blank</source>
+                <target>Saisissez le prix.</target>
+            </trans-unit>
+            <trans-unit id="device_category.price.out_of_range">
+                <source>device_category.price.out_of_range</source>
+                <target>Le prix doit être compris entre 0,01 € et 10 000 €.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.name.not_blank">
+                <source>collection_point.name.not_blank</source>
+                <target>Saisissez le nom du point de collecte.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.name.too_long">
+                <source>collection_point.name.too_long</source>
+                <target>Le nom ne peut pas dépasser {{ limit }} caractères.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.street.not_blank">
+                <source>collection_point.street.not_blank</source>
+                <target>Saisissez la voie.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.street.too_long">
+                <source>collection_point.street.too_long</source>
+                <target>La voie ne peut pas dépasser {{ limit }} caractères.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.postal_code.not_blank">
+                <source>collection_point.postal_code.not_blank</source>
+                <target>Saisissez le code postal.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.postal_code.invalid">
+                <source>collection_point.postal_code.invalid</source>
+                <target>Le code postal doit comporter 5 chiffres.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.city.not_blank">
+                <source>collection_point.city.not_blank</source>
+                <target>Saisissez la commune.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.city.too_long">
+                <source>collection_point.city.too_long</source>
+                <target>La commune ne peut pas dépasser {{ limit }} caractères.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.opening_hours.too_long">
+                <source>collection_point.opening_hours.too_long</source>
+                <target>Les horaires ne peuvent pas dépasser {{ limit }} caractères.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.accepted_categories.at_least_one">
+                <source>collection_point.accepted_categories.at_least_one</source>
+                <target>Choisissez au moins une catégorie acceptée.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.address.not_found">
+                <source>collection_point.address.not_found</source>
+                <target>Cette adresse n’a pas été reconnue. Vérifiez la voie, le code postal et la commune.</target>
+            </trans-unit>
+            <trans-unit id="collection_point.address.geocoding_unavailable">
+                <source>collection_point.address.geocoding_unavailable</source>
+                <target>Le service de localisation des adresses est indisponible. Réessayez plus tard.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

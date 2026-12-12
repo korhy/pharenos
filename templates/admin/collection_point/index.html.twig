@@ -1,0 +1,60 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% set admin_section = 'collection_point' %}
+
+{% block title %}{{ 'collection_point.list.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-semibold">{{ 'collection_point.list.title'|trans }}</h1>
+        <twig:Button as="a" href="{{ path('app_admin_collection_point_new') }}" class="h-11 md:h-8">
+            <twig:ux:icon name="lucide:plus" aria-hidden="true" />
+            {{ 'collection_point.add'|trans }}
+        </twig:Button>
+    </div>
+
+    {{ form_start(filter_form, {attr: {class: 'mt-4 flex flex-wrap items-end gap-2', 'data-turbo-frame': 'collection_point_list'}}) }}
+        <div class="w-full max-w-sm">{{ form_row(filter_form.q) }}</div>
+        <div class="w-full max-w-48">{{ form_row(filter_form.type) }}</div>
+        <twig:Button type="submit" variant="secondary" class="h-11 md:h-9">{{ 'admin.filter.submit'|trans }}</twig:Button>
+    {{ form_end(filter_form, {render_rest: false}) }}
+
+    <turbo-frame id="collection_point_list" data-turbo-action="advance" class="mt-4 block">
+        {% if pagination.items is empty %}
+            <p class="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">{{ 'collection_point.list.empty'|trans }}</p>
+        {% else %}
+            <twig:Table>
+                <twig:Table:Caption class="sr-only">{{ 'collection_point.list.caption'|trans }}</twig:Table:Caption>
+                <twig:Table:Header>
+                    <twig:Table:Row>
+                        <twig:Table:Head scope="col">{{ 'collection_point.name'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col">{{ 'collection_point.type.label'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col">{{ 'collection_point.city'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col">{{ 'collection_point.is_active'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col"><span class="sr-only">{{ 'admin.actions'|trans }}</span></twig:Table:Head>
+                    </twig:Table:Row>
+                </twig:Table:Header>
+                <twig:Table:Body>
+                    {% for point in pagination %}
+                        <twig:Table:Row>
+                            <twig:Table:Cell class="font-medium">
+                                <a href="{{ path('app_admin_collection_point_edit', {id: point.id}) }}" data-turbo-frame="_top" class="underline-offset-4 hover:underline">{{ point.name }}</a>
+                            </twig:Table:Cell>
+                            <twig:Table:Cell>{{ point.type.label|trans }}</twig:Table:Cell>
+                            <twig:Table:Cell>{{ point.city }}</twig:Table:Cell>
+                            <twig:Table:Cell>
+                                <twig:Badge variant="{{ point.active ? 'default' : 'outline' }}">{{ (point.active ? 'admin.yes' : 'admin.no')|trans }}</twig:Badge>
+                            </twig:Table:Cell>
+                            <twig:Table:Cell class="text-end">
+                                <twig:Button as="a" href="{{ path('app_admin_collection_point_edit', {id: point.id}) }}" data-turbo-frame="_top" variant="ghost" size="icon" class="size-11 md:size-8" aria-label="{{ 'admin.edit_named'|trans({'%name%': point.name}) }}">
+                                    <twig:ux:icon name="lucide:pencil" aria-hidden="true" />
+                                </twig:Button>
+                            </twig:Table:Cell>
+                        </twig:Table:Row>
+                    {% endfor %}
+                </twig:Table:Body>
+            </twig:Table>
+            {{ knp_pagination_render(pagination) }}
+        {% endif %}
+    </turbo-frame>
+{% endblock %}

@@ -150,6 +150,8 @@ phpunit: ## Run the PHPUnit suite (use TEST=path for a subset)
 .PHONY: e2e
 e2e: ## Run the Playwright E2E suite (headless)
 	$(CONSOLE) cache:clear --env=test --no-debug
+	# Rate limiter state (sign-up, login) lives in var/share: reset it so repeated runs aren't throttled.
+	rm -rf var/share/test
 	npx playwright test
 
 .PHONY: ci

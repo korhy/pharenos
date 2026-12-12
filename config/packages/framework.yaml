@@ -9,6 +9,16 @@ framework:
         cookie_httponly: true
         cookie_samesite: lax
 
+    # Base Adresse Nationale (ADR 0006): scoped client, 5 s timeout. The trailing slash keeps the path.
+    http_client:
+        scoped_clients:
+            geocoder.client:
+                base_uri: '%env(GEOCODER_BASE_URI)%'
+                timeout: 5
+                max_duration: 5
+                headers:
+                    Accept: application/json
+
     #esi: true
     #fragments: true
 

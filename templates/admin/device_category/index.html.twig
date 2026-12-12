@@ -1,0 +1,61 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% set admin_section = 'device_category' %}
+
+{% block title %}{{ 'device_category.list.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-semibold">{{ 'device_category.list.title'|trans }}</h1>
+        <twig:Button as="a" href="{{ path('app_admin_device_category_new') }}" class="h-11 md:h-8">
+            <twig:ux:icon name="lucide:plus" aria-hidden="true" />
+            {{ 'device_category.add'|trans }}
+        </twig:Button>
+    </div>
+
+    {{ form_start(filter_form, {attr: {class: 'mt-4 flex items-end gap-2', 'data-turbo-frame': 'device_category_list'}}) }}
+        <div class="w-full max-w-sm">{{ form_row(filter_form.q) }}</div>
+        <twig:Button type="submit" variant="secondary" class="h-11 md:h-9">{{ 'admin.filter.submit'|trans }}</twig:Button>
+    {{ form_end(filter_form, {render_rest: false}) }}
+
+    <turbo-frame id="device_category_list" data-turbo-action="advance" class="mt-4 block">
+        {% if pagination.items is empty %}
+            <p class="rounded-lg border border-dashed border-border p-8 text-center text-muted-foreground">{{ 'device_category.list.empty'|trans }}</p>
+        {% else %}
+            <twig:Table>
+                <twig:Table:Caption class="sr-only">{{ 'device_category.list.caption'|trans }}</twig:Table:Caption>
+                <twig:Table:Header>
+                    <twig:Table:Row>
+                        <twig:Table:Head scope="col">{{ 'device_category.name'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col">{{ 'device_category.price'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col">{{ 'device_category.is_bulky'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col">{{ 'device_category.is_active'|trans }}</twig:Table:Head>
+                        <twig:Table:Head scope="col"><span class="sr-only">{{ 'admin.actions'|trans }}</span></twig:Table:Head>
+                    </twig:Table:Row>
+                </twig:Table:Header>
+                <twig:Table:Body>
+                    {% for category in pagination %}
+                        <twig:Table:Row>
+                            <twig:Table:Cell class="font-medium">
+                                <a href="{{ path('app_admin_device_category_edit', {id: category.id}) }}" data-turbo-frame="_top" class="underline-offset-4 hover:underline">{{ category.name }}</a>
+                            </twig:Table:Cell>
+                            <twig:Table:Cell>{{ category.priceCents|money }}</twig:Table:Cell>
+                            <twig:Table:Cell>
+                                <twig:Badge variant="{{ category.bulky ? 'secondary' : 'outline' }}">{{ (category.bulky ? 'admin.yes' : 'admin.no')|trans }}</twig:Badge>
+                            </twig:Table:Cell>
+                            <twig:Table:Cell>
+                                <twig:Badge variant="{{ category.active ? 'default' : 'outline' }}">{{ (category.active ? 'admin.yes' : 'admin.no')|trans }}</twig:Badge>
+                            </twig:Table:Cell>
+                            <twig:Table:Cell class="text-end">
+                                <twig:Button as="a" href="{{ path('app_admin_device_category_edit', {id: category.id}) }}" data-turbo-frame="_top" variant="ghost" size="icon" class="size-11 md:size-8" aria-label="{{ 'admin.edit_named'|trans({'%name%': category.name}) }}">
+                                    <twig:ux:icon name="lucide:pencil" aria-hidden="true" />
+                                </twig:Button>
+                            </twig:Table:Cell>
+                        </twig:Table:Row>
+                    {% endfor %}
+                </twig:Table:Body>
+            </twig:Table>
+            {{ knp_pagination_render(pagination) }}
+        {% endif %}
+    </turbo-frame>
+{% endblock %}

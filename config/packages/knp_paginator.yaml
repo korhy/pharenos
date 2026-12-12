@@ -1,0 +1,8 @@
+knp_paginator:
+    # 10 rows per page (CDC rule); the template is built from the shadcn Pagination component.
+    default_options:
+        page_name: page
+        # Fixed sort by name: no sorting through the URL.
+        sort_field_name: ~
+    template:
+        pagination: 'pagination/_knp_pagination.html.twig'

@@ -1,0 +1,10 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% set admin_section = 'device_category' %}
+
+{% block title %}{{ 'device_category.edit.title'|trans({'%name%': category.name}) }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <h1 class="mb-6 text-2xl font-semibold">{{ 'device_category.edit.title'|trans({'%name%': category.name}) }}</h1>
+    <div class="max-w-xl">{{ include('admin/device_category/_form.html.twig') }}</div>
+{% endblock %}
