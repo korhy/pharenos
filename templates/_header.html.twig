@@ -8,6 +8,9 @@
                 </li>
             {% endif %}
             {% if app.user %}
+                <li>
+                    <a href="{{ path('app_pickup_request_new') }}" class="inline-flex h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline md:h-8">{{ 'nav.new_request'|trans }}</a>
+                </li>
                 <li class="hidden text-sm text-muted-foreground sm:block">{{ app.user.firstName }}</li>
                 <li>
                     <form method="post" action="{{ logout_path('main') }}">

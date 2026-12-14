@@ -1,0 +1,48 @@
+framework:
+    workflows:
+        # Lifecycle of a pickup request (CDC §7, docs/workflow-demande.md). Guards and side effects
+        # are listeners in src/Workflow; only `publish` is applied by the application for now.
+        pickup_request:
+            type: state_machine
+            audit_trail:
+                enabled: '%kernel.debug%'
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Entity\PickupRequest
+            initial_marking: draft
+            places:
+                - draft
+                - published
+                - accepted
+                - collected
+                - deposited
+                - closed
+                - cancelled
+                - expired
+            transitions:
+                publish:
+                    from: draft
+                    to: published
+                accept:
+                    from: published
+                    to: accepted
+                withdraw:
+                    from: accepted
+                    to: published
+                confirm_handover:
+                    from: accepted
+                    to: collected
+                declare_deposit:
+                    from: collected
+                    to: deposited
+                close:
+                    from: deposited
+                    to: closed
+                cancel:
+                    from: [published, accepted]
+                    to: cancelled
+                expire:
+                    from: published
+                    to: expired

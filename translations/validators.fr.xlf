@@ -98,6 +98,120 @@
                 <source>collection_point.address.geocoding_unavailable</source>
                 <target>Le service de localisation des adresses est indisponible. Réessayez plus tard.</target>
             </trans-unit>
+
+            <!-- Pickup request (spec 002) -->
+            <trans-unit id="pickup_item.category.not_blank">
+                <source>pickup_item.category.not_blank</source>
+                <target>Choisissez une catégorie.</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.label.not_blank">
+                <source>pickup_item.label.not_blank</source>
+                <target>Décrivez l’appareil.</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.label.too_long">
+                <source>pickup_item.label.too_long</source>
+                <target>La désignation ne doit pas dépasser 150 caractères.</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.quantity.out_of_range">
+                <source>pickup_item.quantity.out_of_range</source>
+                <target>La quantité doit être un nombre entier de 1 à 20.</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.condition.not_blank">
+                <source>pickup_item.condition.not_blank</source>
+                <target>Choisissez l’état de l’appareil.</target>
+            </trans-unit>
+            <trans-unit id="pickup_items.count.too_few">
+                <source>pickup_items.count.too_few</source>
+                <target>Ajoutez au moins un appareil.</target>
+            </trans-unit>
+            <trans-unit id="pickup_items.count.too_many">
+                <source>pickup_items.count.too_many</source>
+                <target>Une demande peut contenir 10 appareils au plus.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.street.not_blank">
+                <source>pickup_location.street.not_blank</source>
+                <target>Saisissez la voie (numéro et nom).</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.street.too_long">
+                <source>pickup_location.street.too_long</source>
+                <target>La voie ne doit pas dépasser 255 caractères.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.postal_code.not_blank">
+                <source>pickup_location.postal_code.not_blank</source>
+                <target>Saisissez le code postal.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.postal_code.invalid">
+                <source>pickup_location.postal_code.invalid</source>
+                <target>Le code postal doit comporter 5 chiffres.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.city.not_blank">
+                <source>pickup_location.city.not_blank</source>
+                <target>Saisissez la commune.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.city.too_long">
+                <source>pickup_location.city.too_long</source>
+                <target>La commune ne doit pas dépasser 120 caractères.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.access_info.too_long">
+                <source>pickup_location.access_info.too_long</source>
+                <target>Les informations d’accès ne doivent pas dépasser 255 caractères.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.contact_phone.invalid">
+                <source>pickup_location.contact_phone.invalid</source>
+                <target>Saisissez un numéro de téléphone français valide (ex. 06 12 34 56 78).</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.comment.too_long">
+                <source>pickup_location.comment.too_long</source>
+                <target>Le commentaire ne doit pas dépasser 1 000 caractères.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.slots.too_few">
+                <source>pickup_location.slots.too_few</source>
+                <target>Indiquez au moins un créneau.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.slots.too_many">
+                <source>pickup_location.slots.too_many</source>
+                <target>Indiquez 5 créneaux au plus.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.address.not_found">
+                <source>pickup_location.address.not_found</source>
+                <target>Cette adresse n’a pas été reconnue. Vérifiez la voie, le code postal et la commune.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.address.geocoding_unavailable">
+                <source>pickup_location.address.geocoding_unavailable</source>
+                <target>Le service de localisation des adresses est indisponible. Réessayez plus tard.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.payment_gateway_unavailable">
+                <source>pickup_request.payment_gateway_unavailable</source>
+                <target>Le service de paiement est momentanément indisponible : votre modification n’a pas été enregistrée. Réessayez plus tard.</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.date.not_blank">
+                <source>availability_slot.date.not_blank</source>
+                <target>Saisissez une date valide.</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.time.not_blank">
+                <source>availability_slot.time.not_blank</source>
+                <target>Saisissez une heure valide.</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.start.in_the_past">
+                <source>availability_slot.start.in_the_past</source>
+                <target>Un créneau doit commencer plus tard qu’à l’instant présent.</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.start.too_far">
+                <source>availability_slot.start.too_far</source>
+                <target>Un créneau doit commencer dans les 30 prochains jours.</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.end.before_start">
+                <source>availability_slot.end.before_start</source>
+                <target>La fin d’un créneau doit être après son début.</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.duplicate">
+                <source>availability_slot.duplicate</source>
+                <target>Deux créneaux sont identiques.</target>
+            </trans-unit>
+            <trans-unit id="checkout.data_wipe.must_be_confirmed">
+                <source>checkout.data_wipe.must_be_confirmed</source>
+                <target>Confirmez que vous avez effacé vos données personnelles des appareils.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

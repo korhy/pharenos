@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'pickup_request.new.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
+        <h1 class="text-2xl font-semibold">{{ 'pickup_request.new.title'|trans }}</h1>
+
+        {% if drafts is not empty %}
+            {{ include('pickup_request/_draft_list.html.twig', {drafts: drafts}) }}
+        {% endif %}
+
+        {{ include('pickup_request/_steps.html.twig', {current: 'items'}) }}
+        {{ include('pickup_request/_items_form.html.twig') }}
+    </main>
+{% endblock %}

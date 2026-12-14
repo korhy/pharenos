@@ -1,17 +1,6 @@
-import process from 'node:process';
-import { spawnSync } from 'node:child_process';
 import { adminAccount } from './support/admin-account.js';
-
-// Same value as `webServer.env.TEST_TOKEN` in playwright.config.js: a database apart from PHPUnit's.
-const env = { ...process.env, APP_ENV: 'test', TEST_TOKEN: 'e2e' };
-
-function console_(args, input) {
-    return spawnSync('php', ['bin/console', ...args, '--env=test'], {
-        input,
-        encoding: 'utf8',
-        env,
-    });
-}
+import { runConsole as console_, runSql } from './support/console.js';
+import { e2eCategory } from './support/device-category.js';
 
 function fail(step, result) {
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
@@ -32,6 +21,10 @@ export default async function globalSetup() {
             fail(args[0], result);
         }
     }
+
+    runSql(
+        `INSERT IGNORE INTO device_category (name, description, price_cents, is_bulky, is_active) VALUES ('${e2eCategory.name}', NULL, ${e2eCategory.priceCents}, 0, 1)`,
+    );
 
     // askHidden reads the password from stdin, in clear, when there is no TTY.
     const result = console_(

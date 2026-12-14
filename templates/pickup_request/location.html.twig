@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'pickup_location.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
+        <h1 class="text-2xl font-semibold">{{ 'pickup_location.title'|trans }}</h1>
+        {{ include('pickup_request/_steps.html.twig', {current: 'location'}) }}
+
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <twig:Field:Group>
+                {{ form_row(form.street) }}
+                <div class="grid gap-5 sm:grid-cols-2">
+                    {{ form_row(form.postalCode) }}
+                    {{ form_row(form.city) }}
+                </div>
+                {{ form_row(form.accessInfo) }}
+                {{ form_row(form.contactPhone) }}
+                {{ form_row(form.comment) }}
+            </twig:Field:Group>
+
+            {%- set prototype_html -%}
+                {{ include('pickup_request/_slot_row.html.twig', {row: form.slots.vars.prototype}) }}
+            {%- endset -%}
+            <fieldset
+                class="flex flex-col gap-4"
+                data-controller="form-collection"
+                data-form-collection-prototype-value="{{ prototype_html|e('html_attr') }}"
+                data-form-collection-index-value="{{ form.slots|length }}"
+                data-form-collection-max-value="5"
+            >
+                <legend class="mb-2 text-base font-semibold">{{ 'pickup_location.slots.legend'|trans }}</legend>
+                <p class="text-sm text-muted-foreground">{{ 'pickup_location.slots.help'|trans }}</p>
+                {{ form_errors(form.slots) }}
+                <div class="flex flex-col gap-4" data-form-collection-target="list">
+                    {% for row in form.slots %}
+                        {{ include('pickup_request/_slot_row.html.twig', {row: row}) }}
+                    {% endfor %}
+                </div>
+                <div>
+                    {#- Disabled until the controller is connected: a click before that would do nothing. -#}
+<twig:Button type="button" variant="outline" class="h-11 md:h-9" disabled data-form-collection-target="addButton" data-action="form-collection#add">
+                        <twig:ux:icon name="lucide:plus" aria-hidden="true" />
+                        {{ 'pickup_location.slots.add'|trans }}
+                    </twig:Button>
+                </div>
+            </fieldset>
+            {% do form.slots.setRendered %}
+
+            <div class="flex flex-wrap gap-2">
+                <twig:Button type="submit" class="h-11 md:h-9">{{ 'pickup_request.continue'|trans }}</twig:Button>
+                <twig:Button as="a" href="{{ path('app_pickup_request_items', {id: pickup_request.id}) }}" variant="ghost" class="h-11 md:h-9">{{ 'pickup_request.back'|trans }}</twig:Button>
+            </div>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}
