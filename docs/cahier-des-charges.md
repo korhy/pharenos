@@ -471,7 +471,7 @@ L'application est un monolithe Symfony rendu côté serveur, sur les dernières 
 
 | Domaine | Technologies | Version cible et remarques |
 | --- | --- | --- |
-| Back-end | PHP, Symfony, Doctrine ORM | PHP 8.5 et Symfony 8.1 au 14/11/2026. Symfony 8.2 sort fin novembre 2026 et PHP 8.6 le 19/11/2026 : démarrer sur 8.2 si le développement commence après sa sortie, passer à PHP 8.6 quand toutes les dépendances la supportent. Doctrine ORM 3 avec attributs. |
+| Back-end | PHP, Symfony, Doctrine ORM | PHP 8.5 et Symfony 8.2 (montée depuis 8.1 le 14/12/2026). PHP 8.6 est sorti le 19/11/2026 : passer à PHP 8.6 quand toutes les dépendances la supportent. Doctrine ORM 3 avec attributs. |
 | Base de données | MySQL ou MariaDB | Choisir un seul moteur, identique en développement, CI et production. Encodage `utf8mb4`. |
 | Front-end | Twig, Tailwind 4, Stimulus, Turbo | Turbo Drive partout, Turbo Frames pour les filtres et la pagination, Turbo Streams pour les mises à jour de statut. |
 | Composants UI | Symfony UX Toolkit, kit shadcn | Composants installés à la demande (`ux:install <composant> --kit=shadcn`) et versionnés dans le dépôt. |
@@ -480,7 +480,7 @@ L'application est un monolithe Symfony rendu côté serveur, sur les dernières 
 | Tests | PHPUnit, dama/doctrine-test-bundle, Faker, Playwright | Base de test isolée par transaction ; Playwright sur une application construite comme en production. |
 | CI | GitHub Actions | Linters, PHPUnit et Playwright à chaque push ; fusion bloquée si un job échoue. |
 
-Symfony 8.1 n'est maintenue que jusqu'en janvier 2027 : les versions non LTS imposent une montée de version mineure tous les six mois, à prévoir dans le planning.
+Symfony 8.2 n'est maintenue que jusqu'en juillet 2027 (passage à 8.3 à sa sortie en mai 2027) : les versions non LTS imposent une montée de version mineure tous les six mois, à prévoir dans le planning.
 
 Sources des versions : [calendrier Symfony](https://versionlog.com/symfony/), [calendrier PHP 8.6](https://php.watch/versions/8.6/releases), [kit shadcn de UX Toolkit](https://ux.symfony.com/toolkit/kits/shadcn).
 

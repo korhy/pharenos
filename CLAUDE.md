@@ -97,8 +97,8 @@ Trivial changes (a typo, a one-file fix with its test) skip the pipeline.
 
 ## 🔧 Tech stack
 
-- **PHP 8.5**, **Symfony 8.1** (move to 8.2 when released, then a minor upgrade every six months —
-  8.1 is maintained until January 2027), **Doctrine ORM 3** with attributes.
+- **PHP 8.5**, **Symfony 8.2** (a minor upgrade every six months — 8.2 is maintained
+  until July 2027, move to 8.3 when it is released in May 2027), **Doctrine ORM 3** with attributes.
 - **MariaDB 11.8 LTS**, the same engine in dev, CI and production (ADR 0001). **The schema only
   evolves through Doctrine migrations — everywhere** (dev, CI and prod all run
   `doctrine:migrations:migrate`; never `schema:update` / `schema:create`).
