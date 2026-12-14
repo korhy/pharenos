@@ -15,7 +15,7 @@ Spécifications complètes : [docs/cahier-des-charges.md](docs/cahier-des-charge
 
 | Couche | Technologies |
 |---|---|
-| Back-end | PHP 8.5, Symfony 8.1, Doctrine ORM 3 |
+| Back-end | PHP 8.5, Symfony 8.2, Doctrine ORM 3 |
 | Base de données | MariaDB 11.8 LTS (dev, CI et production) |
 | Front-end | Twig, Tailwind 4, Stimulus, Turbo |
 | Composants UI | [Symfony UX Toolkit — kit shadcn](https://ux.symfony.com/toolkit/kits/shadcn) |

@@ -95,7 +95,8 @@ final class StripeWebhookControllerTest extends WebTestCase
         self::postSignedEvent($this->client, 'evt_test_dup', 'cs_test_current');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
-        self::assertQueuedEmailCount(0);
+        // Since Symfony 8.2 the mailer assertions count the emails of the whole test: still the first one only.
+        self::assertQueuedEmailCount(1);
         self::assertSame(1, self::countRows(StatusHistory::class));
         self::assertSame(1, self::countRows(StripeEvent::class));
         $second = self::reloadRequest($draft->getId());
@@ -173,7 +174,8 @@ final class StripeWebhookControllerTest extends WebTestCase
         self::postSignedEvent($this->client, 'evt_test_second', 'cs_test_current');
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
-        self::assertQueuedEmailCount(0);
+        // Since Symfony 8.2 the mailer assertions count the emails of the whole test: still the first one only.
+        self::assertQueuedEmailCount(1);
         self::assertSame(1, self::countRows(StatusHistory::class));
         $second = self::reloadRequest($draft->getId());
         self::assertSame($reference, $second->getReference());
