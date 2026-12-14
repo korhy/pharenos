@@ -39,6 +39,19 @@ stateDiagram-v2
 
 Chaque transition écrit une ligne dans `status_history` (auteur nul pour le Scheduler).
 
+## Implémentation de `publish` (lot paiement)
+
+- Le webhook `POST /webhook/stripe` vérifie la signature (`StripeWebhookParser`), enregistre l'événement
+  dans `stripe_event` (clé primaire = identifiant Stripe, donc idempotent) puis dispatche
+  `ProcessStripeEvent` (transport `async` ; `sync` en test). Seuls les événements portant une session
+  de paiement connue sont enregistrés ; les autres reçoivent un 200 sans trace.
+- `ProcessStripeEventHandler` appelle `PaymentConfirmer`, qui marque le `Payment` payé puis applique
+  `publish` si la transition est possible.
+- `PublishGuard` bloque `publish` tant que le paiement n'est pas payé.
+- `PublishListener` attribue la référence (`ReferenceGenerator`) et la date de publication, puis envoie
+  l'email de reçu une fois la transition terminée.
+- `StatusHistoryListener` (événement `completed`, toutes transitions) écrit la ligne `status_history`.
+
 ## Tâches planifiées
 
 Symfony Scheduler, consommé par le worker Messenger : expiration des demandes publiées depuis plus

@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'pickup_summary.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    {%- set inactive_labels = pickup_request.inactiveItemLabels -%}
+    <main id="main" class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
+        <h1 class="text-2xl font-semibold">{{ 'pickup_summary.title'|trans }}</h1>
+
+        {% if refusal %}
+            <twig:Alert variant="destructive">
+                <twig:ux:icon name="lucide:circle-alert" aria-hidden="true" />
+                <twig:Alert:Description>{{ refusal }}</twig:Alert:Description>
+            </twig:Alert>
+        {% elseif inactive_labels is not empty %}
+            <twig:Alert variant="destructive">
+                <twig:ux:icon name="lucide:circle-alert" aria-hidden="true" />
+                <twig:Alert:Description>{{ 'checkout.refused.inactive_category'|trans({'%devices%': inactive_labels|join(', ')}) }}</twig:Alert:Description>
+            </twig:Alert>
+        {% endif %}
+
+        {{ include('pickup_request/_steps.html.twig', {current: 'summary'}) }}
+
+        <twig:Card>
+            <twig:Card:Header>
+                <twig:Card:Title>{{ 'pickup_summary.devices'|trans }}</twig:Card:Title>
+                <twig:Card:Action>
+                    <twig:Button as="a" href="{{ path('app_pickup_request_items', {id: pickup_request.id}) }}" variant="outline" class="h-11 md:h-8">{{ 'pickup_summary.edit'|trans }}</twig:Button>
+                </twig:Card:Action>
+            </twig:Card:Header>
+            <twig:Card:Content>
+                <twig:Table>
+                    <twig:Table:Caption class="sr-only">{{ 'pickup_summary.devices'|trans }}</twig:Table:Caption>
+                    <twig:Table:Header>
+                        <twig:Table:Row>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.category'|trans }}</twig:Table:Head>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.device'|trans }}</twig:Table:Head>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.quantity'|trans }}</twig:Table:Head>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.unit_price'|trans }}</twig:Table:Head>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.total'|trans }}</twig:Table:Head>
+                        </twig:Table:Row>
+                    </twig:Table:Header>
+                    <twig:Table:Body>
+                        {% for item in pickup_request.items %}
+                            <twig:Table:Row>
+                                <twig:Table:Cell>{{ item.deviceCategory.name }}</twig:Table:Cell>
+                                <twig:Table:Cell>{{ item.label }} <span class="text-muted-foreground">({{ item.condition.label|trans }})</span></twig:Table:Cell>
+                                <twig:Table:Cell>{{ item.quantity }}</twig:Table:Cell>
+                                <twig:Table:Cell>{{ item_current_unit_price(item)|money }}</twig:Table:Cell>
+                                <twig:Table:Cell>{{ (item_current_unit_price(item) * item.quantity)|money }}</twig:Table:Cell>
+                            </twig:Table:Row>
+                        {% endfor %}
+                    </twig:Table:Body>
+                </twig:Table>
+                <p class="mt-4 text-end text-base font-semibold">{{ 'pickup_summary.total'|trans }} {{ items_current_total(pickup_request.items)|money }}</p>
+            </twig:Card:Content>
+        </twig:Card>
+
+        <twig:Card>
+            <twig:Card:Header>
+                <twig:Card:Title>{{ 'pickup_summary.location'|trans }}</twig:Card:Title>
+                <twig:Card:Action>
+                    <twig:Button as="a" href="{{ path('app_pickup_request_location', {id: pickup_request.id}) }}" variant="outline" class="h-11 md:h-8">{{ 'pickup_summary.edit'|trans }}</twig:Button>
+                </twig:Card:Action>
+            </twig:Card:Header>
+            <twig:Card:Content class="flex flex-col gap-3 text-sm">
+                <address class="not-italic">
+                    <p>{{ pickup_request.street }}</p>
+                    <p>{{ pickup_request.postalCode }} {{ pickup_request.city }}</p>
+                </address>
+                {% if pickup_request.accessInfo %}<p>{{ 'pickup_location.access_info'|trans }} : {{ pickup_request.accessInfo }}</p>{% endif %}
+                {% if pickup_request.contactPhone %}<p>{{ 'pickup_location.contact_phone'|trans }} : {{ pickup_request.contactPhone }}</p>{% endif %}
+                {% if pickup_request.comment %}<p>{{ 'pickup_location.comment'|trans }} : {{ pickup_request.comment }}</p>{% endif %}
+                <div>
+                    <p class="font-medium">{{ 'pickup_summary.slots'|trans }}</p>
+                    <ul class="list-disc ps-5">
+                        {% for slot in pickup_request.availabilitySlots %}
+                            <li>{{ 'pickup_summary.slot'|trans({'%date%': slot.startAt|date('d/m/Y'), '%start%': slot.startAt|date('H:i'), '%end%': slot.endAt|date('H:i')}) }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </twig:Card:Content>
+        </twig:Card>
+
+        {{ form_start(form, {action: path('app_pickup_request_checkout', {id: pickup_request.id}), attr: {class: 'flex flex-col gap-6', novalidate: 'novalidate', 'data-turbo': 'false'}}) }}
+            {{ form_errors(form) }}
+            <twig:Field:Group>
+                {{ form_row(form.dataWipeConfirmed) }}
+            </twig:Field:Group>
+            <div>
+                <twig:Button type="submit" class="h-11 md:h-9">{{ 'checkout.pay'|trans }}</twig:Button>
+            </div>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}

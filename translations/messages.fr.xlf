@@ -430,6 +430,324 @@
                 <source>device_category.choice_label_inactive</source>
                 <target>%name% (inactive)</target>
             </trans-unit>
+
+            <!-- Pickup request (spec 002) -->
+            <trans-unit id="nav.new_request">
+                <source>nav.new_request</source>
+                <target>Nouvelle demande</target>
+            </trans-unit>
+            <trans-unit id="flash.payment.abandoned">
+                <source>flash.payment.abandoned</source>
+                <target>Paiement non finalisé : votre demande reste en brouillon, vous pouvez la reprendre et payer quand vous voulez.</target>
+            </trans-unit>
+            <trans-unit id="form_collection.remove">
+                <source>form_collection.remove</source>
+                <target>Retirer</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.draft">
+                <source>pickup_request.status.draft</source>
+                <target>Brouillon</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.published">
+                <source>pickup_request.status.published</source>
+                <target>Publiée</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.accepted">
+                <source>pickup_request.status.accepted</source>
+                <target>Acceptée</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.collected">
+                <source>pickup_request.status.collected</source>
+                <target>Collectée</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.deposited">
+                <source>pickup_request.status.deposited</source>
+                <target>Déposée</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.closed">
+                <source>pickup_request.status.closed</source>
+                <target>Clôturée</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.cancelled">
+                <source>pickup_request.status.cancelled</source>
+                <target>Annulée</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.status.expired">
+                <source>pickup_request.status.expired</source>
+                <target>Expirée</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.new.title">
+                <source>pickup_request.new.title</source>
+                <target>Nouvelle demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.continue">
+                <source>pickup_request.continue</source>
+                <target>Continuer</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.back">
+                <source>pickup_request.back</source>
+                <target>Retour</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.steps.label">
+                <source>pickup_request.steps.label</source>
+                <target>Étapes de la demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.steps.items">
+                <source>pickup_request.steps.items</source>
+                <target>Appareils</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.steps.location">
+                <source>pickup_request.steps.location</source>
+                <target>Lieu et créneaux</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.steps.summary">
+                <source>pickup_request.steps.summary</source>
+                <target>Récapitulatif</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.drafts.title">
+                <source>pickup_request.drafts.title</source>
+                <target>Vos brouillons</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.drafts.description">
+                <source>pickup_request.drafts.description</source>
+                <target>Reprenez une demande là où vous l’avez laissée, ou commencez-en une nouvelle ci-dessous.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.drafts.devices">
+                <source>pickup_request.drafts.devices</source>
+                <target>%count% appareil|%count% appareils</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.drafts.resume">
+                <source>pickup_request.drafts.resume</source>
+                <target>Reprendre</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.verify_email.title">
+                <source>pickup_request.verify_email.title</source>
+                <target>Vérifiez votre adresse email</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.verify_email.text">
+                <source>pickup_request.verify_email.text</source>
+                <target>Pour créer une demande, confirmez d’abord votre adresse email (%email%) avec le lien que nous vous avons envoyé. Vous pouvez en demander un nouveau depuis le bandeau en haut de page.</target>
+            </trans-unit>
+            <trans-unit id="pickup_items.title">
+                <source>pickup_items.title</source>
+                <target>Vos appareils</target>
+            </trans-unit>
+            <trans-unit id="pickup_items.legend">
+                <source>pickup_items.legend</source>
+                <target>Appareils à faire enlever</target>
+            </trans-unit>
+            <trans-unit id="pickup_items.add">
+                <source>pickup_items.add</source>
+                <target>Ajouter un appareil</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.category">
+                <source>pickup_item.category</source>
+                <target>Catégorie</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.category.placeholder">
+                <source>pickup_item.category.placeholder</source>
+                <target>Choisir une catégorie</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.label">
+                <source>pickup_item.label</source>
+                <target>Désignation</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.quantity">
+                <source>pickup_item.quantity</source>
+                <target>Quantité</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.condition">
+                <source>pickup_item.condition</source>
+                <target>État</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.condition.placeholder">
+                <source>pickup_item.condition.placeholder</source>
+                <target>Choisir un état</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.condition.working">
+                <source>pickup_item.condition.working</source>
+                <target>Fonctionnel</target>
+            </trans-unit>
+            <trans-unit id="pickup_item.condition.out_of_order">
+                <source>pickup_item.condition.out_of_order</source>
+                <target>Hors service</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.title">
+                <source>pickup_location.title</source>
+                <target>Lieu et créneaux</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.street">
+                <source>pickup_location.street</source>
+                <target>Voie</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.postal_code">
+                <source>pickup_location.postal_code</source>
+                <target>Code postal</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.city">
+                <source>pickup_location.city</source>
+                <target>Commune</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.access_info">
+                <source>pickup_location.access_info</source>
+                <target>Informations d’accès</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.contact_phone">
+                <source>pickup_location.contact_phone</source>
+                <target>Téléphone</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.comment">
+                <source>pickup_location.comment</source>
+                <target>Commentaire</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.slots.legend">
+                <source>pickup_location.slots.legend</source>
+                <target>Créneaux de disponibilité</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.slots.help">
+                <source>pickup_location.slots.help</source>
+                <target>De 1 à 5 créneaux, à partir de maintenant et dans les 30 prochains jours.</target>
+            </trans-unit>
+            <trans-unit id="pickup_location.slots.add">
+                <source>pickup_location.slots.add</source>
+                <target>Ajouter un créneau</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.date">
+                <source>availability_slot.date</source>
+                <target>Date</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.start_time">
+                <source>availability_slot.start_time</source>
+                <target>Début</target>
+            </trans-unit>
+            <trans-unit id="availability_slot.end_time">
+                <source>availability_slot.end_time</source>
+                <target>Fin</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.title">
+                <source>pickup_summary.title</source>
+                <target>Récapitulatif de votre demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.devices">
+                <source>pickup_summary.devices</source>
+                <target>Appareils</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.location">
+                <source>pickup_summary.location</source>
+                <target>Lieu et créneaux</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.edit">
+                <source>pickup_summary.edit</source>
+                <target>Modifier</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.column.category">
+                <source>pickup_summary.column.category</source>
+                <target>Catégorie</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.column.device">
+                <source>pickup_summary.column.device</source>
+                <target>Appareil</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.column.quantity">
+                <source>pickup_summary.column.quantity</source>
+                <target>Quantité</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.column.unit_price">
+                <source>pickup_summary.column.unit_price</source>
+                <target>Prix unitaire</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.column.total">
+                <source>pickup_summary.column.total</source>
+                <target>Total</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.total">
+                <source>pickup_summary.total</source>
+                <target>Total à payer :</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.slots">
+                <source>pickup_summary.slots</source>
+                <target>Créneaux de disponibilité</target>
+            </trans-unit>
+            <trans-unit id="pickup_summary.slot">
+                <source>pickup_summary.slot</source>
+                <target>%date% de %start% à %end%</target>
+            </trans-unit>
+            <trans-unit id="checkout.pay">
+                <source>checkout.pay</source>
+                <target>Payer</target>
+            </trans-unit>
+            <trans-unit id="checkout.data_wipe.label">
+                <source>checkout.data_wipe.label</source>
+                <target>J’ai effacé mes données personnelles des appareils à faire enlever.</target>
+            </trans-unit>
+            <trans-unit id="checkout.refused.incomplete_draft">
+                <source>checkout.refused.incomplete_draft</source>
+                <target>Votre demande est incomplète : renseignez les appareils, le lieu et au moins un créneau avant de payer.</target>
+            </trans-unit>
+            <trans-unit id="checkout.refused.inactive_category">
+                <source>checkout.refused.inactive_category</source>
+                <target>Certains appareils appartiennent à une catégorie qui n’est plus collectée : %devices%. Modifiez ces appareils avant de payer.</target>
+            </trans-unit>
+            <trans-unit id="checkout.refused.open_request_limit">
+                <source>checkout.refused.open_request_limit</source>
+                <target>Vous avez déjà 5 demandes en cours. Attendez qu’une demande soit terminée pour en publier une nouvelle.</target>
+            </trans-unit>
+            <trans-unit id="checkout.refused.gateway_unavailable">
+                <source>checkout.refused.gateway_unavailable</source>
+                <target>Le paiement est momentanément indisponible. Réessayez dans quelques instants.</target>
+            </trans-unit>
+            <trans-unit id="checkout.refused.no_longer_draft">
+                <source>checkout.refused.no_longer_draft</source>
+                <target>Cette demande n’est plus un brouillon : elle a déjà été publiée.</target>
+            </trans-unit>
+            <trans-unit id="payment_return.page_title">
+                <source>payment_return.page_title</source>
+                <target>Paiement</target>
+            </trans-unit>
+            <trans-unit id="payment_return.pending.title">
+                <source>payment_return.pending.title</source>
+                <target>Paiement en cours de confirmation</target>
+            </trans-unit>
+            <trans-unit id="payment_return.pending.text">
+                <source>payment_return.pending.text</source>
+                <target>Nous attendons la confirmation de votre banque. Cela prend en général quelques secondes : actualisez cette page pour voir votre demande publiée.</target>
+            </trans-unit>
+            <trans-unit id="payment_return.none.title">
+                <source>payment_return.none.title</source>
+                <target>Aucun paiement en cours</target>
+            </trans-unit>
+            <trans-unit id="payment_return.none.link">
+                <source>payment_return.none.link</source>
+                <target>Revenir au récapitulatif</target>
+            </trans-unit>
+            <trans-unit id="payment_return.published.title">
+                <source>payment_return.published.title</source>
+                <target>Votre demande est publiée</target>
+            </trans-unit>
+            <trans-unit id="payment_return.published.reference">
+                <source>payment_return.published.reference</source>
+                <target>Référence :</target>
+            </trans-unit>
+            <trans-unit id="payment_return.published.text">
+                <source>payment_return.published.text</source>
+                <target>Un reçu vous a été envoyé par email. Les collecteurs proches de chez vous peuvent maintenant la voir.</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_published.subject">
+                <source>email.pickup_request_published.subject</source>
+                <target>Votre demande %reference% est publiée</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_published.intro">
+                <source>email.pickup_request_published.intro</source>
+                <target>Votre paiement est confirmé : votre demande %reference% est publiée depuis le %date%.</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_published.total">
+                <source>email.pickup_request_published.total</source>
+                <target>Total payé :</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_published.next">
+                <source>email.pickup_request_published.next</source>
+                <target>Un collecteur proche de chez vous pourra l’accepter. Nous vous écrirons à chaque étape.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

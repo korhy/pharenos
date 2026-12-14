@@ -24,3 +24,13 @@ framework:
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
+            App\Message\ProcessStripeEvent: async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                sync: 'sync://'
+            routing:
+                # No worker in the E2E server: the webhook effect must happen during the request (ADR 0008).
+                App\Message\ProcessStripeEvent: sync

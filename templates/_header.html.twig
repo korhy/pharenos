@@ -1,13 +1,16 @@
 <header class="border-b border-border">
-    <nav aria-label="{{ 'nav.main'|trans }}" class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2">
+    <nav aria-label="{{ 'nav.main'|trans }}" class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
         <a href="{{ path('app_home') }}" class="text-base font-semibold">{{ 'app.name'|trans }}</a>
-        <ul class="flex items-center gap-2">
+        <ul class="flex flex-wrap items-center justify-end gap-x-2">
             {% if is_granted('ROLE_ADMIN') %}
                 <li>
                     <a href="{{ path('app_admin') }}" class="inline-flex h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline md:h-8">{{ 'nav.admin'|trans }}</a>
                 </li>
             {% endif %}
             {% if app.user %}
+                <li>
+                    <a href="{{ path('app_pickup_request_new') }}" class="inline-flex h-11 items-center px-2 text-sm font-medium underline-offset-4 hover:underline md:h-8">{{ 'nav.new_request'|trans }}</a>
+                </li>
                 <li class="hidden text-sm text-muted-foreground sm:block">{{ app.user.firstName }}</li>
                 <li>
                     <form method="post" action="{{ logout_path('main') }}">
