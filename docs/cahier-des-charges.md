@@ -145,9 +145,9 @@ Ajouts liés au paiement :
 | `payment` (nouvelle) | id, amount_cents, platform_fee_cents, collector_amount_cents, currency, status (en attente / payé / versé / remboursé), checkout_session_id, payment_intent_id, transfer_id, refund_id, paid_at, transferred_at, refunded_at | 1-1 `pickup_request` |
 | `collector_profile` | siret, payment_account_id, payouts_enabled |  |
 | `device_category` | price_cents |  |
-| `pickup_item` | unit_price_cents (prix figé à la publication) |  |
+| `pickup_item` | unit_price_cents (prix figé au lancement du paiement) |  |
 
-Les montants sont des entiers en centimes. Le prix et la répartition sont figés dans `payment` au moment du paiement : un changement de tarif ou de commission ne modifie jamais une demande déjà payée.
+Les montants sont des entiers en centimes. La commission de la plateforme est de 20 % du total, arrondie à l’inférieur au centime ; le reste revient au collecteur. Le prix et la répartition sont figés dans `payment` au moment du paiement : un changement de tarif ou de commission ne modifie jamais une demande déjà payée.
 
 Règles de modélisation :
 

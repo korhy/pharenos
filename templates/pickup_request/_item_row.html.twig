@@ -1,0 +1,15 @@
+{#- One device row of step 1 (also the prototype of the form-collection controller). -#}
+<div class="flex flex-col gap-4 rounded-lg border border-border p-4" data-form-collection-target="item">
+    <div class="grid gap-4 sm:grid-cols-2">
+        {{ form_row(row.category) }}
+        {{ form_row(row.label) }}
+        {{ form_row(row.quantity) }}
+        {{ form_row(row.condition) }}
+    </div>
+    <div>
+        <twig:Button type="button" variant="ghost" class="h-11 md:h-8" data-action="form-collection#remove">
+            <twig:ux:icon name="lucide:trash-2" aria-hidden="true" />
+            {{ 'form_collection.remove'|trans }}
+        </twig:Button>
+    </div>
+</div>

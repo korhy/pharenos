@@ -83,6 +83,9 @@
             "bin/phpunit"
         ]
     },
+    "stripe/stripe-php": {
+        "version": "v23.1.0"
+    },
     "symfony/console": {
         "version": "8.1",
         "recipe": {
@@ -392,6 +395,18 @@
             "config/packages/webpack_encore.yaml",
             "package.json",
             "webpack.config.js"
+        ]
+    },
+    "symfony/workflow": {
+        "version": "8.1",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "3.3",
+            "ref": "3b2f8ca32a07fcb00f899649053943fa3d8bbfb6"
+        },
+        "files": [
+            "config/packages/workflow.yaml"
         ]
     },
     "symfonycasts/reset-password-bundle": {

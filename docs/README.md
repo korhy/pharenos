@@ -21,6 +21,7 @@
 | [0005](adr/0005-authentification.md) | Authentification : Symfony Security, bundles SymfonyCasts, limitation de débit |
 | [0006](adr/0006-geocodage-ban.md) | Géocodage par la Base Adresse Nationale (Géoplateforme IGN) |
 | [0007](adr/0007-journal-administration.md) | Journal des actions d'administration par écouteur Doctrine |
+| [0008](adr/0008-cycle-de-vie-et-webhooks.md) | Cycle de vie des demandes : Workflow, historique et webhooks Stripe via Messenger |
 
 ## Tenir la documentation à jour
 

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'pickup_items.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
+        <h1 class="text-2xl font-semibold">{{ 'pickup_items.title'|trans }}</h1>
+        {{ include('pickup_request/_steps.html.twig', {current: 'items'}) }}
+        {{ include('pickup_request/_items_form.html.twig') }}
+    </main>
+{% endblock %}

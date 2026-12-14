@@ -1,0 +1,10 @@
+<p>{{ 'email.greeting'|trans({'%first_name%': first_name}) }}</p>
+<p>{{ 'email.pickup_request_published.intro'|trans({'%reference%': request.reference, '%date%': request.publishedAt|date('d/m/Y')}) }}</p>
+<ul>
+    {% for item in items %}
+        <li>{{ item.label }} × {{ item.quantity }} — {{ (item.unitPriceCents * item.quantity)|money }}</li>
+    {% endfor %}
+</ul>
+<p>{{ 'email.pickup_request_published.total'|trans }} {{ payment.amountCents|money }}</p>
+<p>{{ 'email.pickup_request_published.next'|trans }}</p>
+<p>{{ 'email.signature'|trans }}</p>

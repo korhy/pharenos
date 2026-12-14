@@ -1,0 +1,13 @@
+{{ 'email.greeting'|trans({'%first_name%': first_name}) }}
+
+{{ 'email.pickup_request_published.intro'|trans({'%reference%': request.reference, '%date%': request.publishedAt|date('d/m/Y')}) }}
+
+{% for item in items %}
+- {{ item.label }} × {{ item.quantity }} — {{ (item.unitPriceCents * item.quantity)|money }}
+{% endfor %}
+
+{{ 'email.pickup_request_published.total'|trans }} {{ payment.amountCents|money }}
+
+{{ 'email.pickup_request_published.next'|trans }}
+
+{{ 'email.signature'|trans }}

@@ -1,0 +1,23 @@
+{#- The requester's drafts, with a link to the step where they stopped. -#}
+<twig:Card>
+    <twig:Card:Header>
+        <twig:Card:Title>{{ 'pickup_request.drafts.title'|trans }}</twig:Card:Title>
+        <twig:Card:Description>{{ 'pickup_request.drafts.description'|trans }}</twig:Card:Description>
+    </twig:Card:Header>
+    <twig:Card:Content>
+        <ul class="flex flex-col divide-y divide-border">
+            {% for draft in drafts %}
+                <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div class="flex flex-col text-sm">
+                        <span class="font-medium">{{ draft.request.createdAt|date('d/m/Y') }}</span>
+                        <span class="text-muted-foreground">
+                            {{ 'pickup_request.drafts.devices'|trans({'%count%': draft.request.items|length}) }}
+                            {%- if draft.request.city %} · {{ draft.request.city }}{% endif -%}
+                        </span>
+                    </div>
+                    <twig:Button as="a" href="{{ path('app_pickup_request_' ~ draft.step, {id: draft.request.id}) }}" variant="outline" class="h-11 md:h-9">{{ 'pickup_request.drafts.resume'|trans }}</twig:Button>
+                </li>
+            {% endfor %}
+        </ul>
+    </twig:Card:Content>
+</twig:Card>

@@ -5,24 +5,33 @@ declare(strict_types=1);
 namespace App\Story;
 
 use App\Entity\DeviceCategory;
+use App\Entity\User;
 use App\Enum\CollectionPointType;
+use App\Enum\ItemCondition;
+use App\Enum\PaymentStatus;
+use App\Enum\PickupStatus;
+use App\Factory\AvailabilitySlotFactory;
 use App\Factory\CollectionPointFactory;
 use App\Factory\DeviceCategoryFactory;
+use App\Factory\PaymentFactory;
+use App\Factory\PickupItemFactory;
+use App\Factory\PickupRequestFactory;
 use App\Factory\UserFactory;
+use App\Pricing\PriceCalculator;
 use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
 
 /**
  * Demo dataset (CDC §8 « Jeu d'essai »): one account per profile, all with
  * UserFactory::DEFAULT_PASSWORD, the device categories with their prices and a few collection
- * points. Requests come with their feature. Loaded without a logged-in admin: no admin log entry.
+ * points. One draft and two paid published requests for the particulier account; other statuses come with their transitions. Loaded without a logged-in admin: no admin log entry.
  */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story
 {
     public function build(): void
     {
-        UserFactory::createOne(['email' => 'particulier@pharenos.test', 'firstName' => 'Camille', 'lastName' => 'Martin']);
+        $requester = UserFactory::createOne(['email' => 'particulier@pharenos.test', 'firstName' => 'Camille', 'lastName' => 'Martin']);
         UserFactory::new()->unverified()->create(['email' => 'non-verifie@pharenos.test', 'firstName' => 'Léa', 'lastName' => 'Bernard']);
         UserFactory::new()->collector()->create(['email' => 'collecteur@pharenos.test', 'firstName' => 'Karim', 'lastName' => 'Dubois']);
         UserFactory::new()->admin()->create(['email' => 'admin@pharenos.test', 'firstName' => 'Admin', 'lastName' => 'Pharenos']);
@@ -30,10 +39,66 @@ final class AppStory extends Story
 
         UserFactory::createMany(10);
 
-        $this->buildReferentials();
+        $categories = $this->buildReferentials();
+        $this->buildRequests($requester, $categories);
     }
 
-    private function buildReferentials(): void
+    /**
+     * One draft and two published requests (paid), for the requester account. The other statuses
+     * come with their transitions.
+     *
+     * @param array<string, DeviceCategory> $categories
+     */
+    private function buildRequests(User $requester, array $categories): void
+    {
+        $calculator = new PriceCalculator();
+        $zone = new \DateTimeZone('Europe/Paris');
+        $now = new \DateTimeImmutable('now', $zone);
+
+        $draft = PickupRequestFactory::createOne(['requester' => $requester, 'createdAt' => $now->modify('-1 day'), 'street' => '12 rue de la République', 'postalCode' => '69002', 'city' => 'Lyon']);
+        PickupItemFactory::createOne(['pickupRequest' => $draft, 'deviceCategory' => $categories['Smartphone'], 'label' => 'Vieux smartphone', 'quantity' => 2, 'condition' => ItemCondition::OutOfOrder]);
+        AvailabilitySlotFactory::createOne(['pickupRequest' => $draft, 'startAt' => $now->modify('+3 days')->setTime(9, 0), 'endAt' => $now->modify('+3 days')->setTime(12, 0)]);
+
+        foreach ([
+            ['PH-DEMO0001', 'Nantes', '44000', '47.2184000', '-1.5536000', [['Ordinateur portable', 'Portable de bureau', 1, ItemCondition::Working], ['Écran', 'Écran 24 pouces', 1, ItemCondition::OutOfOrder]]],
+            ['PH-DEMO0002', 'Lille', '59000', '50.6292000', '3.0573000', [['Tablette', 'Tablette familiale', 2, ItemCondition::Working]]],
+        ] as [$reference, $city, $postalCode, $latitude, $longitude, $lines]) {
+            $request = PickupRequestFactory::createOne([
+                'requester' => $requester,
+                'status' => PickupStatus::Published,
+                'reference' => $reference,
+                'createdAt' => $now->modify('-2 days'),
+                'publishedAt' => $now->modify('-2 days'),
+                'street' => '3 place du Marché',
+                'postalCode' => $postalCode,
+                'city' => $city,
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+            ]);
+            $items = [];
+            foreach ($lines as [$categoryName, $label, $quantity, $condition]) {
+                $items[] = PickupItemFactory::createOne(['pickupRequest' => $request, 'deviceCategory' => $categories[$categoryName], 'label' => $label, 'quantity' => $quantity, 'condition' => $condition, 'unitPriceCents' => $categories[$categoryName]->getPriceCents()]);
+            }
+            AvailabilitySlotFactory::createOne(['pickupRequest' => $request, 'startAt' => $now->modify('+5 days')->setTime(14, 0), 'endAt' => $now->modify('+5 days')->setTime(18, 0)]);
+            $total = $calculator->itemsTotal($items);
+            $split = $calculator->split($total, 20);
+            PaymentFactory::createOne([
+                'pickupRequest' => $request,
+                'amountCents' => $total,
+                'platformFeeCents' => $split['fee'],
+                'collectorAmountCents' => $split['collector'],
+                'status' => PaymentStatus::Paid,
+                'checkoutSessionId' => 'cs_test_demo_'.strtolower($reference),
+                'paymentIntentId' => 'pi_test_demo_'.strtolower($reference),
+                'paidAt' => $now->modify('-2 days'),
+            ]);
+        }
+    }
+
+    /**
+     * @return array<string, DeviceCategory>
+     */
+    private function buildReferentials(): array
     {
         /** @var array<string, DeviceCategory> $categories */
         $categories = [];
@@ -79,5 +144,7 @@ final class AppStory extends Story
                 'acceptedCategories' => $accepted,
             ]);
         }
+
+        return $categories;
     }
 }

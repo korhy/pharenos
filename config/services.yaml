@@ -9,6 +9,8 @@
 parameters:
     # Sender of every transactional email (verification, password reset, status changes).
     app.mail_sender: '%env(MAIL_SENDER)%'
+    # Platform commission, in percent of the price, rounded down to the cent (CDC §9 « Paiement »).
+    app.platform_fee_percent: 20
 
 services:
     # default configuration for services in *this* file
@@ -27,7 +29,10 @@ services:
     # Geocoding: the Base Adresse Nationale (ADR 0006).
     App\Geo\Geocoder: '@App\Geo\BanGeocoder'
 
+    App\Payment\PaymentGatewayInterface: '@App\Payment\StripePaymentGateway'
+
 when@test:
     services:
         # No network in tests: fixed coordinates (see InMemoryGeocoder).
         App\Geo\Geocoder: '@App\Geo\InMemoryGeocoder'
+        App\Payment\PaymentGatewayInterface: '@App\Payment\InMemoryPaymentGateway'

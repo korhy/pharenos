@@ -162,23 +162,23 @@ Table collection_point_device_category {
 
 Table pickup_request {
   id int [pk, increment]
-  reference varchar(20) [not null, unique]
+  reference varchar(20) [unique, note: 'Nulle tant que la demande est en brouillon ; attribuée à la publication']
   requester_id int [not null]
   collector_id int [note: 'Nul tant que la demande n’est pas acceptée']
-  address_id int [note: 'Adresse d’origine du carnet ; nul si elle a été supprimée']
   collection_point_id int [note: 'Nul avant le dépôt']
   status pickup_status [not null, default: 'draft']
-  street varchar(255) [not null, note: 'Copie de l’adresse à la publication']
-  postal_code varchar(10) [not null]
-  city varchar(120) [not null]
-  latitude decimal(10,7) [not null]
-  longitude decimal(10,7) [not null]
+  street varchar(255) [note: 'Copie de l’adresse ; nulle tant que l’étape 2 n’est pas faite']
+  postal_code varchar(10)
+  city varchar(120)
+  latitude decimal(10,7)
+  longitude decimal(10,7)
   access_info varchar(255)
   contact_phone varchar(20)
   comment text
   handover_code varchar(255) [note: 'Code de remise, haché']
   deposit_proof_file varchar(255)
   created_at datetime [not null]
+  published_at datetime
   accepted_at datetime
   collected_at datetime
   deposited_at datetime
@@ -200,7 +200,7 @@ Table pickup_item {
   label varchar(150) [not null]
   quantity smallint [not null, default: 1]
   condition item_condition [not null]
-  unit_price_cents int [not null, note: 'Prix figé à la publication']
+  unit_price_cents int [note: 'Prix figé au lancement du paiement ; nul en brouillon']
   photo_file varchar(255)
 }
 
@@ -236,6 +236,12 @@ Table payment {
   paid_at datetime
   transferred_at datetime
   refunded_at datetime
+}
+
+Table stripe_event {
+  id varchar(255) [pk, note: 'Identifiant de l’événement Stripe : garantit l’idempotence']
+  type varchar(100) [not null]
+  received_at datetime [not null]
 }
 
 Table report {
@@ -275,14 +281,14 @@ Ref: collection_point_device_category.collection_point_id > collection_point.id 
 Ref: collection_point_device_category.device_category_id > device_category.id [delete: cascade]
 Ref: pickup_request.requester_id > user.id
 Ref: pickup_request.collector_id > user.id
-Ref: pickup_request.address_id > address.id
+// Hors V1 : pickup_request.address_id > address.id sera ajouté avec le carnet d’adresses.
 Ref: pickup_request.collection_point_id > collection_point.id
-Ref: pickup_item.pickup_request_id > pickup_request.id
+Ref: pickup_item.pickup_request_id > pickup_request.id [delete: cascade]
 Ref: pickup_item.device_category_id > device_category.id
-Ref: availability_slot.pickup_request_id > pickup_request.id
-Ref: status_history.pickup_request_id > pickup_request.id
+Ref: availability_slot.pickup_request_id > pickup_request.id [delete: cascade]
+Ref: status_history.pickup_request_id > pickup_request.id [delete: cascade]
 Ref: status_history.actor_id > user.id
-Ref: payment.pickup_request_id - pickup_request.id
+Ref: payment.pickup_request_id - pickup_request.id [delete: cascade]
 Ref: report.pickup_request_id > pickup_request.id
 Ref: report.author_id > user.id
 Ref: report.handled_by_id > user.id

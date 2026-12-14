@@ -1,0 +1,11 @@
+{#- Progress of the three steps. `current` is items, location or summary. -#}
+{%- set steps = ['items', 'location', 'summary'] -%}
+<nav aria-label="{{ 'pickup_request.steps.label'|trans }}">
+    <ol class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        {% for step in steps %}
+            <li{% if step == current %} aria-current="step" class="font-semibold"{% else %} class="text-muted-foreground"{% endif %}>
+                {{ loop.index }}. {{ ('pickup_request.steps.' ~ step)|trans }}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

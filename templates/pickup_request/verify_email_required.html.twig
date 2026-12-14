@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'pickup_request.verify_email.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-8">
+        <h1 class="text-2xl font-semibold">{{ 'pickup_request.verify_email.title'|trans }}</h1>
+        <p>{{ 'pickup_request.verify_email.text'|trans({'%email%': app.user.userIdentifier}) }}</p>
+    </main>
+{% endblock %}
