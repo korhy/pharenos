@@ -212,6 +212,14 @@
                 <source>checkout.data_wipe.must_be_confirmed</source>
                 <target>Confirmez que vous avez effacé vos données personnelles des appareils.</target>
             </trans-unit>
+            <trans-unit id="my_requests.filter.date_range_invalid">
+                <source>my_requests.filter.date_range_invalid</source>
+                <target>La date de fin doit être postérieure ou égale à la date de début.</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.date_invalid">
+                <source>my_requests.filter.date_invalid</source>
+                <target>Saisissez une date valide.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

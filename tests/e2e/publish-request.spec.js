@@ -20,7 +20,7 @@ async function selectCategory(select) {
 }
 
 // CDC §8 deliverable: a verified requester publishes a paid request, on mobile and on desktop.
-test('E1: a verified requester publishes a paid request', async ({ page }, testInfo) => {
+test('E1: a verified requester publishes a paid request, finds it in "Mes demandes" and opens its detail', async ({ page }, testInfo) => {
     const email = `e2e.requester.${testInfo.project.name}.${Date.now()}@example.com`;
     const password = 'un-mot-de-passe-e2e';
     const slotDay = isoDate(7);
@@ -121,6 +121,42 @@ test('E1: a verified requester publishes a paid request', async ({ page }, testI
 
     // 9. The request is published, with its reference.
     await page.reload();
-    await expect(page.getByText(/PH-[0-9A-HJKMNP-TV-Z]{8}/)).toBeVisible();
+    const reference = /PH-[0-9A-HJKMNP-TV-Z]{8}/.exec(await page.locator('main').innerText())?.[0];
+    expect(reference).toBeTruthy();
     await expect(page.getByText(/en cours de confirmation/)).toBeHidden();
+
+    // 10. "Mes demandes" from the header (which may wrap on a phone): the request is listed.
+    await page.getByRole('link', { name: 'Mes demandes' }).click();
+    await expect(page).toHaveURL(/\/requests$/);
+    const row = page.getByRole('row').filter({ hasText: reference });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('Publiée');
+    await expect(row).toContainText('3 appareils');
+    await expect(row).toContainText('Paris');
+
+    // 11. The list does not scroll horizontally.
+    const overflows = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflows).toBe(false);
+
+    // 12. Filter on the status.
+    await page.getByLabel('Statut').selectOption({ label: 'Publiée' });
+    await page.getByRole('button', { name: 'Filtrer' }).click();
+    await expect(page).toHaveURL(/status=published/);
+    await expect(page.getByRole('row').filter({ hasText: reference })).toHaveCount(1);
+
+    // 13. The detail, outside the Turbo Frame.
+    await page
+        .getByRole('row')
+        .filter({ hasText: reference })
+        .getByRole('link', { name: 'Voir le détail' })
+        .click();
+    await expect(page).toHaveURL(new RegExp(`/requests/${requestId}$`));
+    await expect(page.getByText(reference).first()).toBeVisible();
+    await expect(page.getByText('Publiée').first()).toBeVisible();
+    await expect(page.getByText('37,50 €').first()).toBeVisible();
+    await expect(page.getByText('Portable de bureau')).toBeVisible();
+    await expect(page.getByText('10 rue de la Paix')).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toContainText('Publiée');
 });

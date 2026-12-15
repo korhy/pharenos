@@ -6,6 +6,7 @@ namespace App\Tests\Functional;
 
 use App\Entity\DeviceCategory;
 use App\Entity\PickupRequest;
+use App\Entity\StatusHistory;
 use App\Entity\User;
 use App\Enum\ItemCondition;
 use App\Enum\PaymentStatus;
@@ -132,6 +133,47 @@ trait PickupRequestTestTrait
         ]);
 
         return $request;
+    }
+
+    /**
+     * A published request: the reference draft with frozen prices, a `PH-` reference, a publication
+     * date and a paid payment (5 500 / 1 100 / 4 400). The status is set by the factory: no transition.
+     *
+     * @param array<string, mixed> $attributes overrides of the request attributes
+     */
+    private static function publishedRequest(User $user, DeviceCategory $laptop, DeviceCategory $screen, array $attributes = []): PickupRequest
+    {
+        $alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+        $code = '';
+        for ($i = 0; $i < 8; ++$i) {
+            $code .= $alphabet[random_int(0, 31)];
+        }
+        $request = self::completeDraft($user, $laptop, $screen, true, $attributes + [
+            'status' => PickupStatus::Published,
+            'reference' => 'PH-'.$code,
+            'publishedAt' => self::frozenNow(),
+        ]);
+        PaymentFactory::createOne([
+            'pickupRequest' => $request, 'amountCents' => 5500, 'platformFeeCents' => 1100,
+            'collectorAmountCents' => 4400, 'currency' => 'EUR', 'status' => PaymentStatus::Paid,
+            'checkoutSessionId' => 'cs_test_'.strtolower($code), 'paymentIntentId' => 'pi_test_'.strtolower($code),
+            'paidAt' => self::frozenNow(),
+        ]);
+
+        return $request;
+    }
+
+    /**
+     * Persists a dated status_history row ($at is a Europe/Paris wall-clock time).
+     */
+    private static function historyRow(PickupRequest $request, ?PickupStatus $from, PickupStatus $to, string $at): StatusHistory
+    {
+        $row = new StatusHistory($request, null, $from, $to, new \DateTimeImmutable($at, new \DateTimeZone('Europe/Paris')));
+        $em = self::entityManager();
+        $em->persist($row);
+        $em->flush();
+
+        return $row;
     }
 
     /**

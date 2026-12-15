@@ -113,6 +113,11 @@ class Payment
         return $this->status;
     }
 
+    public function isCharged(): bool
+    {
+        return $this->status->isCharged();
+    }
+
     public function isPaid(): bool
     {
         return PaymentStatus::Paid === $this->status;
