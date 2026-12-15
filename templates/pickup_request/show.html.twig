@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ pickup_request.reference }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    {%- set status = pickup_request.status -%}
+    <main id="main" class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
+        <div>
+            <a href="{{ path('app_pickup_request_index') }}" class="inline-flex h-11 items-center text-sm underline-offset-4 hover:underline md:h-8">{{ 'pickup_request.show.back'|trans }}</a>
+        </div>
+
+        <header class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-semibold">{{ pickup_request.reference }}</h1>
+                <twig:StatusBadge :status="status" />
+            </div>
+            <p class="text-sm text-muted-foreground">
+                {{ 'pickup_request.show.created_at'|trans({'%date%': pickup_request.createdAt|date('d/m/Y')}) }}
+                {%- if pickup_request.payment and pickup_request.payment.charged %} · {{ 'pickup_request.show.paid'|trans }} {{ pickup_request.payment.amountCents|money }}{% endif %}
+            </p>
+        </header>
+
+        {% if status.cancelled and pickup_request.cancelReason %}
+            <twig:Alert variant="destructive">
+                <twig:ux:icon name="lucide:circle-alert" aria-hidden="true" />
+                <twig:Alert:Description>{{ 'pickup_request.show.cancel_reason'|trans }} {{ pickup_request.cancelReason }}</twig:Alert:Description>
+            </twig:Alert>
+        {% endif %}
+
+        <twig:RequestTimeline :steps="timeline" aria-label="{{ 'pickup_request.timeline.label'|trans }}" />
+
+        {% if status.hasCollector %}
+            <twig:Card>
+                <twig:Card:Header>
+                    <twig:Card:Title>{{ 'pickup_request.show.collection'|trans }}</twig:Card:Title>
+                </twig:Card:Header>
+                <twig:Card:Content class="flex flex-col gap-2 text-sm">
+                    {% for slot in pickup_request.availabilitySlots|filter(slot => slot.selected) %}
+                        <p>{{ 'pickup_request.show.chosen_slot'|trans }} {{ 'pickup_request.show.slot'|trans({'%date%': slot.startAt|date('d/m/Y'), '%start%': slot.startAt|date('H:i'), '%end%': slot.endAt|date('H:i')}) }}</p>
+                    {% endfor %}
+                    {% if pickup_request.collector %}
+                        <p>{{ 'pickup_request.show.collector'|trans }} {{ pickup_request.collector.firstName }}</p>
+                    {% endif %}
+                    {% if status.hasDeposit and pickup_request.collectionPoint %}
+                        <p>{{ 'pickup_request.show.collection_point'|trans }} {{ pickup_request.collectionPoint.name }}, {{ pickup_request.collectionPoint.city }}</p>
+                    {% endif %}
+                </twig:Card:Content>
+            </twig:Card>
+        {% endif %}
+
+        <twig:Card>
+            <twig:Card:Header>
+                <twig:Card:Title>{{ 'pickup_summary.devices'|trans }}</twig:Card:Title>
+            </twig:Card:Header>
+            <twig:Card:Content>
+                <twig:Table>
+                    <twig:Table:Caption class="sr-only">{{ 'pickup_summary.devices'|trans }}</twig:Table:Caption>
+                    <twig:Table:Header>
+                        <twig:Table:Row>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.category'|trans }}</twig:Table:Head>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.device'|trans }}</twig:Table:Head>
+                            <twig:Table:Head scope="col">{{ 'pickup_summary.column.quantity'|trans }}</twig:Table:Head>
+                            <twig:Table:Head scope="col">{{ 'pickup_item.condition'|trans }}</twig:Table:Head>
+                        </twig:Table:Row>
+                    </twig:Table:Header>
+                    <twig:Table:Body>
+                        {% for item in pickup_request.items %}
+                            <twig:Table:Row>
+                                <twig:Table:Cell>{{ item.deviceCategory.name }}</twig:Table:Cell>
+                                <twig:Table:Cell>{{ item.label }}</twig:Table:Cell>
+                                <twig:Table:Cell>{{ item.quantity }}</twig:Table:Cell>
+                                <twig:Table:Cell>{{ item.condition.label|trans }}</twig:Table:Cell>
+                            </twig:Table:Row>
+                        {% endfor %}
+                    </twig:Table:Body>
+                </twig:Table>
+            </twig:Card:Content>
+        </twig:Card>
+
+        <twig:Card>
+            <twig:Card:Header>
+                <twig:Card:Title>{{ 'pickup_summary.location'|trans }}</twig:Card:Title>
+            </twig:Card:Header>
+            <twig:Card:Content class="flex flex-col gap-3 text-sm">
+                <address class="not-italic">
+                    <p>{{ pickup_request.street }}</p>
+                    <p>{{ pickup_request.postalCode }} {{ pickup_request.city }}</p>
+                </address>
+                {% if pickup_request.accessInfo %}<p>{{ 'pickup_request.show.access_info'|trans }} {{ pickup_request.accessInfo }}</p>{% endif %}
+                {% if pickup_request.contactPhone %}<p>{{ 'pickup_request.show.contact_phone'|trans }} {{ pickup_request.contactPhone }}</p>{% endif %}
+                {% if pickup_request.comment %}<p>{{ 'pickup_request.show.comment'|trans }} {{ pickup_request.comment }}</p>{% endif %}
+            </twig:Card:Content>
+        </twig:Card>
+
+        <twig:Card>
+            <twig:Card:Header>
+                <twig:Card:Title>{{ 'pickup_request.show.slots'|trans }}</twig:Card:Title>
+            </twig:Card:Header>
+            <twig:Card:Content>
+                <ul class="list-disc ps-5 text-sm">
+                    {% for slot in pickup_request.availabilitySlots %}
+                        <li{% if slot.selected and status.hasCollector %} class="font-semibold"{% endif %}>{{ 'pickup_request.show.slot'|trans({'%date%': slot.startAt|date('d/m/Y'), '%start%': slot.startAt|date('H:i'), '%end%': slot.endAt|date('H:i')}) }}</li>
+                    {% endfor %}
+                </ul>
+            </twig:Card:Content>
+        </twig:Card>
+    </main>
+{% endblock %}

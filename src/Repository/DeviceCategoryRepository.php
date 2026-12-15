@@ -6,6 +6,8 @@ namespace App\Repository;
 
 use App\Dto\DeviceCategoryFilter;
 use App\Entity\DeviceCategory;
+use App\Entity\PickupItem;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -35,6 +37,24 @@ class DeviceCategoryRepository extends ServiceEntityRepository
         }
 
         return $queryBuilder;
+    }
+
+    /**
+     * The categories present in the requester's requests (deactivated ones included), by name.
+     *
+     * @return list<DeviceCategory>
+     */
+    public function findUsedByRequester(User $requester): array
+    {
+        /** @var list<DeviceCategory> $categories */
+        $categories = $this->createQueryBuilder('category')
+            ->andWhere('EXISTS (SELECT 1 FROM '.PickupItem::class.' item JOIN item.pickupRequest request WHERE item.deviceCategory = category AND request.requester = :requester)')
+            ->setParameter('requester', $requester)
+            ->orderBy('category.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $categories;
     }
 
     public function save(DeviceCategory $category): void

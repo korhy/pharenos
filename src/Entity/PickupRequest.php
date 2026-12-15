@@ -308,6 +308,32 @@ class PickupRequest
         return $labels;
     }
 
+    /** Total number of devices (sum of the item quantities). */
+    public function getDeviceCount(): int
+    {
+        $count = 0;
+        foreach ($this->items as $item) {
+            $count += $item->getQuantity();
+        }
+
+        return $count;
+    }
+
+    /**
+     * Distinct category names of the items, in item order.
+     *
+     * @return list<string>
+     */
+    public function getCategoryNames(): array
+    {
+        $names = [];
+        foreach ($this->items as $item) {
+            $names[$item->getDeviceCategory()->getName()] = true;
+        }
+
+        return array_map(strval(...), array_keys($names));
+    }
+
     /**
      * @return Collection<int, PickupItem>
      */
@@ -356,6 +382,11 @@ class PickupRequest
         $this->availabilitySlots->removeElement($slot);
 
         return $this;
+    }
+
+    public function getCancelReason(): ?string
+    {
+        return $this->cancelReason;
     }
 
     public function getPayment(): ?Payment
