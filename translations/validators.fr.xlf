@@ -220,6 +220,54 @@
                 <source>my_requests.filter.date_invalid</source>
                 <target>Saisissez une date valide.</target>
             </trans-unit>
+            <trans-unit id="collector_profile.postal_code.not_blank">
+                <source>collector_profile.postal_code.not_blank</source>
+                <target>Saisissez un code postal.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.postal_code.invalid">
+                <source>collector_profile.postal_code.invalid</source>
+                <target>Le code postal doit contenir 5 chiffres.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.city.not_blank">
+                <source>collector_profile.city.not_blank</source>
+                <target>Saisissez une commune.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.city.too_long">
+                <source>collector_profile.city.too_long</source>
+                <target>La commune ne peut pas dépasser {{ limit }} caractères.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.city.not_found">
+                <source>collector_profile.city.not_found</source>
+                <target>Commune non reconnue. Vérifiez la commune et le code postal.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.city.geocoding_unavailable">
+                <source>collector_profile.city.geocoding_unavailable</source>
+                <target>Le service de recherche de communes est indisponible. Réessayez plus tard.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.radius.not_blank">
+                <source>collector_profile.radius.not_blank</source>
+                <target>Choisissez un rayon d’intervention.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.radius.invalid">
+                <source>collector_profile.radius.invalid</source>
+                <target>Choisissez un rayon de la liste.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.vehicle_type.not_blank">
+                <source>collector_profile.vehicle_type.not_blank</source>
+                <target>Choisissez un véhicule.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.siret.not_blank">
+                <source>collector_profile.siret.not_blank</source>
+                <target>Saisissez votre numéro SIRET.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.siret.invalid">
+                <source>collector_profile.siret.invalid</source>
+                <target>Ce numéro SIRET n’est pas valide : vérifiez ses 14 chiffres.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.charter.must_be_accepted">
+                <source>collector_profile.charter.must_be_accepted</source>
+                <target>Acceptez la charte du collecteur pour continuer.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

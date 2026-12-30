@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'collector_charter.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
+        <h1 class="text-2xl font-semibold">{{ 'collector_charter.title'|trans }}</h1>
+        {# TODO: the charter must be written before the first production release (CDC §8, legal pages). #}
+        <p class="text-muted-foreground">{{ 'collector_charter.coming_soon'|trans }}</p>
+    </main>
+{% endblock %}

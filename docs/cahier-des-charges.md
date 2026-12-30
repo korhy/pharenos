@@ -128,7 +128,7 @@ Le modèle tourne autour de la demande de ramassage (`pickup_request`), reliée 
 | Table | Champs principaux | Relations |
 | --- | --- | --- |
 | `user` | id, email (unique), password, roles (json), first_name, last_name, phone, is_verified, status, created_at, last_login_at | 1-1 `collector_profile`, 1-N `address`, 1-N `pickup_request` |
-| `collector_profile` | id, status (en attente / validé / refusé), vehicle_type, radius_km, base_city, base_latitude, base_longitude, validated_at | N-1 `user` (unique), N-1 `user` (validé par) |
+| `collector_profile` | id, status (en attente / validé / refusé), vehicle_type, radius_km, base_postal_code, base_city, base_latitude, base_longitude, applied_at, charter_accepted_at, validated_at | N-1 `user` (unique), N-1 `user` (validé par) |
 | `address` | id, label, street, postal_code, city, latitude, longitude, access_info | N-1 `user` |
 | `device_category` | id, name (unique), description, is_bulky, is_active | 1-N `pickup_item`, N-N `collection_point` |
 | `collection_point` | id, name, type (déchetterie / centre de recyclage / point d'apport), street, postal_code, city, latitude, longitude, opening_hours, source, is_active | N-N `device_category` |
@@ -323,14 +323,14 @@ L'utilisateur modifie son prénom, son nom, son téléphone et son mot de passe 
 
 #### A. Devenir collecteur
 
-Tout particulier peut demander à devenir collecteur en renseignant :
+Tout particulier dont l'adresse email est vérifiée peut demander à devenir collecteur en renseignant :
 
-- Commune de départ, géocodée (obligatoire)
+- Commune de départ et son code postal, géocodés (obligatoires)
 - Rayon d'intervention : 5, 10, 20 ou 50 km (obligatoire)
 - Type de véhicule : vélo cargo, voiture, utilitaire (obligatoire)
 - Acceptation de la charte du collecteur (obligatoire)
 
-Le candidat renseigne aussi son numéro SIRET (obligatoire, format contrôlé) puis crée son compte de paiement via le parcours hébergé par le prestataire, qui vérifie son identité et son compte bancaire. La plateforme ne stocke ni pièce d'identité ni IBAN.
+Le candidat renseigne aussi son numéro SIRET (obligatoire, format et clé de contrôle vérifiés, non modifiable ensuite) puis crée son compte de paiement via le parcours hébergé par le prestataire, qui vérifie son identité et son compte bancaire. La plateforme ne stocke ni pièce d'identité ni IBAN.
 
 Le profil passe au statut En attente. Un administrateur le valide ou le refuse avec un motif ; le demandeur est prévenu par email. Un profil ne peut être validé que si son compte de paiement est apte à recevoir des versements.
 

@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity;
+
+use App\Enum\CollectorStatus;
+use App\Enum\VehicleType;
+use App\Geo\GeoPoint;
+use App\Repository\CollectorProfileRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+/**
+ * Optional extension of an account (CDC §7.III.A): the profile alone grants nothing, ROLE_COLLECTOR
+ * comes with the approval. The relation is one-way: Doctrine would load an inverse side with every User.
+ */
+#[ORM\Entity(repositoryClass: CollectorProfileRepository::class)]
+#[ORM\Table(name: 'collector_profile')]
+#[ORM\Index(name: 'idx_collector_profile_status', columns: ['status'])]
+#[ORM\Index(name: 'idx_collector_profile_base_coordinates', columns: ['base_latitude', 'base_longitude'])]
+class CollectorProfile
+{
+    public const array RADII_KM = [5, 10, 20, 50];
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private User $user;
+
+    #[ORM\Column(length: 20, enumType: CollectorStatus::class, options: ['default' => 'pending'])]
+    private CollectorStatus $status = CollectorStatus::Pending;
+
+    #[ORM\Column(length: 14)]
+    private string $siret;
+
+    #[ORM\Column(length: 20, enumType: VehicleType::class)]
+    private VehicleType $vehicleType;
+
+    #[ORM\Column(type: Types::SMALLINT)]
+    private int $radiusKm;
+
+    #[ORM\Column(length: 10)]
+    private string $basePostalCode;
+
+    #[ORM\Column(length: 120)]
+    private string $baseCity;
+
+    /** DECIMAL(10,7) as a string; use getGeoPoint() / setBase(). */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7)]
+    private string $baseLatitude;
+
+    /** DECIMAL(10,7) as a string; use getGeoPoint() / setBase(). */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7)]
+    private string $baseLongitude;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $appliedAt;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $charterAcceptedAt;
+
+    public function __construct(
+        User $user,
+        string $siret,
+        VehicleType $vehicleType,
+        int $radiusKm,
+        string $basePostalCode,
+        string $baseCity,
+        GeoPoint $base,
+        \DateTimeImmutable $appliedAt,
+    ) {
+        $this->user = $user;
+        $this->siret = $siret;
+        $this->appliedAt = $appliedAt;
+        $this->charterAcceptedAt = $appliedAt;
+        $this->setVehicleType($vehicleType);
+        $this->setRadiusKm($radiusKm);
+        $this->setBase($basePostalCode, $baseCity, $base);
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUser(): User
+    {
+        return $this->user;
+    }
+
+    public function getStatus(): CollectorStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(CollectorStatus $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getSiret(): string
+    {
+        return $this->siret;
+    }
+
+    public function getVehicleType(): VehicleType
+    {
+        return $this->vehicleType;
+    }
+
+    public function setVehicleType(VehicleType $vehicleType): static
+    {
+        $this->vehicleType = $vehicleType;
+
+        return $this;
+    }
+
+    public function getRadiusKm(): int
+    {
+        return $this->radiusKm;
+    }
+
+    public function setRadiusKm(int $radiusKm): static
+    {
+        if (!\in_array($radiusKm, self::RADII_KM, true)) {
+            throw new \InvalidArgumentException(\sprintf('%d km is not an allowed radius.', $radiusKm));
+        }
+        $this->radiusKm = $radiusKm;
+
+        return $this;
+    }
+
+    public function getBasePostalCode(): string
+    {
+        return $this->basePostalCode;
+    }
+
+    public function getBaseCity(): string
+    {
+        return $this->baseCity;
+    }
+
+    public function getGeoPoint(): GeoPoint
+    {
+        return new GeoPoint((float) $this->baseLatitude, (float) $this->baseLongitude);
+    }
+
+    /** The city and its position always change together. */
+    public function setBase(string $postalCode, string $city, GeoPoint $position): static
+    {
+        $this->basePostalCode = $postalCode;
+        $this->baseCity = $city;
+        ['latitude' => $this->baseLatitude, 'longitude' => $this->baseLongitude] = $position->toDecimalStrings();
+
+        return $this;
+    }
+
+    public function getAppliedAt(): \DateTimeImmutable
+    {
+        return $this->appliedAt;
+    }
+
+    public function getCharterAcceptedAt(): \DateTimeImmutable
+    {
+        return $this->charterAcceptedAt;
+    }
+}
