@@ -9,9 +9,12 @@ use App\Entity\CollectionPoint;
 use App\Entity\DeviceCategory;
 use App\Entity\PickupRequest;
 use App\Enum\CollectionPointType;
+use App\Enum\CollectorStatus;
 use App\Enum\PaymentStatus;
 use App\Enum\PickupStatus;
 use App\Pricing\PriceCalculator;
+use App\Repository\CollectorProfileRepository;
+use App\Repository\UserRepository;
 use App\Story\AppStory;
 use PHPUnit\Framework\Attributes\TestDox;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -76,5 +79,23 @@ final class AppStoryTest extends KernelTestCase
             $split = $calculator->split($total, 20);
             self::assertSame([$total, $split['fee'], $split['collector']], [$payment->getAmountCents(), $payment->getPlatformFeeCents(), $payment->getCollectorAmountCents()]);
         }
+    }
+
+    #[TestDox('F23: the demo dataset has an approved collector and a pending application without the collector role')]
+    public function testTheDemoDatasetHasAnApprovedCollectorAndAPendingApplication(): void
+    {
+        self::bootKernel();
+
+        AppStory::load();
+
+        $users = static::getContainer()->get(UserRepository::class);
+        $profiles = static::getContainer()->get(CollectorProfileRepository::class);
+        $collector = $users->findOneBy(['email' => 'collecteur@pharenos.test']);
+        $applicant = $users->findOneBy(['email' => 'candidat@pharenos.test']);
+        self::assertNotNull($collector);
+        self::assertNotNull($applicant);
+        self::assertSame(CollectorStatus::Approved, $profiles->findOneByUser($collector)?->getStatus());
+        self::assertSame(CollectorStatus::Pending, $profiles->findOneByUser($applicant)?->getStatus());
+        self::assertNotContains('ROLE_COLLECTOR', $applicant->getRoles());
     }
 }
