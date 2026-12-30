@@ -38,7 +38,8 @@ Any payment change is always the full path ([payments-stripe.md](../../rules/tec
 
 ## Phase 0 — Setup
 
-1. **Issue**: if the argument is `#N`, read it (`gh issue view N`) and use it as the need. Otherwise
+1. **Issue**: if the argument is `#N`, read it (`gh issue view N`, or
+   `gh api repos/{owner}/{repo}/issues/N` in a cloud session) and use it as the need. Otherwise
    ask whether an issue exists; note its number for the PR (`Closes #N`). Every feature has one
    branch and one PR ([CLAUDE.md](../../../CLAUDE.md) — Git workflow).
 2. **Branch**: on `main` → `git switch -c feat/<slug>`. Already on a branch that is not this
@@ -113,8 +114,24 @@ database error). If not, send it back. Then set `Status: Tests written`.
 ## Phase 5 — Code → **coder**
 
 Delegate with the folder path. It implements in the plan's order until the **whole** suite and every
-linter pass, and updates the docs listed in the plan. A hook stops it from touching `tests/`,
-`docs/specs/` and the test runner configs. If it reports that a test looks wrong → **stop and ask
+linter pass, and updates the docs listed in the plan.
+
+A hook stops it from touching `tests/`, `docs/specs/`, the test runner configs, the `Makefile` and
+`.claude/`. Hooks don't run in a project's cloud threads, so **check it with git every time you
+delegate to the coder**, first run and review rounds alike:
+
+1. Before: commit everything pending in those paths (`test: …`), including your own `Status` change.
+   Note the commit: `git rev-parse HEAD`.
+2. After, before you edit anything, both commands must print nothing:
+   ```bash
+   git diff --stat <commit> -- tests docs/specs phpunit.dist.xml playwright.config.js Makefile .claude
+   git status --porcelain --ignored -- tests docs/specs phpunit.xml .claude
+   ```
+   `phpunit.xml`, a new test or an edited one → stop and show the user; don't restore silently.
+   Files that were already listed before the run (`.claude/settings.local.json`…) don't count.
+
+If the `coder` agent isn't available, stop and tell the user: never replace it with another agent or
+write the code yourself. If it reports that a test looks wrong → **stop and ask
 the user**; only the user decides to send it back to test-planner/test-writer.
 
 ## Phase 6 — Review → **reviewer**

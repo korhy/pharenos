@@ -5,7 +5,32 @@
   "permissions": {
     "allow": [
       "Bash(php bin/phpunit:*)",
-      "Bash(php bin/console:*)",
+      "Bash(php bin/console lint:twig:*)",
+      "Bash(php bin/console lint:yaml:*)",
+      "Bash(php bin/console lint:container:*)",
+      "Bash(php bin/console lint:translations:*)",
+      "Bash(php bin/console debug:router:*)",
+      "Bash(php bin/console debug:autowiring:*)",
+      "Bash(php bin/console debug:twig:*)",
+      "Bash(php bin/console debug:translation:*)",
+      "Bash(php bin/console debug:messenger:*)",
+      "Bash(php bin/console debug:event-dispatcher:*)",
+      "Bash(php bin/console debug:form:*)",
+      "Bash(php bin/console debug:validator:*)",
+      "Bash(php bin/console debug:firewall:*)",
+      "Bash(php bin/console make:entity:*)",
+      "Bash(php bin/console make:migration:*)",
+      "Bash(php bin/console make:factory:*)",
+      "Bash(php bin/console make:controller:*)",
+      "Bash(php bin/console make:form:*)",
+      "Bash(php bin/console make:test:*)",
+      "Bash(php bin/console cache:clear:*)",
+      "Bash(php bin/console cache:warmup:*)",
+      "Bash(php bin/console router:match:*)",
+      "Bash(php bin/console doctrine:schema:validate:*)",
+      "Bash(php bin/console doctrine:mapping:info:*)",
+      "Bash(php bin/console doctrine:migrations:status:*)",
+      "Bash(php bin/console ux:install:*)",
       "Bash(vendor/bin/php-cs-fixer:*)",
       "Bash(vendor/bin/twig-cs-fixer:*)",
       "Bash(vendor/bin/phpstan:*)",
@@ -28,7 +53,18 @@
       "Bash(make e2e)",
       "Bash(make db-test)",
       "Bash(make migration)",
-      "Bash(make db-migrate)"
+      "Bash(make db-migrate)",
+      "Bash(make test-hooks)"
+    ],
+    "ask": [
+      "Bash(git tag:*)",
+      "Bash(git push *--tags*)",
+      "Bash(git push *--follow-tags*)",
+      "Bash(git push *refs/tags/*)",
+      "Bash(git push * v*)",
+      "Bash(gh release:*)",
+      "Bash(make db-reset:*)",
+      "Bash(make db-fixtures:*)"
     ],
     "deny": [
       "Bash(gh pr merge:*)",
@@ -37,11 +73,80 @@
       "Bash(git push origin main:*)",
       "Read(./.env.local)",
       "Read(./.env.*.local)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n *)",
+      "Bash(git push *--no-verify*)",
       "Bash(php bin/console doctrine:database:drop:*)",
+      "Bash(php bin/console * doctrine:database:drop*)",
       "Bash(php bin/console doctrine:schema:update:*)",
+      "Bash(php bin/console * doctrine:schema:update*)",
       "Bash(php bin/console doctrine:schema:create:*)",
+      "Bash(php bin/console * doctrine:schema:create*)",
       "Bash(php bin/console doctrine:schema:drop:*)",
-      "Bash(php bin/console doctrine:fixtures:load:*)"
+      "Bash(php bin/console * doctrine:schema:drop*)",
+      "Bash(php bin/console doctrine:fixtures:load:*)",
+      "Bash(php bin/console * doctrine:fixtures:load*)",
+      "Bash(php bin/console dbal:run-sql:*)",
+      "Bash(php bin/console * dbal:run-sql*)",
+      "Bash(php bin/console doctrine:query:sql:*)",
+      "Bash(php bin/console * doctrine:query:sql*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-tests.sh",
+              "pre"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-tests.sh",
+              "post"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-tests.sh",
+              "post"
+            ],
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   }
 }

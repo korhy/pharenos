@@ -70,7 +70,8 @@ writes the spec and the plan with you, then delegates to the agents in `.claude/
 3. test-planner  → test-plan.md (incl. testing.md's required tests)   ⏸ approval
 4. test-writer   → failing tests in tests/Unit, tests/Functional, tests/e2e
 5. coder         → code until make lint-all / phpunit / e2e pass; DBML, CDC, ADR updated
-                   (a hook blocks or undoes any change to tests/, docs/specs/, runner configs)
+                   (a hook blocks or undoes any change to tests/, docs/specs/, runner configs,
+                   Makefile, .claude/; the main session re-checks it with git)
 6. reviewer      → APPROVED / CHANGES_REQUESTED (max 3 rounds, then back to you)
 7. consistency   spec ↔ plan ↔ test-plan ↔ code
 8. pr-opener     → commit (English, Closes #N), push, PR. Never merges.
@@ -180,6 +181,7 @@ make lint-all        # cs-fixers, ESLint/Prettier, Symfony linters, PHPStan
 make phpunit         # PHPUnit (TEST=path for a subset)
 make e2e             # Playwright (clears the test cache first)
 make audit           # composer audit + npm audit
+make test-hooks      # tests of the Claude Code hook that protects tests/
 make stripe-listen   # forward Stripe test webhooks to the app
 php bin/console ux:install <component> --kit shadcn   # install a shadcn component
 ```

@@ -23,9 +23,11 @@ env:
   # Same engine as dev and production (CDC §9). The test env suffixes the name with _test.
   DATABASE_URL: 'mysql://root:root@127.0.0.1:3306/pharenos?serverVersion=11.8.2-MariaDB&charset=utf8mb4'
 
+# The names of the six check jobs are the required checks of the ruleset on main: renaming one
+# blocks every merge until the ruleset is updated.
 jobs:
   php-cs-fixer:
-    name: PHP-CS-Fixer (@Symfony)
+    name: PHP-CS-Fixer
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -79,10 +81,13 @@ jobs:
         run: node_modules/.bin/prettier --check "assets/**/*.{js,css}"
 
   static:
-    name: PHPStan + Symfony linters + audits
+    # Also runs the Claude Code hook tests, the Symfony linters and the audits.
+    name: PHPStan
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Claude Code hook tests
+        run: make test-hooks
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PHP_VERSION }}
@@ -152,7 +157,7 @@ jobs:
         run: vendor/bin/phpunit
 
   e2e:
-    name: Playwright (E2E)
+    name: Playwright
     runs-on: ubuntu-latest
     services:
       database:
