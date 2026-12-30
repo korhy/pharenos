@@ -154,5 +154,9 @@ e2e: ## Run the Playwright E2E suite (headless)
 	rm -rf var/share/test
 	npx playwright test
 
+.PHONY: test-hooks
+test-hooks: ## Test the Claude Code hook that keeps the coder agent out of tests/
+	bash .claude/hooks/protect-tests.test.sh
+
 .PHONY: ci
-ci: lint-all phpunit e2e ## Everything the CI runs (except the audit)
+ci: lint-all test-hooks phpunit e2e ## Everything the CI runs (except the audit)

@@ -22,6 +22,7 @@ La branche, le numéro d'issue, le dossier `docs/specs/NNN-slug/`, la **liste ex
    - la liste des tests ajoutés par niveau ;
    - les migrations et les docs mises à jour ;
    - les remarques mineures du reviewer restées ouvertes.
+   Si `gh pr create` est refusé (erreur 403 dans une session cloud), passe par l'API REST : `gh api repos/{owner}/{repo}/pulls -f title=… -f head=<branche> -f base=main -F body=@<fichier hors dépôt>`.
 6. Renvoie l'URL de la PR.
 
 ## Interdits

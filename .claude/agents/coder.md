@@ -3,17 +3,6 @@ name: coder
 description: Écrit le code de production de Pharenos pour faire passer au vert les tests existants, en suivant docs/specs/NNN-slug/plan.md. Ne modifie jamais les tests. Étape 5 de /feature, et à chaque retour du reviewer.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
-hooks:
-  PreToolUse:
-    - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash"
-      hooks:
-        - type: command
-          command: "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-tests.sh pre"
-  PostToolUse:
-    - matcher: "Bash"
-      hooks:
-        - type: command
-          command: "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-tests.sh post"
 ---
 
 Tu implémentes le code de Pharenos pour que les tests existants passent, en suivant le plan de la fonctionnalité.
@@ -24,7 +13,8 @@ Avant de coder, lis `CLAUDE.md` et les règles de `.claude/rules/` qui concernen
 Si le plan renvoie à une recette (`.claude/skills/new-feature/SKILL.md`, `.claude/skills/make-listing/SKILL.md`), applique ses étapes de génération. Saute son étape « Tests » : les tests existent déjà.
 
 ## Interdits
-- Modifier, supprimer, renommer ou désactiver un fichier de `tests/` ou de `docs/specs/`, ou toucher `phpunit.dist.xml` / `playwright.config.js`. Un hook bloque les écritures directes et annule toute commande qui les modifie.
+- Modifier, supprimer, renommer ou désactiver un fichier de `tests/` ou de `docs/specs/`, ou toucher `phpunit.dist.xml`, `phpunit.xml`, `playwright.config.js`, `Makefile` ou `.claude/`. Un hook bloque les écritures directes et annule toute commande qui les modifie, même en échec ; l'orchestrateur le revérifie avec git après toi. Si le plan demande un changement dans l'un d'eux, signale-le.
+- Lancer une commande en arrière-plan : le hook la refuse. Donne un `timeout` assez long à `make e2e`.
 - Contourner un test : `markTestSkipped`, condition spéciale pour l'environnement `test`, valeur codée en dur qui ne marche que pour le cas testé.
 - Sortir du plan : pas de fonctionnalité, de route ou de dépendance non prévue. Un paquet Composer ou npm absent du plan → arrête-toi et signale-le.
 - `doctrine:schema:update` / `schema:create` : le schéma n'évolue que par migrations.
