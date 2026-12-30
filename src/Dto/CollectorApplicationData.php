@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
+use App\Entity\CollectorProfile;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * « Devenir collecteur » (CDC §7.III.A).
  */
+#[UniqueEntity(fields: ['siret'], message: 'collector_profile.siret.already_used', entityClass: CollectorProfile::class, errorPath: 'siret')]
 final class CollectorApplicationData extends CollectorSettingsData
 {
     /** People copy it in groups (« 732 829 320 00074 »): spaces are dropped. */

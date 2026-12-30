@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { randomSiret } from './support/siret.js';
 import { createVerifiedAccount, verifiedAccountPassword } from './support/verified-account.js';
 
 async function expectNoHorizontalScroll(page) {
@@ -33,7 +34,7 @@ test('E1: a verified requester applies as a collector, then changes the radius',
     await page.getByLabel('Commune de départ').fill('Paris');
     await page.getByLabel('Rayon d’intervention').selectOption({ label: '10 km' });
     await page.getByLabel('Véhicule').selectOption({ label: 'Voiture' });
-    await page.getByLabel('Numéro SIRET').fill('73282932000074');
+    await page.getByLabel('Numéro SIRET').fill(randomSiret());
     await page.getByLabel('J’accepte la charte du collecteur').check();
     await page.getByRole('button', { name: 'Envoyer ma candidature' }).click();
 

@@ -58,6 +58,7 @@ Conventions (reprises de 002) :
   candidature.
 - CA18 (FR-13) : le jeu de démonstration contient un collecteur validé et une candidature En attente.
 - CA19 (CLAUDE.md #9) : un jeton CSRF invalide est refusé, rien ne change.
+- CA20 (FR-4, US-1.9) : un SIRET n'appartient qu'à un seul compte, même en cas d'envois simultanés.
 - CA20 (critères de succès) : la candidature se fait sur mobile et sur bureau, sans défilement
   horizontal.
 
@@ -103,7 +104,7 @@ U1 à U5 : ajouts à `tests/Unit/Geo/BanGeocoderTest.php` (`MockHttpClient`). U6
 | F8 | POST `/collector/apply` | Jeton CSRF invalide → 422, aucun profil | CA19 |
 | F9 | GET puis POST `/collector/apply` | Compte avec profil à Lyon : redirection vers `/collector/profile` dans les deux cas (303 au POST) ; toujours un seul profil, inchangé | CA8 |
 | F10 | `CollectorProfileEditor::apply()` — `tests/Functional/Collector/CollectorProfileEditorTest.php` | (a) Second appel pour le même compte → `AlreadyApplied`. (b) Un profil concurrent est inséré par DBAL pendant le géocodage → `AlreadyApplied`, et non une erreur Doctrine. Une seule ligne en base dans les deux cas | CA8 |
-| F11 | POST `/collector/apply` | Le SIRET est déjà déclaré par un autre compte → 303, profil créé | CA3 |
+| F11 | POST `/collector/apply` et `CollectorProfileEditor::apply()` | Le SIRET est déjà déclaré par un autre compte (saisi avec des espaces) → 422, message sur le SIRET, aucun second profil. Inséré par DBAL pendant le géocodage → `SiretAlreadyUsed`, et la page affiche le même message | CA20 |
 
 ### Profil — `tests/Functional/Controller/Collector/CollectorProfileTest.php`
 

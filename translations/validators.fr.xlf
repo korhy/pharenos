@@ -264,6 +264,10 @@
                 <source>collector_profile.siret.invalid</source>
                 <target>Ce numéro SIRET n’est pas valide : vérifiez ses 14 chiffres.</target>
             </trans-unit>
+            <trans-unit id="collector_profile.siret.already_used">
+                <source>collector_profile.siret.already_used</source>
+                <target>Ce numéro SIRET est déjà utilisé par un autre compte.</target>
+            </trans-unit>
             <trans-unit id="collector_profile.charter.must_be_accepted">
                 <source>collector_profile.charter.must_be_accepted</source>
                 <target>Acceptez la charte du collecteur pour continuer.</target>

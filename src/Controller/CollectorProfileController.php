@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Collector\CollectorProfileEditor;
 use App\Collector\Exception\AlreadyApplied;
+use App\Collector\Exception\SiretAlreadyUsed;
 use App\Dto\CollectorApplicationData;
 use App\Dto\CollectorSettingsData;
 use App\Entity\User;
@@ -59,6 +60,8 @@ final class CollectorProfileController extends AbstractController
                 return $this->redirectToRoute('app_collector_profile', status: Response::HTTP_SEE_OTHER);
             } catch (AlreadyApplied) {
                 return $this->redirectToRoute('app_collector_profile', status: Response::HTTP_SEE_OTHER);
+            } catch (SiretAlreadyUsed) {
+                $form->get('siret')->addError(new FormError($this->translator->trans('collector_profile.siret.already_used', domain: 'validators')));
             } catch (AddressNotFound|GeocodingUnavailable $exception) {
                 $this->addCityError($form, $exception);
             }

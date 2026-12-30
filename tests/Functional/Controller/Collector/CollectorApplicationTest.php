@@ -8,7 +8,10 @@ use App\Entity\CollectorProfile;
 use App\Entity\User;
 use App\Factory\CollectorProfileFactory;
 use App\Factory\UserFactory;
+use App\Geo\Geocoder;
+use App\Tests\Functional\Collector\ConcurrentProfileGeocoder;
 use App\Tests\Functional\CollectorTestTrait;
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -241,17 +244,33 @@ final class CollectorApplicationTest extends WebTestCase
         self::assertSame($before, self::profileState($user));
     }
 
-    #[TestDox('F11: a SIRET already declared by another account is accepted')]
-    public function testASiretDeclaredByAnotherAccountIsAccepted(): void
+    #[TestDox('F11: a SIRET already declared by another account is refused on its field')]
+    public function testASiretDeclaredByAnotherAccountIsRefused(): void
     {
         CollectorProfileFactory::createOne(['siret' => self::SIRET]);
         $user = UserFactory::createOne();
         $this->client->loginUser($user);
 
+        $this->apply(['siret' => '732 829 320 00074']);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorTextContains('#collector_application_siret_error', 'déjà utilisé');
+        self::assertSame(1, self::countRows(CollectorProfile::class));
+    }
+
+    #[TestDox('F11: a SIRET taken by another account during the submission shows the same error')]
+    public function testASiretTakenDuringTheSubmissionIsRefused(): void
+    {
+        $other = UserFactory::createOne();
+        $this->client->loginUser(UserFactory::createOne());
+        $this->client->disableReboot();
+        $container = static::getContainer();
+        $container->set(Geocoder::class, new ConcurrentProfileGeocoder($container->get(Connection::class), (int) $other->getId(), self::SIRET));
+
         $this->apply();
 
-        self::assertResponseStatusCodeSame(Response::HTTP_SEE_OTHER);
-        self::assertSame(self::SIRET, self::reloadProfile($user)->getSiret());
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorTextContains('#collector_application_siret_error', 'déjà utilisé');
     }
 
     #[TestDox('F21: the charter is public and says its text is to come')]

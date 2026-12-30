@@ -36,7 +36,7 @@ final class AppStory extends Story
         $requester = UserFactory::createOne(['email' => 'particulier@pharenos.test', 'firstName' => 'Camille', 'lastName' => 'Martin']);
         UserFactory::new()->unverified()->create(['email' => 'non-verifie@pharenos.test', 'firstName' => 'Léa', 'lastName' => 'Bernard']);
         $collector = UserFactory::new()->collector()->create(['email' => 'collecteur@pharenos.test', 'firstName' => 'Karim', 'lastName' => 'Dubois']);
-        CollectorProfileFactory::new()->approved()->create(['user' => $collector, 'postalCode' => '69002', 'city' => 'Lyon', 'latitude' => '45.7640000', 'longitude' => '4.8357000', 'radiusKm' => 20, 'vehicleType' => VehicleType::Van]);
+        CollectorProfileFactory::new()->approved()->create(['user' => $collector, 'siret' => '73282932000074', 'postalCode' => '69002', 'city' => 'Lyon', 'latitude' => '45.7640000', 'longitude' => '4.8357000', 'radiusKm' => 20, 'vehicleType' => VehicleType::Van]);
         $applicant = UserFactory::createOne(['email' => 'candidat@pharenos.test', 'firstName' => 'Inès', 'lastName' => 'Moreau']);
         CollectorProfileFactory::createOne(['user' => $applicant, 'siret' => '55208131766522', 'postalCode' => '44000', 'city' => 'Nantes', 'latitude' => '47.2184000', 'longitude' => '-1.5536000', 'vehicleType' => VehicleType::CargoBike]);
         UserFactory::new()->admin()->create(['email' => 'admin@pharenos.test', 'firstName' => 'Admin', 'lastName' => 'Pharenos']);

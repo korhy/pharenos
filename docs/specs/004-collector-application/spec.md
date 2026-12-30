@@ -15,8 +15,10 @@
   - Le code postal accompagne la commune : deux communes peuvent porter le même nom.
   - Candidater exige une adresse email vérifiée, comme publier une demande.
   - Le SIRET n'est plus modifiable après l'envoi (le CDC §7.III.F ne cite que commune, rayon et
-    véhicule). Deux comptes peuvent déclarer le même SIRET (le DBML ne l'interdit pas).
+    véhicule).
   - Le contenu de la charte appartient à Clément : la page porte « texte à venir ».
+- 2026-12-31 — À la relecture, Clément demande qu'un SIRET n'appartienne qu'à un seul compte (FR-4,
+  US-1.9) ; la première version acceptait les doublons.
 
 ## User stories
 
@@ -39,6 +41,8 @@
   7. Given un particulier qui a déjà un profil, When il ouvre ou renvoie le formulaire, Then il est
      renvoyé vers son profil et aucun second profil n'est créé.
   8. Given un visiteur, Then il est invité à se connecter.
+  9. Given un SIRET déjà déclaré par un autre compte, Then un message le dit sur le SIRET et rien
+     n'est créé.
 
 ### US-2 — Consulter et modifier son profil (P1)
 - **Goal** : le candidat voit ce qu'il a déclaré et l'état de sa candidature, et corrige sa zone ou
@@ -71,7 +75,8 @@
 - **FR-2** Candidater exige une adresse email vérifiée, à l'affichage comme à l'envoi.
 - **FR-3** Sont obligatoires : code postal (5 chiffres), commune (120 caractères au plus), rayon (5,
   10, 20 ou 50 km), véhicule (vélo cargo, voiture, utilitaire), SIRET, acceptation de la charte.
-- **FR-4** SIRET : 14 chiffres et clé de contrôle (Luhn), espaces ignorés ; stocké sans espace.
+- **FR-4** SIRET : 14 chiffres et clé de contrôle (Luhn), espaces ignorés ; stocké sans espace. Un SIRET
+  n'appartient qu'à un seul compte, même en cas d'envois simultanés.
 - **FR-5** La commune est géocodée à l'enregistrement ; non reconnue → refus avec un message.
 - **FR-6** Le profil est créé En attente, avec la date de candidature et la date d'acceptation de la
   charte. Il n'accorde aucun droit de collecteur.

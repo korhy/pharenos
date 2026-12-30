@@ -19,6 +19,7 @@ class CollectorProfileRepository extends ServiceEntityRepository
         parent::__construct($registry, CollectorProfile::class);
     }
 
+    /** @phpstan-impure a concurrent request may insert the profile between two calls */
     public function findOneByUser(User $user): ?CollectorProfile
     {
         return $this->findOneBy(['user' => $user]);

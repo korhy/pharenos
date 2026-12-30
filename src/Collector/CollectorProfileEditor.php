@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Collector;
 
 use App\Collector\Exception\AlreadyApplied;
+use App\Collector\Exception\SiretAlreadyUsed;
 use App\Dto\CollectorApplicationData;
 use App\Dto\CollectorSettingsData;
 use App\Entity\CollectorProfile;
@@ -34,6 +35,7 @@ final readonly class CollectorProfileEditor
 
     /**
      * @throws AlreadyApplied       the account already has a profile
+     * @throws SiretAlreadyUsed     another account declared this SIRET
      * @throws AddressNotFound      the city is not recognised
      * @throws GeocodingUnavailable the geocoding service failed
      */
@@ -59,8 +61,8 @@ final readonly class CollectorProfileEditor
             $this->entityManager->persist($profile);
             $this->entityManager->flush();
         } catch (UniqueConstraintViolationException $exception) {
-            // Two submissions at the same time: the unique index on the user keeps the first one.
-            throw new AlreadyApplied('This account already has a collector profile.', 0, $exception);
+            // Two submissions at the same time: the unique indexes (user, SIRET) keep the first one.
+            throw null !== $this->profiles->findOneByUser($user) ? new AlreadyApplied('This account already has a collector profile.', 0, $exception) : new SiretAlreadyUsed('Another account has already declared this SIRET.', 0, $exception);
         }
 
         return $profile;

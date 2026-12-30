@@ -35,7 +35,7 @@ class CollectorProfile
     #[ORM\Column(length: 20, enumType: CollectorStatus::class, options: ['default' => 'pending'])]
     private CollectorStatus $status = CollectorStatus::Pending;
 
-    #[ORM\Column(length: 14)]
+    #[ORM\Column(length: 14, unique: true)]
     private string $siret;
 
     #[ORM\Column(length: 20, enumType: VehicleType::class)]

@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\CollectorStatus;
 use App\Enum\VehicleType;
 use App\Geo\GeoPoint;
+use Faker\Calculator\Luhn;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -37,7 +38,7 @@ final class CollectorProfileFactory extends PersistentObjectFactory
         return [
             'user' => UserFactory::new(),
             'status' => CollectorStatus::Pending,
-            'siret' => '73282932000074',
+            'siret' => self::randomSiret(),
             'vehicleType' => VehicleType::Car,
             'radiusKm' => 10,
             'postalCode' => '75002',
@@ -46,6 +47,14 @@ final class CollectorProfileFactory extends PersistentObjectFactory
             'longitude' => '2.3522000',
             'appliedAt' => new \DateTimeImmutable('2026-12-01 10:00:00'),
         ];
+    }
+
+    /** Unique per account: 13 random digits and the Luhn key. */
+    private static function randomSiret(): string
+    {
+        $digits = self::faker()->unique()->numerify(str_repeat('#', 13));
+
+        return $digits.Luhn::computeCheckDigit($digits);
     }
 
     protected function initialize(): static

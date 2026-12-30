@@ -6,11 +6,10 @@ namespace App\Tests\Functional\Collector;
 
 use App\Collector\CollectorProfileEditor;
 use App\Collector\Exception\AlreadyApplied;
+use App\Collector\Exception\SiretAlreadyUsed;
 use App\Dto\CollectorApplicationData;
 use App\Enum\VehicleType;
 use App\Factory\UserFactory;
-use App\Geo\Geocoder;
-use App\Geo\GeoPoint;
 use App\Repository\CollectorProfileRepository;
 use App\Tests\Functional\CollectorTestTrait;
 use Doctrine\DBAL\Connection;
@@ -47,44 +46,7 @@ final class CollectorProfileEditorTest extends KernelTestCase
         self::bootKernel();
         $user = UserFactory::createOne();
         $userId = (int) $user->getId();
-        $connection = static::getContainer()->get(Connection::class);
-        $geocoder = new class($connection, $userId) implements Geocoder {
-            public function __construct(
-                private readonly Connection $connection,
-                private readonly int $userId,
-            ) {
-            }
-
-            public function geocode(string $street, string $postalCode, string $city): GeoPoint
-            {
-                return new GeoPoint(48.8566, 2.3522);
-            }
-
-            public function geocodeCity(string $postalCode, string $city): GeoPoint
-            {
-                $this->connection->insert('collector_profile', [
-                    'user_id' => $this->userId,
-                    'status' => 'pending',
-                    'siret' => '55208131766522',
-                    'vehicle_type' => 'van',
-                    'radius_km' => 20,
-                    'base_postal_code' => '69002',
-                    'base_city' => 'Lyon',
-                    'base_latitude' => '45.7640000',
-                    'base_longitude' => '4.8357000',
-                    'applied_at' => '2027-01-04 09:59:59',
-                    'charter_accepted_at' => '2027-01-04 09:59:59',
-                ]);
-
-                return new GeoPoint(48.8566, 2.3522);
-            }
-        };
-        $editor = new CollectorProfileEditor(
-            $geocoder,
-            static::getContainer()->get(CollectorProfileRepository::class),
-            self::entityManager(),
-            static::getContainer()->get(ClockInterface::class),
-        );
+        $editor = self::editorWithConcurrentProfile($userId, '55208131766522');
 
         try {
             $editor->apply($user, self::data());
@@ -93,6 +55,36 @@ final class CollectorProfileEditorTest extends KernelTestCase
         }
 
         self::assertSame(1, self::profileCount($userId));
+    }
+
+    #[TestDox('F11: a SIRET taken by another account during the geocoding gives SiretAlreadyUsed')]
+    public function testAConcurrentApplicationWithTheSameSiretIsRefused(): void
+    {
+        self::bootKernel();
+        $user = UserFactory::createOne();
+        $userId = (int) $user->getId();
+        $otherId = (int) UserFactory::createOne()->getId();
+        $editor = self::editorWithConcurrentProfile($otherId, self::SIRET);
+
+        try {
+            $editor->apply($user, self::data());
+            self::fail('The SIRET of another account should be refused.');
+        } catch (SiretAlreadyUsed) {
+        }
+
+        self::assertSame(0, self::profileCount($userId));
+        self::assertSame(1, self::profileCount($otherId));
+    }
+
+    /** The geocoder inserts a profile for the given account, as a request running at the same time would. */
+    private static function editorWithConcurrentProfile(int $userId, string $siret): CollectorProfileEditor
+    {
+        return new CollectorProfileEditor(
+            new ConcurrentProfileGeocoder(static::getContainer()->get(Connection::class), $userId, $siret),
+            static::getContainer()->get(CollectorProfileRepository::class),
+            self::entityManager(),
+            static::getContainer()->get(ClockInterface::class),
+        );
     }
 
     private static function data(): CollectorApplicationData
