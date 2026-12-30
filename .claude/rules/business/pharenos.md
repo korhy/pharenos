@@ -1,7 +1,5 @@
 ---
 description: Pharenos business rules — domain model, roles, request lifecycle, confidentiality, caps, V1 scope. Always loaded.
-paths:
-  - "**/*"
 ---
 
 # Pharenos — business rules

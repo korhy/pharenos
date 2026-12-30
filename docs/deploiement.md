@@ -65,8 +65,7 @@ git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0
 ### Réglages GitHub (une fois)
 
 - **Branch protection** sur `main` : pull request obligatoire, checks requis = les six jobs de
-  contrôle (`PHP-CS-Fixer (@Symfony)`, `Twig-CS-Fixer`, `ESLint + Prettier`,
-  `PHPStan + Symfony linters + audits`, `PHPUnit`, `Playwright (E2E)`).
+  contrôle (`PHP-CS-Fixer`, `Twig-CS-Fixer`, `ESLint + Prettier`, `PHPStan`, `PHPUnit`, `Playwright`).
 - **Secrets** : `COOLIFY_TOKEN` (token d'API Coolify, droit *deploy*), `COOLIFY_WEBHOOK_PREPROD`,
   `COOLIFY_WEBHOOK_PROD` (URL de déploiement `https://<coolify>/api/v1/deploy?uuid=<app>,<worker>`).
   Tant qu'ils sont absents, les jobs de déploiement se terminent avec un avertissement.
