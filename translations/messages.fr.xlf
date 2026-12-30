@@ -262,10 +262,6 @@
                 <source>admin.cancel</source>
                 <target>Annuler</target>
             </trans-unit>
-            <trans-unit id="admin.actions">
-                <source>admin.actions</source>
-                <target>Actions</target>
-            </trans-unit>
             <trans-unit id="admin.yes">
                 <source>admin.yes</source>
                 <target>oui</target>
@@ -747,6 +743,167 @@
             <trans-unit id="email.pickup_request_published.next">
                 <source>email.pickup_request_published.next</source>
                 <target>Un collecteur proche de chez vous pourra l’accepter. Nous vous écrirons à chaque étape.</target>
+            </trans-unit>
+            <!-- My requests (spec 003) -->
+            <trans-unit id="nav.my_requests">
+                <source>nav.my_requests</source>
+                <target>Mes demandes</target>
+            </trans-unit>
+            <trans-unit id="my_requests.title">
+                <source>my_requests.title</source>
+                <target>Mes demandes</target>
+            </trans-unit>
+            <trans-unit id="my_requests.caption">
+                <source>my_requests.caption</source>
+                <target>Liste de vos demandes</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.status">
+                <source>my_requests.filter.status</source>
+                <target>Statut</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.all_statuses">
+                <source>my_requests.filter.all_statuses</source>
+                <target>Tous les statuts</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.from">
+                <source>my_requests.filter.from</source>
+                <target>Créée à partir du</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.to">
+                <source>my_requests.filter.to</source>
+                <target>Créée jusqu’au</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.category">
+                <source>my_requests.filter.category</source>
+                <target>Catégorie</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.all_categories">
+                <source>my_requests.filter.all_categories</source>
+                <target>Toutes les catégories</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.submit">
+                <source>my_requests.filter.submit</source>
+                <target>Filtrer</target>
+            </trans-unit>
+            <trans-unit id="my_requests.filter.clear">
+                <source>my_requests.filter.clear</source>
+                <target>Effacer les filtres</target>
+            </trans-unit>
+            <trans-unit id="my_requests.column.reference">
+                <source>my_requests.column.reference</source>
+                <target>Référence</target>
+            </trans-unit>
+            <trans-unit id="my_requests.column.created_at">
+                <source>my_requests.column.created_at</source>
+                <target>Créée le</target>
+            </trans-unit>
+            <trans-unit id="my_requests.column.devices">
+                <source>my_requests.column.devices</source>
+                <target>Appareils</target>
+            </trans-unit>
+            <trans-unit id="my_requests.column.city">
+                <source>my_requests.column.city</source>
+                <target>Commune</target>
+            </trans-unit>
+            <trans-unit id="my_requests.column.status">
+                <source>my_requests.column.status</source>
+                <target>Statut</target>
+            </trans-unit>
+            <trans-unit id="my_requests.devices">
+                <source>my_requests.devices</source>
+                <target>%count% appareil|%count% appareils</target>
+            </trans-unit>
+            <trans-unit id="my_requests.view">
+                <source>my_requests.view</source>
+                <target>Voir le détail</target>
+            </trans-unit>
+            <trans-unit id="my_requests.empty.none">
+                <source>my_requests.empty.none</source>
+                <target>Vous n’avez encore aucune demande.</target>
+            </trans-unit>
+            <trans-unit id="my_requests.empty.no_match">
+                <source>my_requests.empty.no_match</source>
+                <target>Aucune demande ne correspond à ces filtres.</target>
+            </trans-unit>
+            <trans-unit id="my_requests.empty.clear_filters">
+                <source>my_requests.empty.clear_filters</source>
+                <target>Effacer les filtres</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.back">
+                <source>pickup_request.show.back</source>
+                <target>Retour à mes demandes</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.created_at">
+                <source>pickup_request.show.created_at</source>
+                <target>Créée le %date%</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.paid">
+                <source>pickup_request.show.paid</source>
+                <target>Montant payé :</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.cancel_reason">
+                <source>pickup_request.show.cancel_reason</source>
+                <target>Motif d’annulation :</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.collection">
+                <source>pickup_request.show.collection</source>
+                <target>Collecte</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.chosen_slot">
+                <source>pickup_request.show.chosen_slot</source>
+                <target>Créneau retenu :</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.collector">
+                <source>pickup_request.show.collector</source>
+                <target>Collecteur :</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.collection_point">
+                <source>pickup_request.show.collection_point</source>
+                <target>Point de collecte :</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.slots">
+                <source>pickup_request.show.slots</source>
+                <target>Créneaux proposés</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.slot">
+                <source>pickup_request.show.slot</source>
+                <target>%date% de %start% à %end%</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.timeline.label">
+                <source>pickup_request.timeline.label</source>
+                <target>Suivi de la demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.timeline.state.done">
+                <source>pickup_request.timeline.state.done</source>
+                <target>Étape franchie</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.timeline.state.current">
+                <source>pickup_request.timeline.state.current</source>
+                <target>Étape en cours</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.timeline.state.upcoming">
+                <source>pickup_request.timeline.state.upcoming</source>
+                <target>Étape à venir</target>
+            </trans-unit>
+            <trans-unit id="payment_return.published.view">
+                <source>payment_return.published.view</source>
+                <target>Voir ma demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.access_info">
+                <source>pickup_request.show.access_info</source>
+                <target>Informations d’accès :</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.contact_phone">
+                <source>pickup_request.show.contact_phone</source>
+                <target>Téléphone :</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.comment">
+                <source>pickup_request.show.comment</source>
+                <target>Commentaire :</target>
+            </trans-unit>
+            <trans-unit id="common.actions">
+                <source>common.actions</source>
+                <target>Actions</target>
             </trans-unit>
         </body>
     </file>

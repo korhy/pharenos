@@ -453,6 +453,7 @@ Deux semaines ne couvrent pas toute la section 7 : la première version livre le
 | Clôture, versement au collecteur, expiration à 30 jours | Export des données en libre-service (traité sur demande par email) |
 | Administration minimale : valider les collecteurs, catégories et tarifs, points de collecte, remboursement | Mise en pause du collecteur, désistement en libre-service |
 | Pages légales, emails de changement de statut | Guides utilisateur détaillés, thème Figma |
+|  | Modification d'une demande publiée |
 |  | Suppression des catégories et des points de collecte, et colonne « appareils liés » (désactivation seulement d'ici là, jusqu'à l'arrivée des demandes) |
 
 Plan sur 14 jours :

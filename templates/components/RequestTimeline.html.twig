@@ -1,0 +1,18 @@
+{#- The steps of a request, in order; the current one carries aria-current="step". -#}
+{%- props
+    ## list<TimelineStep> The steps built by PickupRequestTimeline.
+    steps = []
+-%}
+<ol {{ attributes.defaults({class: 'flex flex-col gap-3 md:flex-row md:gap-6'}) }}>
+    {% for step in steps %}
+        {%- set ended = step.status.ended -%}
+        <li class="flex items-center gap-2 text-sm md:flex-col md:items-start md:gap-1{{ step.state.upcoming ? ' text-muted-foreground' : '' }}"{% if step.state.current %} aria-current="step"{% endif %}>
+            <span aria-hidden="true" class="size-3 shrink-0 rounded-full border-2 {{ step.state.upcoming ? 'border-border' : (ended ? 'border-warning bg-warning' : 'border-primary-strong bg-primary-strong') }}"></span>
+            <span class="flex flex-col">
+                <span class="{{ step.state.current ? 'font-semibold' : 'font-medium' }}">{{ step.status.label|trans }}</span>
+                {% if step.reachedAt %}<span class="text-muted-foreground">{{ step.reachedAt|date('d/m/Y') }}</span>{% endif %}
+                <span class="sr-only">{{ ('pickup_request.timeline.state.' ~ step.state.value)|trans }}</span>
+            </span>
+        </li>
+    {% endfor %}
+</ol>

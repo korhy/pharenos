@@ -1,0 +1,16 @@
+{#- A request status as a badge: colours are fixed per status (frontend-styling.md). -#}
+{%- props
+    ## PickupStatus The status to display.
+    status
+-%}
+{%- set colours = {
+    draft: 'border-border bg-background text-foreground',
+    published: 'border-transparent bg-muted text-muted-foreground',
+    accepted: 'border-transparent bg-primary-soft text-primary-strong',
+    collected: 'border-transparent bg-primary-soft text-primary-strong',
+    deposited: 'border-transparent bg-primary-soft text-primary-strong',
+    closed: 'border-transparent bg-muted text-muted-foreground',
+    cancelled: 'border-transparent bg-warning-soft text-warning',
+    expired: 'border-transparent bg-warning-soft text-warning',
+} -%}
+<twig:Badge variant="outline" {{ ...attributes.defaults({class: colours[status.value]}) }}>{{ status.label|trans }}</twig:Badge>

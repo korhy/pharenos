@@ -108,4 +108,25 @@ final class PaymentReturnTest extends WebTestCase
         self::assertSame(1, self::countRows(Payment::class));
         self::assertNotSame($first, self::entityManager()->getRepository(Payment::class)->findOneBy([])?->getCheckoutSessionId());
     }
+
+    #[TestDox('F39: the return page of a published request links to its detail, not while the payment is pending')]
+    public function testReturnPageLinksToTheDetailOncePublished(): void
+    {
+        ['laptop' => $laptop, 'screen' => $screen] = self::createCategories();
+        $user = UserFactory::createOne();
+        $published = self::publishedRequest($user, $laptop, $screen);
+        $pending = self::launchedDraft($user, $laptop, $screen, 'cs_test_pending');
+        $this->client->loginUser($user);
+
+        $crawler = $this->client->request('GET', \sprintf('/requests/%d/payment/return', $published->getId()));
+        $link = $crawler->filter('main')->selectLink('Voir ma demande');
+
+        self::assertCount(1, $link);
+        self::assertSame(\sprintf('/requests/%d', $published->getId()), $link->attr('href'));
+
+        $crawler = $this->client->request('GET', \sprintf('/requests/%d/payment/return?session_id=cs_test_pending', $pending->getId()));
+
+        self::assertStringContainsString('en cours de confirmation', self::pageText($this->client));
+        self::assertCount(0, $crawler->filter('main')->selectLink('Voir ma demande'));
+    }
 }
