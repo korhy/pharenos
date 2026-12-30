@@ -1,0 +1,11 @@
+{#- A collector profile status as a badge: colours are fixed per status (frontend-styling.md). -#}
+{%- props
+    ## CollectorStatus The status to display.
+    status
+-%}
+{%- set colours = {
+    pending: 'border-transparent bg-warning-soft text-warning',
+    approved: 'border-transparent bg-primary-soft text-primary-strong',
+    rejected: 'border-transparent bg-destructive/10 text-destructive',
+} -%}
+<twig:Badge variant="outline" {{ ...attributes.defaults({class: colours[status.value]}) }}>{{ status.label|trans }}</twig:Badge>

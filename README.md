@@ -51,6 +51,7 @@ Comptes de démonstration créés par `make db-fixtures`, tous avec le mot de pa
 | Particulier | `particulier@pharenos.test` |
 | Particulier, email non vérifié | `non-verifie@pharenos.test` |
 | Collecteur | `collecteur@pharenos.test` |
+| Candidat collecteur, en attente | `candidat@pharenos.test` |
 | Administrateur | `admin@pharenos.test` |
 | Compte suspendu | `suspendu@pharenos.test` |
 

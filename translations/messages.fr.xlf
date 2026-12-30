@@ -905,6 +905,138 @@
                 <source>common.actions</source>
                 <target>Actions</target>
             </trans-unit>
+            <trans-unit id="nav.collector_space">
+                <source>nav.collector_space</source>
+                <target>Espace collecteur</target>
+            </trans-unit>
+            <trans-unit id="collector_status.pending">
+                <source>collector_status.pending</source>
+                <target>En attente</target>
+            </trans-unit>
+            <trans-unit id="collector_status.approved">
+                <source>collector_status.approved</source>
+                <target>Validé</target>
+            </trans-unit>
+            <trans-unit id="collector_status.rejected">
+                <source>collector_status.rejected</source>
+                <target>Refusé</target>
+            </trans-unit>
+            <trans-unit id="vehicle_type.cargo_bike">
+                <source>vehicle_type.cargo_bike</source>
+                <target>Vélo cargo</target>
+            </trans-unit>
+            <trans-unit id="vehicle_type.car">
+                <source>vehicle_type.car</source>
+                <target>Voiture</target>
+            </trans-unit>
+            <trans-unit id="vehicle_type.van">
+                <source>vehicle_type.van</source>
+                <target>Utilitaire</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.title">
+                <source>collector_profile.title</source>
+                <target>Mon profil collecteur</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.pending_help">
+                <source>collector_profile.pending_help</source>
+                <target>Votre candidature est enregistrée. Un administrateur doit la valider avant que vous puissiez accepter des demandes.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.postal_code">
+                <source>collector_profile.postal_code</source>
+                <target>Code postal</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.city">
+                <source>collector_profile.city</source>
+                <target>Commune de départ</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.radius">
+                <source>collector_profile.radius</source>
+                <target>Rayon d’intervention</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.radius_km">
+                <source>collector_profile.radius_km</source>
+                <target>%radius% km</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.vehicle_type">
+                <source>collector_profile.vehicle_type</source>
+                <target>Véhicule</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.choose">
+                <source>collector_profile.choose</source>
+                <target>Choisir…</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.siret">
+                <source>collector_profile.siret</source>
+                <target>Numéro SIRET</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.siret_help">
+                <source>collector_profile.siret_help</source>
+                <target>14 chiffres. Vous ne pourrez plus le modifier après l’envoi.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.accept_charter">
+                <source>collector_profile.accept_charter</source>
+                <target>J’accepte la charte du collecteur</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.applied_at">
+                <source>collector_profile.applied_at</source>
+                <target>Date de candidature</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.edit">
+                <source>collector_profile.edit</source>
+                <target>Modifier</target>
+            </trans-unit>
+            <trans-unit id="collector_apply.title">
+                <source>collector_apply.title</source>
+                <target>Devenir collecteur</target>
+            </trans-unit>
+            <trans-unit id="collector_apply.description">
+                <source>collector_apply.description</source>
+                <target>Collectez des appareils près de chez vous et déposez-les dans un point de collecte. Tous les champs sont obligatoires.</target>
+            </trans-unit>
+            <trans-unit id="collector_apply.read_charter">
+                <source>collector_apply.read_charter</source>
+                <target>Lire la charte (nouvel onglet)</target>
+            </trans-unit>
+            <trans-unit id="collector_apply.submit">
+                <source>collector_apply.submit</source>
+                <target>Envoyer ma candidature</target>
+            </trans-unit>
+            <trans-unit id="collector_apply.verify_email.title">
+                <source>collector_apply.verify_email.title</source>
+                <target>Vérifiez votre adresse email</target>
+            </trans-unit>
+            <trans-unit id="collector_apply.verify_email.text">
+                <source>collector_apply.verify_email.text</source>
+                <target>Pour devenir collecteur, confirmez d’abord votre adresse email (%email%) avec le lien que nous vous avons envoyé. Vous pouvez en demander un nouveau depuis le bandeau en haut de page.</target>
+            </trans-unit>
+            <trans-unit id="collector_edit.title">
+                <source>collector_edit.title</source>
+                <target>Modifier mon profil collecteur</target>
+            </trans-unit>
+            <trans-unit id="collector_edit.submit">
+                <source>collector_edit.submit</source>
+                <target>Enregistrer</target>
+            </trans-unit>
+            <trans-unit id="collector_edit.cancel">
+                <source>collector_edit.cancel</source>
+                <target>Annuler</target>
+            </trans-unit>
+            <trans-unit id="collector_charter.title">
+                <source>collector_charter.title</source>
+                <target>Charte du collecteur</target>
+            </trans-unit>
+            <trans-unit id="collector_charter.coming_soon">
+                <source>collector_charter.coming_soon</source>
+                <target>Texte à venir.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.applied">
+                <source>flash.collector.applied</source>
+                <target>Votre candidature est envoyée.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.updated">
+                <source>flash.collector.updated</source>
+                <target>Votre profil collecteur est à jour.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

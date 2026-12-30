@@ -53,6 +53,8 @@ security:
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/requests, roles: ROLE_USER }
+        # The trailing slash keeps /collector-charter public.
+        - { path: ^/collector/, roles: ROLE_USER }
 
 when@test:
     security:

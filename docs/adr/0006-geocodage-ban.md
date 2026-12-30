@@ -18,6 +18,9 @@ une interface pour pouvoir en changer.
   Client HTTP dédié, URL dans `GEOCODER_BASE_URI`, délai de 5 s.
 - Un résultat n'est retenu que s'il est de type `housenumber` ou `street`, avec un score ≥ 0,6 et le
   même code postal que la saisie ; sinon l'adresse est refusée.
+- La commune de départ d'un collecteur passe par `geocodeCity(code postal, commune)` (ajout du
+  2026-12-30) : résultat de type `municipality`, score ≥ 0,6. Le code postal filtre la recherche mais
+  celui du résultat n'est pas comparé, car une commune peut en avoir plusieurs.
 - Les coordonnées sont stockées en `DECIMAL(10,7)` et manipulées via le value object `GeoPoint`.
 - En test (PHPUnit et Playwright), un `InMemoryGeocoder` remplace l'implémentation : aucun test ne
   dépend du réseau. `BanGeocoder` est testé avec un `MockHttpClient`.

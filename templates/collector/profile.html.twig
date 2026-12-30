@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'collector_profile.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-8">
+        <header class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-semibold">{{ 'collector_profile.title'|trans }}</h1>
+                <twig:CollectorStatusBadge :status="profile.status" />
+            </div>
+            {% if profile.status.value == 'pending' %}
+                <p class="text-muted-foreground">{{ 'collector_profile.pending_help'|trans }}</p>
+            {% endif %}
+        </header>
+
+        <twig:Card>
+            <twig:Card:Content>
+                <dl class="grid gap-4 text-sm sm:grid-cols-2">
+                    {% for label, value in {
+                        'collector_profile.city': profile.basePostalCode ~ ' ' ~ profile.baseCity,
+                        'collector_profile.radius': 'collector_profile.radius_km'|trans({'%radius%': profile.radiusKm}),
+                        'collector_profile.vehicle_type': profile.vehicleType.label|trans,
+                        'collector_profile.siret': profile.siret,
+                        'collector_profile.applied_at': profile.appliedAt|date('d/m/Y'),
+                    } %}
+                        <div class="flex min-w-0 flex-col gap-1">
+                            <dt class="text-muted-foreground">{{ label|trans }}</dt>
+                            <dd class="font-medium break-words">{{ value }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </twig:Card:Content>
+        </twig:Card>
+
+        <twig:Button as="a" href="{{ path('app_collector_profile_edit') }}" variant="outline" class="h-11 self-start md:h-9">{{ 'collector_profile.edit'|trans }}</twig:Button>
+    </main>
+{% endblock %}

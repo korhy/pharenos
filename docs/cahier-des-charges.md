@@ -1,6 +1,6 @@
 # Pharenos — Cahier des charges
 
-Dernière mise à jour : 15 novembre 2026
+Dernière mise à jour : 30 décembre 2026
 
 ## 1. Objectifs du projet
 
@@ -20,7 +20,7 @@ La V1 est une application web responsive, pensée mobile d'abord : le collecteur
 
 ## 2. Organisation du projet
 
-La première mise en production est visée le 28 novembre 2026 au plus tard, soit deux semaines de développement. Ce délai impose un périmètre réduit pour la première version, décrit en section 8.
+La première mise en production est visée le lundi 4 janvier 2027. L'application mise en ligne est une démonstration : les paiements passent par Stripe en mode test, aucun argent réel ne circule. Ce délai impose un périmètre réduit pour la première version, décrit en section 8.
 
 Méthode de travail :
 
@@ -128,7 +128,7 @@ Le modèle tourne autour de la demande de ramassage (`pickup_request`), reliée 
 | Table | Champs principaux | Relations |
 | --- | --- | --- |
 | `user` | id, email (unique), password, roles (json), first_name, last_name, phone, is_verified, status, created_at, last_login_at | 1-1 `collector_profile`, 1-N `address`, 1-N `pickup_request` |
-| `collector_profile` | id, status (en attente / validé / refusé), vehicle_type, radius_km, base_city, base_latitude, base_longitude, validated_at | N-1 `user` (unique), N-1 `user` (validé par) |
+| `collector_profile` | id, status (en attente / validé / refusé), vehicle_type, radius_km, base_postal_code, base_city, base_latitude, base_longitude, applied_at, charter_accepted_at, validated_at | N-1 `user` (unique), N-1 `user` (validé par) |
 | `address` | id, label, street, postal_code, city, latitude, longitude, access_info | N-1 `user` |
 | `device_category` | id, name (unique), description, is_bulky, is_active | 1-N `pickup_item`, N-N `collection_point` |
 | `collection_point` | id, name, type (déchetterie / centre de recyclage / point d'apport), street, postal_code, city, latitude, longitude, opening_hours, source, is_active | N-N `device_category` |
@@ -323,14 +323,14 @@ L'utilisateur modifie son prénom, son nom, son téléphone et son mot de passe 
 
 #### A. Devenir collecteur
 
-Tout particulier peut demander à devenir collecteur en renseignant :
+Tout particulier dont l'adresse email est vérifiée peut demander à devenir collecteur en renseignant :
 
-- Commune de départ, géocodée (obligatoire)
+- Commune de départ et son code postal, géocodés (obligatoires)
 - Rayon d'intervention : 5, 10, 20 ou 50 km (obligatoire)
 - Type de véhicule : vélo cargo, voiture, utilitaire (obligatoire)
 - Acceptation de la charte du collecteur (obligatoire)
 
-Le candidat renseigne aussi son numéro SIRET (obligatoire, format contrôlé) puis crée son compte de paiement via le parcours hébergé par le prestataire, qui vérifie son identité et son compte bancaire. La plateforme ne stocke ni pièce d'identité ni IBAN.
+Le candidat renseigne aussi son numéro SIRET (obligatoire, format et clé de contrôle vérifiés, un seul compte par SIRET, non modifiable ensuite) puis crée son compte de paiement via le parcours hébergé par le prestataire, qui vérifie son identité et son compte bancaire. La plateforme ne stocke ni pièce d'identité ni IBAN.
 
 Le profil passe au statut En attente. Un administrateur le valide ou le refuse avec un motif ; le demandeur est prévenu par email. Un profil ne peut être validé que si son compte de paiement est apte à recevoir des versements.
 
@@ -425,7 +425,7 @@ Fiche : description, demande concernée, historique. L'administrateur ajoute une
 
 ## 8. Livrables
 
-La V1 est livrée quand l'application tourne en préproduction, CI verte, avec ses deux parcours clés couverts par des tests de bout en bout. La première mise en production est visée le 28/11/2026 au plus tard, avec le périmètre réduit décrit plus bas.
+La V1 est livrée quand l'application tourne en préproduction, CI verte, avec ses deux parcours clés couverts par des tests de bout en bout. La première mise en production est visée le lundi 04/01/2027, avec le périmètre réduit décrit plus bas. C'est une application de démonstration : Stripe reste en mode test, et le site l'annonce clairement aux visiteurs.
 
 Le site est adapté aux formats téléphone, tablette et bureau.
 
@@ -442,7 +442,7 @@ Le site est adapté aux formats téléphone, tablette et bureau.
 
 ### Périmètre de la première mise en production
 
-Deux semaines ne couvrent pas toute la section 7 : la première version livre le parcours payé de bout en bout, et reporte le reste.
+Le délai ne couvre pas toute la section 7 : la première version livre le parcours payé de bout en bout, et reporte le reste.
 
 | Dans la première version | Reporté après la mise en production |
 | --- | --- |
@@ -456,13 +456,13 @@ Deux semaines ne couvrent pas toute la section 7 : la première version livre le
 |  | Modification d'une demande publiée |
 |  | Suppression des catégories et des points de collecte, et colonne « appareils liés » (désactivation seulement d'ici là, jusqu'à l'arrivée des demandes) |
 
-Plan sur 14 jours :
+Plan initial, sur 14 jours :
 
 1.  Jours 1 et 2 : socle (projet, CI, déploiement automatisé, authentification, kit shadcn) et ouverture du compte de paiement plateforme.
 2.  Jours 3 à 5 : parcours particulier (demande, paiement, mes demandes, détail, annulation et remboursement).
 3.  Jours 6 à 9 : parcours collecteur (profil et compte de paiement, liste à proximité, acceptation, code de remise, dépôt avec preuve).
 4.  Jours 10 et 11 : clôture, versement, expiration, emails, administration minimale.
-5.  Jours 12 à 14 : tests des parcours, pages légales, mise en production, recette avec un paiement réel de bout en bout.
+5.  Jours 12 à 14 : tests des parcours, pages légales, mise en production, recette avec un paiement de bout en bout (carte de test Stripe).
 
 ## 9. Contraintes techniques
 
@@ -509,7 +509,7 @@ Le paiement s'appuie sur Stripe Connect en mode « paiements et transferts sépa
 - Les webhooks sont traités de façon idempotente (identifiant d'événement enregistré) et passés à Messenger pour être rejoués en cas d'erreur.
 - Chaque transfert et chaque remboursement porte une clé d'idempotence dérivée de la demande, et le transfert référence le paiement d'origine : un double clic ou une tâche relancée ne paie jamais deux fois.
 - Le versement est déclenché par la transition Clôturée du workflow, refusée si un signalement est ouvert ou si le compte du collecteur n'est pas apte à recevoir des fonds.
-- Les clés d'API et le secret de webhook sont dans le coffre de secrets, distincts entre test et production ; tout le développement se fait en mode test.
+- Les clés d'API et le secret de webhook sont dans le coffre de secrets, distincts entre préproduction et production ; toute la V1, production comprise, utilise le mode test (démonstration).
 - Un test fonctionnel couvre : paiement confirmé, paiement abandonné, remboursement sur annulation, versement unique à la clôture.
 
 ### Architecture et qualité

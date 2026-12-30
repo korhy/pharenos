@@ -158,6 +158,103 @@ final class BanGeocoderTest extends TestCase
         yield '400' => [400];
     }
 
+    #[TestDox('004 U1: a municipality is searched with q, postcode, type, autocomplete=0 and limit=1, and read as [lon, lat]')]
+    public function testACityIsSearchedAsAMunicipalityAndReadAsLonLat(): void
+    {
+        /** @var list<array{method: string, url: string, options: array<string, mixed>}> $requests */
+        $requests = [];
+        $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$requests): MockResponse {
+            $requests[] = ['method' => $method, 'url' => $url, 'options' => $options];
+
+            return $this->featureResponse(type: 'municipality');
+        }, 'https://geo.test');
+
+        $point = (new BanGeocoder($client))->geocodeCity('75002', 'Paris');
+
+        self::assertSame(48.8698, $point->latitude);
+        self::assertSame(2.3317, $point->longitude);
+        self::assertCount(1, $requests);
+        self::assertSame('GET', $requests[0]['method']);
+        self::assertSame('/search', parse_url($requests[0]['url'], \PHP_URL_PATH));
+        $query = $this->queryOf($requests[0]['url'], $requests[0]['options']);
+        self::assertSame('75002 Paris', $query['q'] ?? null);
+        self::assertSame('75002', (string) ($query['postcode'] ?? null));
+        self::assertSame('municipality', $query['type'] ?? null);
+        self::assertSame('0', (string) ($query['autocomplete'] ?? null));
+        self::assertSame('1', (string) ($query['limit'] ?? null));
+    }
+
+    #[TestDox('004 U2: a municipality whose postal code differs from the typed one is accepted')]
+    public function testACityWithAnotherPostalCodeIsAccepted(): void
+    {
+        $geocoder = $this->geocoderAnswering($this->featureResponse(postcode: '75008', type: 'municipality'));
+
+        $point = $geocoder->geocodeCity('75002', 'Paris');
+
+        self::assertSame(48.8698, $point->latitude);
+    }
+
+    #[DataProvider('scoreProvider')]
+    #[TestDox('004 U3: the score threshold of a municipality is 0.6')]
+    public function testTheCityScoreThreshold(float $score, bool $accepted): void
+    {
+        $geocoder = $this->geocoderAnswering($this->featureResponse(score: $score, type: 'municipality'));
+
+        if (!$accepted) {
+            $this->expectException(AddressNotFound::class);
+        }
+        $point = $geocoder->geocodeCity('75002', 'Paris');
+
+        self::assertSame(48.8698, $point->latitude);
+    }
+
+    #[DataProvider('notAMunicipalityProvider')]
+    #[TestDox('004 U4: a street, a locality or no result at all is not a municipality')]
+    public function testAResultThatIsNotAMunicipalityIsRefused(?string $type): void
+    {
+        $response = null === $type
+            ? new MockResponse(json_encode(['type' => 'FeatureCollection', 'features' => []], \JSON_THROW_ON_ERROR))
+            : $this->featureResponse(type: $type);
+        $geocoder = $this->geocoderAnswering($response);
+
+        $this->expectException(AddressNotFound::class);
+
+        $geocoder->geocodeCity('75002', 'Paris');
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function notAMunicipalityProvider(): iterable
+    {
+        yield 'street' => ['street'];
+        yield 'locality' => ['locality'];
+        yield 'empty list' => [null];
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function unavailableCitySearchProvider(): iterable
+    {
+        yield 'transport error' => [['error' => 'Connection refused']];
+        yield '503' => [['http_code' => 503]];
+    }
+
+    /**
+     * @param array<string, mixed> $info
+     */
+    #[DataProvider('unavailableCitySearchProvider')]
+    #[TestDox('004 U5: a transport error or a 503 on a city search makes the service unavailable')]
+    public function testACitySearchThatFailsMeansUnavailable(array $info): void
+    {
+        $geocoder = $this->geocoderAnswering(new MockResponse('{}', $info));
+
+        $this->expectException(GeocodingUnavailable::class);
+
+        $geocoder->geocodeCity('75002', 'Paris');
+    }
+
     private function geocoderAnswering(MockResponse $response): BanGeocoder
     {
         return new BanGeocoder(new MockHttpClient($response, 'https://geo.test'));
