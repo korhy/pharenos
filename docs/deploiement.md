@@ -104,7 +104,8 @@ Un projet Coolify, deux environnements (`preprod`, `production`), chacun avec tr
    (Configuration → Advanced) sur les deux.
 3. Renseigner les variables de [`.env.prod.example`](../.env.prod.example) — variables
    d'exécution, case « Build Variable? » décochée, sans guillemets. Clés Stripe de **test** en
-   préproduction, **live** en production.
+   préproduction comme en production (application de démonstration), avec un secret de webhook
+   par environnement.
 4. Monter un **volume persistant** sur `/app/var/storage` (photos et preuves de dépôt) pour
    l'application **et** le worker.
 5. Copier l'URL de déploiement (webhook) dans les secrets GitHub.
