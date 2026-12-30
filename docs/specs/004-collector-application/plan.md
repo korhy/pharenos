@@ -46,10 +46,9 @@ unique — pas de côté inverse sur `User`, Doctrine le chargerait à chaque le
 `validated_by`, `validated_at`, `payment_account_id`, `payouts_enabled` restent dans le DBML et
 arrivent avec les lots 2 et 3.
 
-- Constructeur `(User $user, string $siret, \DateTimeImmutable $appliedAt)` ; statut En attente ;
-  `charterAcceptedAt = appliedAt`.
-- `updateSettings(string $postalCode, string $city, int $radiusKm, VehicleType $vehicleType)`,
-  `locate(GeoPoint)`, `getGeoPoint()`. Un setter de statut existe pour les factories et le lot 3.
+- Le constructeur exige toutes les valeurs ; statut En attente ; `charterAcceptedAt = appliedAt`.
+- `setBase(code postal, commune, GeoPoint)` change la commune et sa position ensemble ; `setRadiusKm()`,
+  `setVehicleType()`, `getGeoPoint()`. `setStatus()` sert aux factories et au lot 3.
 - `src/Enum/CollectorStatus.php` (`pending`, `approved`, `rejected`), `src/Enum/VehicleType.php`
   (`cargo_bike`, `car`, `van`), avec `label()` → clés `collector_status.*`, `vehicle_type.*`.
 

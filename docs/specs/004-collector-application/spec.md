@@ -1,7 +1,7 @@
 # 004 — Profil collecteur, lot 1 : candidature
 
 - Date : 2026-12-30
-- Status: Planned
+- Status: In review
 - Issue : #12
 - Besoin : « Devenir collecteur » (commune, rayon, véhicule, SIRET, charte) et « Mon profil
   collecteur » avec le statut En attente. Compte de paiement (lot 2) et validation par

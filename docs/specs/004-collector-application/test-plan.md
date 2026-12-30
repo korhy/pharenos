@@ -130,12 +130,13 @@ U1 à U5 : ajouts à `tests/Unit/Geo/BanGeocoderTest.php` (`MockHttpClient`). U6
 ## Tests E2E (tests/e2e, Playwright)
 
 Fichier : `tests/e2e/collector-application.spec.js`, projets `mobile` et `desktop`. Email unique par
-projet ; inscription par l'interface puis `runSql` pour marquer le compte vérifié, comme dans
-`publish-request.spec.js`.
+projet ; compte vérifié inséré par `support/verified-account.js`, puis connexion par l'interface.
+L'inscription est limitée à 5 par heure et par IP pour toute la suite : une sixième ferait échouer un
+autre parcours.
 
 | ID | Parcours | Étapes | Résultat attendu | Critère |
 |---|---|---|---|---|
-| E1 | Candidater puis modifier son rayon | 1. S'inscrire, marquer le compte vérifié. 2. Cliquer « Espace collecteur ». 3. Remplir la candidature de référence, cocher la charte, « Envoyer ma candidature ». 4. « Modifier », choisir 20 km, « Enregistrer » | Étape 2 : formulaire « Devenir collecteur ». Étape 3 : « Mon profil collecteur », « En attente », « 10 km ». Étape 4 : « 20 km », toujours « En attente ». Pas de défilement horizontal sur la candidature, le profil et la modification | CA20, CA3, CA9, CA11, CA17 |
+| E1 | Candidater puis modifier son rayon | 1. Se connecter avec un compte vérifié. 2. Cliquer « Espace collecteur ». 3. Remplir la candidature de référence, cocher la charte, « Envoyer ma candidature ». 4. « Modifier », choisir 20 km, « Enregistrer » | Étape 2 : formulaire « Devenir collecteur ». Étape 3 : « Mon profil collecteur », « En attente », « 10 km ». Étape 4 : « 20 km », toujours « En attente ». Pas de défilement horizontal sur la candidature, le profil et la modification | CA20, CA3, CA9, CA11, CA17 |
 
 ## Hors périmètre
 

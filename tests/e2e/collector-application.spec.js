@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { runSql } from './support/console.js';
+import { createVerifiedAccount, verifiedAccountPassword } from './support/verified-account.js';
 
 async function expectNoHorizontalScroll(page) {
     const overflows = await page.evaluate(
@@ -13,19 +13,14 @@ test('E1: a verified requester applies as a collector, then changes the radius',
     page,
 }, testInfo) => {
     const email = `e2e.applicant.${testInfo.project.name}.${Date.now()}@example.com`;
-    const password = 'un-mot-de-passe-e2e';
 
-    // 1. Sign up, then mark the account as verified (the e-mail link is not reachable from here).
-    await page.goto('/register');
-    await page.getByLabel('Prénom').fill('Camille');
-    await page.getByLabel('Nom', { exact: true }).fill('Martin');
+    // 1. A verified account logs in.
+    createVerifiedAccount(email);
+    await page.goto('/login');
     await page.getByLabel('Adresse email').fill(email);
-    await page.getByLabel('Mot de passe', { exact: true }).fill(password);
-    await page.getByLabel('Confirmation du mot de passe').fill(password);
-    await page.getByLabel('J’accepte les conditions générales d’utilisation').check();
-    await page.getByRole('button', { name: 'Créer mon compte' }).click();
+    await page.getByLabel('Mot de passe', { exact: true }).fill(verifiedAccountPassword);
+    await page.getByRole('button', { name: 'Se connecter' }).click();
     await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible();
-    runSql(`UPDATE \`user\` SET is_verified = 1 WHERE email = '${email}'`);
 
     // 2. The collector space, from the header.
     await page.getByRole('link', { name: 'Espace collecteur' }).click();
