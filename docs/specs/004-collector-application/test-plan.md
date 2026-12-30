@@ -80,7 +80,7 @@ U1 à U5 : ajouts à `tests/Unit/Geo/BanGeocoderTest.php` (`MockHttpClient`). U6
 
 | ID | Classe ciblée | Cas testé | Critère |
 |---|---|---|---|
-| U1 | `BanGeocoder::geocodeCity()` | Un seul GET `/search` avec `q=Paris`, `postcode=75002`, `type=municipality`, `autocomplete=0`, `limit=1` ; coordonnées lues dans l'ordre [lon, lat] | CA3 |
+| U1 | `BanGeocoder::geocodeCity()` | Un seul GET `/search` avec `q=75002 Paris`, `postcode=75002`, `type=municipality`, `autocomplete=0`, `limit=1` ; coordonnées lues dans l'ordre [lon, lat] | CA3 |
 | U2 | idem | Code postal du résultat différent de celui saisi → accepté | CA3 |
 | U3 | idem | Score 0,6 → accepté ; 0,59 → `AddressNotFound` | CA7 |
 | U4 | idem | Résultat de type `street` ou `locality`, liste vide → `AddressNotFound` | CA7 |

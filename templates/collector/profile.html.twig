@@ -3,16 +3,11 @@
 {% block title %}{{ 'collector_profile.title'|trans }} · {{ parent() }}{% endblock %}
 
 {% block body %}
-    {%- set status_colours = {
-        pending: 'border-transparent bg-warning-soft text-warning',
-        approved: 'border-transparent bg-primary-soft text-primary-strong',
-        rejected: 'border-transparent bg-destructive/10 text-destructive',
-    } -%}
     <main id="main" class="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-8">
         <header class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-2xl font-semibold">{{ 'collector_profile.title'|trans }}</h1>
-                <twig:Badge variant="outline" class="{{ status_colours[profile.status.value] }}">{{ profile.status.label|trans }}</twig:Badge>
+                <twig:CollectorStatusBadge :status="profile.status" />
             </div>
             {% if profile.status.value == 'pending' %}
                 <p class="text-muted-foreground">{{ 'collector_profile.pending_help'|trans }}</p>

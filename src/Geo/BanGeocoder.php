@@ -37,11 +37,12 @@ final readonly class BanGeocoder implements Geocoder
 
     /**
      * The postal code filters the search but the one of the result is not compared: a city may have several.
+     * It is also in `q`, which the API refuses under 3 characters (Eu, Us, Y).
      */
     public function geocodeCity(string $postalCode, string $city): GeoPoint
     {
         $feature = $this->bestMatch([
-            'q' => $city,
+            'q' => $postalCode.' '.$city,
             'postcode' => $postalCode,
             'type' => self::CITY_TYPE,
             'autocomplete' => 0,

@@ -177,7 +177,7 @@ final class BanGeocoderTest extends TestCase
         self::assertSame('GET', $requests[0]['method']);
         self::assertSame('/search', parse_url($requests[0]['url'], \PHP_URL_PATH));
         $query = $this->queryOf($requests[0]['url'], $requests[0]['options']);
-        self::assertSame('Paris', $query['q'] ?? null);
+        self::assertSame('75002 Paris', $query['q'] ?? null);
         self::assertSame('75002', (string) ($query['postcode'] ?? null));
         self::assertSame('municipality', $query['type'] ?? null);
         self::assertSame('0', (string) ($query['autocomplete'] ?? null));

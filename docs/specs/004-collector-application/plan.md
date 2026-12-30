@@ -54,8 +54,9 @@ arrivent avec les lots 2 et 3.
 
 ### Géocodage
 `Geocoder::geocodeCity(string $postalCode, string $city): GeoPoint`, mêmes exceptions que
-`geocode()`. `BanGeocoder` : `GET search?q=<commune>&postcode=<cp>&type=municipality&autocomplete=0&limit=1`,
-retenu si `type = municipality` et score ≥ 0,6. Le code postal filtre la recherche ; celui du résultat
+`geocode()`. `BanGeocoder` : `GET search?q=<cp> <commune>&postcode=<cp>&type=municipality&autocomplete=0&limit=1`,
+retenu si `type = municipality` et score ≥ 0,6. `q` contient le code postal car l'API refuse
+moins de 3 caractères (Eu, Us, Y). Le code postal filtre aussi la recherche ; celui du résultat
 n'est pas comparé, car une commune peut en avoir plusieurs. `InMemoryGeocoder` : commune contenant
 « introuvable » → `AddressNotFound`, « indisponible » → `GeocodingUnavailable`, sinon
 `GeoPoint(48.8566, 2.3522)`.
