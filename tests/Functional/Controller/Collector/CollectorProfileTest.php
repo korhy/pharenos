@@ -23,6 +23,9 @@ final class CollectorProfileTest extends WebTestCase
     use CollectorTestTrait;
     use Factories;
 
+    /** Valid Luhn key. */
+    private const string OTHER_SIRET = '55208131766522';
+
     private KernelBrowser $client;
 
     protected function setUp(): void

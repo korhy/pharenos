@@ -16,9 +16,8 @@ trait CollectorTestTrait
 {
     use AdminTestTrait;
 
-    /** Valid Luhn keys. */
+    /** Valid Luhn key. */
     private const string SIRET = '73282932000074';
-    private const string OTHER_SIRET = '55208131766522';
 
     /**
      * The reference application: Paris, 10 km, car, charter accepted.
