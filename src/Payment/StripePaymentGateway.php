@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Payment;
 
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\InvalidRequestException;
 use Stripe\StripeClient;
@@ -24,6 +26,7 @@ final class StripePaymentGateway implements PaymentGatewayInterface
     public function __construct(
         #[Autowire(env: 'STRIPE_SECRET_KEY')]
         private readonly string $secretKey,
+        private readonly LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -52,7 +55,7 @@ final class StripePaymentGateway implements PaymentGatewayInterface
                 'cancel_url' => $request->cancelUrl,
             ]);
         } catch (ApiErrorException $exception) {
-            throw new PaymentGatewayUnavailable('Stripe could not create the checkout session.', previous: $exception);
+            throw $this->unavailable('Stripe could not create the checkout session.', $exception);
         }
 
         if (!\is_string($session->url) || '' === $session->url) {
@@ -71,13 +74,13 @@ final class StripePaymentGateway implements PaymentGatewayInterface
             try {
                 $stillOpen = 'open' === $this->client()->checkout->sessions->retrieve($sessionId)->status;
             } catch (ApiErrorException $retrieveFailure) {
-                throw new PaymentGatewayUnavailable('Stripe could not expire the checkout session.', previous: $retrieveFailure);
+                throw $this->unavailable('Stripe could not expire the checkout session.', $retrieveFailure);
             }
             if ($stillOpen) {
-                throw new PaymentGatewayUnavailable('Stripe could not expire the checkout session.', previous: $exception);
+                throw $this->unavailable('Stripe could not expire the checkout session.', $exception);
             }
         } catch (ApiErrorException $exception) {
-            throw new PaymentGatewayUnavailable('Stripe could not expire the checkout session.', previous: $exception);
+            throw $this->unavailable('Stripe could not expire the checkout session.', $exception);
         }
     }
 
@@ -93,7 +96,7 @@ final class StripePaymentGateway implements PaymentGatewayInterface
                 'configuration' => ['recipient' => ['capabilities' => ['stripe_balance' => ['stripe_transfers' => ['requested' => true]]]]],
             ], ['idempotency_key' => $idempotencyKey]);
         } catch (ApiErrorException $exception) {
-            throw new PaymentGatewayUnavailable('Stripe could not create the payout account.', previous: $exception);
+            throw $this->unavailable('Stripe could not create the payout account.', $exception);
         }
 
         return $account->id;
@@ -119,7 +122,7 @@ final class StripePaymentGateway implements PaymentGatewayInterface
         try {
             $account = $this->client()->v2->core->accounts->retrieve($accountId, ['include' => ['configuration.recipient']]);
         } catch (ApiErrorException $exception) {
-            throw new PaymentGatewayUnavailable('Stripe could not read the payout account.', previous: $exception);
+            throw $this->unavailable('Stripe could not read the payout account.', $exception);
         }
 
         /** @var array{closed?: ?bool, configuration?: ?array{recipient?: ?array{capabilities?: ?array{stripe_balance?: array<string, array{status?: string}>}}}} $data */
@@ -139,14 +142,29 @@ final class StripePaymentGateway implements PaymentGatewayInterface
         try {
             return $this->client()->v2->core->accountLinks->create(['account' => $accountId, 'use_case' => $useCase])->url;
         } catch (ApiErrorException $exception) {
-            throw new PaymentGatewayUnavailable('Stripe could not create the account link.', previous: $exception);
+            throw $this->unavailable('Stripe could not create the account link.', $exception);
         }
+    }
+
+    /**
+     * The person only reads « Stripe ne répond pas »: the reason goes to the log. Stripe masks the key in its messages.
+     */
+    private function unavailable(string $message, ?ApiErrorException $exception = null): PaymentGatewayUnavailable
+    {
+        $this->logger->error($message, null === $exception ? [] : [
+            'stripe_error' => $exception->getMessage(),
+            'stripe_code' => $exception->getStripeCode(),
+            'http_status' => $exception->getHttpStatus(),
+            'request_id' => $exception->getRequestId(),
+        ]);
+
+        return new PaymentGatewayUnavailable($message, previous: $exception);
     }
 
     private function client(): StripeClient
     {
         if ('' === $this->secretKey) {
-            throw new PaymentGatewayUnavailable('STRIPE_SECRET_KEY is not configured.');
+            throw $this->unavailable('STRIPE_SECRET_KEY is not configured.');
         }
 
         return $this->client ??= new StripeClient([

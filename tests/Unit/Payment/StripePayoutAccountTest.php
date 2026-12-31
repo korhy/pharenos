@@ -9,6 +9,7 @@ use App\Payment\StripePaymentGateway;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 use Stripe\HttpClient\CurlClient;
@@ -109,14 +110,28 @@ final class StripePayoutAccountTest extends TestCase
         self::assertFalse(self::gateway()->isPayoutAccountReady('acct_1'));
     }
 
-    #[TestDox('U2: a Stripe error becomes a domain exception')]
-    public function testAStripeErrorIsTranslated(): void
+    #[TestDox('U2: a Stripe error becomes a domain exception and its reason is logged')]
+    public function testAStripeErrorIsTranslatedAndLogged(): void
     {
         $this->stripeAnswers(['error' => ['code' => 'invalid', 'message' => 'Refused']], 400);
+        $logger = new class extends AbstractLogger {
+            /** @var list<array<mixed>> */
+            public array $contexts = [];
 
-        $this->expectException(PaymentGatewayUnavailable::class);
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                $this->contexts[] = $context;
+            }
+        };
 
-        self::gateway()->createPayoutAccount('camille@example.com', 'payout-account-1');
+        try {
+            (new StripePaymentGateway('sk_test_not_a_real_key', $logger))->createPayoutAccount('camille@example.com', 'payout-account-1');
+            self::fail('The Stripe error should be translated.');
+        } catch (PaymentGatewayUnavailable) {
+        }
+
+        self::assertCount(1, $logger->contexts);
+        self::assertSame(['Refused', 'invalid', 400], [$logger->contexts[0]['stripe_error'], $logger->contexts[0]['stripe_code'], $logger->contexts[0]['http_status']]);
     }
 
     private static function gateway(): StripePaymentGateway
