@@ -971,7 +971,7 @@
             </trans-unit>
             <trans-unit id="collector_profile.siret_help">
                 <source>collector_profile.siret_help</source>
-                <target>14 chiffres. Vous ne pourrez plus le modifier après l’envoi.</target>
+                <target>14 chiffres. Après l’envoi, vous ne pourrez le modifier que si votre candidature est refusée.</target>
             </trans-unit>
             <trans-unit id="collector_profile.accept_charter">
                 <source>collector_profile.accept_charter</source>
@@ -1168,6 +1168,190 @@
             <trans-unit id="flash.payout_account.unavailable">
                 <source>flash.payout_account.unavailable</source>
                 <target>Stripe ne répond pas. Réessayez dans quelques minutes.</target>
+            </trans-unit>
+            <trans-unit id="admin.nav.collectors">
+                <source>admin.nav.collectors</source>
+                <target>Collecteurs</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.list.title">
+                <source>admin.collector.list.title</source>
+                <target>Collecteurs</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.list.caption">
+                <source>admin.collector.list.caption</source>
+                <target>Profils collecteur, les plus anciennes candidatures d’abord</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.list.empty">
+                <source>admin.collector.list.empty</source>
+                <target>Aucun profil collecteur à afficher.</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.filter.all">
+                <source>admin.collector.filter.all</source>
+                <target>Tous</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.status">
+                <source>admin.collector.status</source>
+                <target>Statut</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.name">
+                <source>admin.collector.name</source>
+                <target>Nom</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.email">
+                <source>admin.collector.email</source>
+                <target>Email</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.city">
+                <source>admin.collector.city</source>
+                <target>Commune</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.back">
+                <source>admin.collector.back</source>
+                <target>Retour à la liste</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.validation">
+                <source>admin.collector.validation</source>
+                <target>Validation</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.validated">
+                <source>admin.collector.validated</source>
+                <target>Validée le %date% par %name%</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.reason">
+                <source>admin.collector.reason</source>
+                <target>Motif</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.reason_help">
+                <source>admin.collector.reason_help</source>
+                <target>Envoyé au candidat par email. 1 000 caractères au plus.</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.not_ready">
+                <source>admin.collector.not_ready</source>
+                <target>Validation impossible pour le moment : le compte de paiement du candidat n’est pas prêt. Il doit le créer ou le compléter depuis son profil.</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.approve">
+                <source>admin.collector.approve</source>
+                <target>Valider la candidature</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.reject">
+                <source>admin.collector.reject</source>
+                <target>Refuser la candidature</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.withdraw">
+                <source>admin.collector.withdraw</source>
+                <target>Retirer la validation</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.rejected.title">
+                <source>admin.collector.rejected.title</source>
+                <target>Refuser la candidature</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.rejected.description">
+                <source>admin.collector.rejected.description</source>
+                <target>La candidature de %name% sera refusée. Le motif lui sera envoyé par email.</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.withdrawn.title">
+                <source>admin.collector.withdrawn.title</source>
+                <target>Retirer la validation</target>
+            </trans-unit>
+            <trans-unit id="admin.collector.withdrawn.description">
+                <source>admin.collector.withdrawn.description</source>
+                <target>%name% perdra son accès collecteur. Le motif lui sera envoyé par email.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.approved">
+                <source>flash.collector.approved</source>
+                <target>Candidature validée. Le collecteur est prévenu par email.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.rejected">
+                <source>flash.collector.rejected</source>
+                <target>Candidature refusée. Le candidat est prévenu par email.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.withdrawn">
+                <source>flash.collector.withdrawn</source>
+                <target>Validation retirée. Le collecteur est prévenu par email.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.already_processed">
+                <source>flash.collector.already_processed</source>
+                <target>Cette candidature est déjà traitée : votre décision n’a pas été appliquée.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.payout_account_not_ready">
+                <source>flash.collector.payout_account_not_ready</source>
+                <target>Le compte de paiement n’est pas prêt : la candidature n’a pas été validée.</target>
+            </trans-unit>
+            <trans-unit id="flash.collector.resubmitted">
+                <source>flash.collector.resubmitted</source>
+                <target>Votre candidature est renvoyée.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.rejected.title">
+                <source>collector_profile.rejected.title</source>
+                <target>Motif de la décision</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.rejected.correct">
+                <source>collector_profile.rejected.correct</source>
+                <target>Corriger ma candidature</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.payout_account_needed">
+                <source>collector_profile.payout_account_needed</source>
+                <target>Complétez votre compte de paiement pour pouvoir recevoir vos versements.</target>
+            </trans-unit>
+            <trans-unit id="collector_resubmit.title">
+                <source>collector_resubmit.title</source>
+                <target>Corriger ma candidature</target>
+            </trans-unit>
+            <trans-unit id="collector_resubmit.description">
+                <source>collector_resubmit.description</source>
+                <target>Vérifiez vos informations, acceptez de nouveau la charte, puis renvoyez votre candidature.</target>
+            </trans-unit>
+            <trans-unit id="collector_resubmit.submit">
+                <source>collector_resubmit.submit</source>
+                <target>Renvoyer ma candidature</target>
+            </trans-unit>
+            <trans-unit id="email.collector_approved.subject">
+                <source>email.collector_approved.subject</source>
+                <target>Votre candidature de collecteur est validée</target>
+            </trans-unit>
+            <trans-unit id="email.collector_approved.intro">
+                <source>email.collector_approved.intro</source>
+                <target>Bonne nouvelle : votre candidature de collecteur est validée.</target>
+            </trans-unit>
+            <trans-unit id="email.collector_approved.reconnect">
+                <source>email.collector_approved.reconnect</source>
+                <target>Si vous êtes connecté, reconnectez-vous pour obtenir votre accès collecteur.</target>
+            </trans-unit>
+            <trans-unit id="email.collector_approved.cta">
+                <source>email.collector_approved.cta</source>
+                <target>Voir mon profil collecteur</target>
+            </trans-unit>
+            <trans-unit id="email.collector_rejected.subject">
+                <source>email.collector_rejected.subject</source>
+                <target>Votre candidature de collecteur est refusée</target>
+            </trans-unit>
+            <trans-unit id="email.collector_rejected.intro">
+                <source>email.collector_rejected.intro</source>
+                <target>Votre candidature de collecteur est refusée pour le motif suivant :</target>
+            </trans-unit>
+            <trans-unit id="email.collector_rejected.next">
+                <source>email.collector_rejected.next</source>
+                <target>Vous pouvez la corriger et la renvoyer depuis votre profil.</target>
+            </trans-unit>
+            <trans-unit id="email.collector_rejected.cta">
+                <source>email.collector_rejected.cta</source>
+                <target>Voir mon profil collecteur</target>
+            </trans-unit>
+            <trans-unit id="email.collector_withdrawn.subject">
+                <source>email.collector_withdrawn.subject</source>
+                <target>Votre validation de collecteur est retirée</target>
+            </trans-unit>
+            <trans-unit id="email.collector_withdrawn.intro">
+                <source>email.collector_withdrawn.intro</source>
+                <target>Votre validation de collecteur est retirée pour le motif suivant :</target>
+            </trans-unit>
+            <trans-unit id="email.collector_withdrawn.next">
+                <source>email.collector_withdrawn.next</source>
+                <target>Vous pouvez corriger votre candidature et la renvoyer depuis votre profil.</target>
+            </trans-unit>
+            <trans-unit id="email.collector_withdrawn.cta">
+                <source>email.collector_withdrawn.cta</source>
+                <target>Voir mon profil collecteur</target>
             </trans-unit>
         </body>
     </file>

@@ -128,7 +128,7 @@ Le modèle tourne autour de la demande de ramassage (`pickup_request`), reliée 
 | Table | Champs principaux | Relations |
 | --- | --- | --- |
 | `user` | id, email (unique), password, roles (json), first_name, last_name, phone, is_verified, status, created_at, last_login_at | 1-1 `collector_profile`, 1-N `address`, 1-N `pickup_request` |
-| `collector_profile` | id, status (en attente / validé / refusé), vehicle_type, radius_km, base_postal_code, base_city, base_latitude, base_longitude, applied_at, charter_accepted_at, validated_at | N-1 `user` (unique), N-1 `user` (validé par) |
+| `collector_profile` | id, status (en attente / validé / refusé), vehicle_type, radius_km, base_postal_code, base_city, base_latitude, base_longitude, applied_at, charter_accepted_at, validated_at, rejection_reason | N-1 `user` (unique), N-1 `user` (validé par) |
 | `address` | id, label, street, postal_code, city, latitude, longitude, access_info | N-1 `user` |
 | `device_category` | id, name (unique), description, is_bulky, is_active | 1-N `pickup_item`, N-N `collection_point` |
 | `collection_point` | id, name, type (déchetterie / centre de recyclage / point d'apport), street, postal_code, city, latitude, longitude, opening_hours, source, is_active | N-N `device_category` |
@@ -332,11 +332,13 @@ Tout particulier dont l'adresse email est vérifiée peut demander à devenir co
 - Type de véhicule : vélo cargo, voiture, utilitaire (obligatoire)
 - Acceptation de la charte du collecteur (obligatoire)
 
-Le candidat renseigne aussi son numéro SIRET (obligatoire, format et clé de contrôle vérifiés, un seul compte par SIRET, non modifiable ensuite) puis crée son compte de paiement via le parcours hébergé par le prestataire, qui vérifie son identité et son compte bancaire. La plateforme ne stocke ni pièce d'identité ni IBAN.
+Le candidat renseigne aussi son numéro SIRET (obligatoire, format et clé de contrôle vérifiés, un seul compte par SIRET, modifiable seulement après un refus) puis crée son compte de paiement via le parcours hébergé par le prestataire, qui vérifie son identité et son compte bancaire. La plateforme ne stocke ni pièce d'identité ni IBAN.
 
 La page Mon profil collecteur affiche l'état de ce compte : à créer, à compléter (inscription inachevée, ou informations redemandées par le prestataire) ou prêt. Un compte prêt donne accès à l'espace du collecteur chez le prestataire. Cet état ne change que sur un webhook signé.
 
 Le profil passe au statut En attente. Un administrateur le valide ou le refuse avec un motif ; le demandeur est prévenu par email. Un profil ne peut être validé que si son compte de paiement est apte à recevoir des versements.
+
+Le candidat refusé lit le motif sur sa page et peut corriger puis renvoyer sa candidature, SIRET compris, en acceptant de nouveau la charte : elle repasse En attente avec une nouvelle date de candidature, et le compte de paiement est conservé. Un collecteur validé dont le compte de paiement n'est plus prêt garde son statut et son accès ; sa page lui demande de compléter ce compte.
 
 #### B. Demandes à proximité
 
@@ -395,7 +397,7 @@ Suppression : elle anonymise le compte. Elle est impossible tant qu'une demande 
 
 #### C. Collecteurs à valider
 
-Liste des profils collecteur En attente, les plus anciens en premier. La fiche affiche les informations déclarées. L'administrateur valide ou refuse avec un motif obligatoire en cas de refus. Il peut aussi retirer une validation déjà accordée.
+Liste des profils collecteur En attente, les plus anciens en premier. La fiche affiche les informations déclarées. L'administrateur valide ou refuse avec un motif obligatoire en cas de refus. Il peut aussi retirer une validation déjà accordée, avec un motif obligatoire : le profil passe à Refusé, l'accès collecteur est coupé et le collecteur reçoit le motif par email. Chaque décision (validation, refus, retrait) est journalisée ; la première compte, une seconde sur la même candidature est signalée comme déjà traitée.
 
 #### D. Demandes
 

@@ -8,4 +8,8 @@ enum AdminAction: string
 {
     case Created = 'created';
     case Updated = 'updated';
+    /** Decisions on a collector profile. */
+    case Approved = 'approved';
+    case Rejected = 'rejected';
+    case Withdrawn = 'withdrawn';
 }

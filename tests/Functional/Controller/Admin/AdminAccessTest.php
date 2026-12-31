@@ -10,7 +10,7 @@ use App\Entity\DeviceCategory;
 use App\Entity\User;
 use App\Factory\DeviceCategoryFactory;
 use App\Factory\UserFactory;
-use App\Tests\Functional\AdminTestTrait;
+use App\Tests\Functional\CollectorTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -22,7 +22,7 @@ use Zenstruck\Foundry\Test\Factories;
  */
 final class AdminAccessTest extends WebTestCase
 {
-    use AdminTestTrait;
+    use CollectorTestTrait;
     use Factories;
 
     /**
@@ -37,6 +37,11 @@ final class AdminAccessTest extends WebTestCase
         yield 'collection points' => ['/admin/collection-points'];
         yield 'new collection point' => ['/admin/collection-points/new'];
         yield 'edit collection point' => ['/admin/collection-points/1/edit'];
+        // 007 F1
+        yield 'collectors' => ['/admin/collectors'];
+        yield 'collector profile' => ['/admin/collectors/1'];
+        yield 'reject a collector' => ['/admin/collectors/1/reject'];
+        yield 'withdraw a collector' => ['/admin/collectors/1/withdraw'];
     }
 
     /**
@@ -101,6 +106,36 @@ final class AdminAccessTest extends WebTestCase
         self::assertInstanceOf(DeviceCategory::class, $reloaded);
         self::assertSame('Lave-linge', $reloaded->getName());
         self::assertSame(1000, $reloaded->getPriceCents());
+        self::assertSame(0, self::countRows(AdminActionLog::class));
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function decisionProvider(): iterable
+    {
+        yield 'approve' => ['approve', false];
+        yield 'reject' => ['reject', false];
+        yield 'withdraw' => ['withdraw', true];
+    }
+
+    #[DataProvider('decisionProvider')]
+    #[TestDox('007 F1: a ROLE_USER posting a decision gets 403, profile, roles and log stay intact')]
+    public function testAUserCannotDecideOnACollector(string $decision, bool $approved): void
+    {
+        $client = self::createClient();
+        $candidate = $approved ? UserFactory::new()->collector()->create() : UserFactory::createOne();
+        $profile = self::profileInLyon($candidate, [], $approved);
+        $before = [self::profileState($candidate), self::reloadProfile($candidate)->getUser()->getRoles()];
+        $client->loginUser(UserFactory::createOne());
+
+        $client->request('POST', \sprintf('/admin/collectors/%d/%s', $profile->getId(), $decision), [
+            '_token' => 'csrf-token',
+            'collector_rejection' => ['reason' => 'Motif', '_token' => 'csrf-token'],
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        self::assertSame($before, [self::profileState($candidate), self::reloadProfile($candidate)->getUser()->getRoles()]);
         self::assertSame(0, self::countRows(AdminActionLog::class));
     }
 

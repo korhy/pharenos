@@ -6,9 +6,11 @@ framework:
             # https://symfony.com/doc/current/messenger.html#transport-configuration
             async:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                # 10 s, 40 s, 2 min 40, 11 min, 43 min, 2 h 50 then 11 h 20: an outage of a few hours is waited out.
                 retry_strategy:
-                    max_retries: 3
-                    multiplier: 2
+                    delay: 10000
+                    multiplier: 4
+                    max_retries: 7
             failed: 'doctrine://default?queue_name=failed'
             # sync: 'sync://'
 

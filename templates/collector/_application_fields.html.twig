@@ -1,0 +1,10 @@
+{#- Fields of an application (first one and resubmission). -#}
+<twig:Field:Group>
+    {{ include('collector/_settings_fields.html.twig') }}
+    {{ form_row(form.siret) }}
+    <div class="flex flex-col gap-1">
+        {{ form_row(form.charterAccepted) }}
+        {#- A new tab: leaving the page would lose what is typed. -#}
+        <a href="{{ path('app_collector_charter') }}" target="_blank" class="inline-flex h-11 items-center self-start text-sm font-medium text-primary-strong underline underline-offset-4 md:h-8">{{ 'collector_apply.read_charter'|trans }}</a>
+    </div>
+</twig:Field:Group>

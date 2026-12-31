@@ -10,7 +10,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * One row per create/update of an admin-managed entity (ADR 0007). Append-only.
+ * One row per create/update of an admin-managed entity, or per decision on a collector profile
+ * (ADR 0007). Append-only.
  */
 #[ORM\Entity(repositoryClass: AdminActionLogRepository::class)]
 #[ORM\Table(name: 'admin_action_log')]

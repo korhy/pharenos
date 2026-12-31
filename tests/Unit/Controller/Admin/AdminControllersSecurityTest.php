@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Controller\Admin;
 
 use App\Controller\Admin\CollectionPointController;
+use App\Controller\Admin\CollectorController;
 use App\Controller\Admin\DashboardController;
 use App\Controller\Admin\DeviceCategoryController;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -38,5 +39,7 @@ final class AdminControllersSecurityTest extends TestCase
         yield 'dashboard' => [DashboardController::class];
         yield 'device categories' => [DeviceCategoryController::class];
         yield 'collection points' => [CollectionPointController::class];
+        // 007 U4
+        yield 'collectors' => [CollectorController::class];
     }
 }

@@ -116,6 +116,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /** The other roles are kept. */
+    public function grantRole(string $role): static
+    {
+        if (!\in_array($role, $this->roles, true)) {
+            $this->roles[] = $role;
+        }
+
+        return $this;
+    }
+
+    public function revokeRole(string $role): static
+    {
+        $this->roles = array_values(array_filter($this->roles, static fn (string $owned): bool => $owned !== $role));
+
+        return $this;
+    }
+
     public function getPassword(): string
     {
         return $this->password;

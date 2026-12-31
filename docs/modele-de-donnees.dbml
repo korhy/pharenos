@@ -33,6 +33,9 @@ Enum collection_point_type {
 Enum admin_action {
   created
   updated
+  approved
+  rejected
+  withdrawn
 }
 
 Enum pickup_status {
@@ -88,7 +91,6 @@ Table reset_password_request {
   expires_at datetime [not null]
 }
 
-// validated_by_id et validated_at arrivent avec la validation par l'administrateur.
 Table collector_profile {
   id int [pk, increment]
   user_id int [not null, unique]
@@ -106,6 +108,7 @@ Table collector_profile {
   applied_at datetime [not null]
   charter_accepted_at datetime [not null]
   validated_at datetime
+  rejection_reason longtext [note: 'Motif du refus ou du retrait de validation']
 
   indexes {
     status
@@ -274,7 +277,7 @@ Table admin_action_log {
     occurred_at
   }
 
-  Note: 'Journal des créations et modifications faites par un administrateur (ADR 0007)'
+  Note: 'Journal des créations, modifications et décisions faites par un administrateur (ADR 0007)'
 }
 
 Ref: collector_profile.user_id - user.id

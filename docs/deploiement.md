@@ -91,6 +91,10 @@ git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0
 - `APP_MODE=worker` : cache prod, attente de la base, puis
   `messenger:consume --all --exclude-receivers=failed --time-limit=3600` (pas de migration).
 
+Un message en échec sur la file `async` (emails, webhooks) est repris 7 fois : après 10 s, 40 s,
+2 min 40, 11 min, 43 min, 2 h 50 puis 11 h 20, soit une quinzaine d'heures. Il est ensuite mis de côté
+(`messenger:failed:show`, puis `messenger:failed:retry`).
+
 Étapes débrayables : `APP_CLEAR_CACHE=0`, `APP_WARM_ICONS=0`, `APP_RUN_MIGRATIONS=0`.
 
 ---
