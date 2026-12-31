@@ -16,9 +16,7 @@ final class AsyncRetryStrategyTest extends KernelTestCase
     public function testAFailedMessageIsRetriedSevenTimes(): void
     {
         self::bootKernel();
-        /** @var \Psr\Container\ContainerInterface $locator */
-        $locator = static::getContainer()->get('messenger.retry_strategy_locator');
-        $strategy = $locator->get('async');
+        $strategy = static::getContainer()->get('messenger.retry.multiplier_retry_strategy.async');
         self::assertInstanceOf(RetryStrategyInterface::class, $strategy);
 
         foreach ([10, 40, 160, 640, 2560, 10240, 40960] as $retry => $seconds) {

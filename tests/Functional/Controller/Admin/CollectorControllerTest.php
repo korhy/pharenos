@@ -302,6 +302,7 @@ final class CollectorControllerTest extends WebTestCase
 
         $this->client->request('POST', \sprintf('/admin/collectors/%d/%s', $id, $decision), 'approve' === $decision ? $data : ['collector_rejection' => $data + ['reason' => 'Motif']]);
 
+        self::assertResponseStatusCodeSame('approve' === $decision ? Response::HTTP_FORBIDDEN : Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertQueuedEmailCount(0);
         self::assertSame($before, self::reviewState($id));
         self::assertCount(0, self::adminLogs());
@@ -401,7 +402,8 @@ final class CollectorControllerTest extends WebTestCase
         $this->client->request('POST', $url, $data);
 
         self::assertResponseRedirects('/admin/collectors/'.$id, Response::HTTP_SEE_OTHER);
-        self::assertQueuedEmailCount(0);
+        // The test client keeps the emails of the previous requests: only the first decision's one is expected.
+        self::assertQueuedEmailCount($logCount);
         $this->client->followRedirect();
         self::assertSelectorTextContains('[role="alert"]', 'déjà traité');
         self::assertSame($before, self::reviewState($id));
