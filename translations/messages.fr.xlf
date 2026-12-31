@@ -1037,6 +1037,74 @@
                 <source>flash.collector.updated</source>
                 <target>Votre profil collecteur est à jour.</target>
             </trans-unit>
+            <trans-unit id="nav.footer">
+                <source>nav.footer</source>
+                <target>Informations légales</target>
+            </trans-unit>
+            <trans-unit id="legal.updated_at">
+                <source>legal.updated_at</source>
+                <target>Mise à jour :</target>
+            </trans-unit>
+            <trans-unit id="legal.notice">
+                <source>legal.notice</source>
+                <target>Mentions légales</target>
+            </trans-unit>
+            <trans-unit id="legal.terms">
+                <source>legal.terms</source>
+                <target>Conditions d’utilisation</target>
+            </trans-unit>
+            <trans-unit id="legal.privacy">
+                <source>legal.privacy</source>
+                <target>Politique de confidentialité</target>
+            </trans-unit>
+            <trans-unit id="legal.accessibility">
+                <source>legal.accessibility</source>
+                <target>Accessibilité</target>
+            </trans-unit>
+            <trans-unit id="legal.sitemap">
+                <source>legal.sitemap</source>
+                <target>Plan du site</target>
+            </trans-unit>
+            <trans-unit id="sitemap.public">
+                <source>sitemap.public</source>
+                <target>Accès libre</target>
+            </trans-unit>
+            <trans-unit id="sitemap.home">
+                <source>sitemap.home</source>
+                <target>Accueil</target>
+            </trans-unit>
+            <trans-unit id="sitemap.forgot_password">
+                <source>sitemap.forgot_password</source>
+                <target>Mot de passe oublié</target>
+            </trans-unit>
+            <trans-unit id="sitemap.account">
+                <source>sitemap.account</source>
+                <target>Mon espace</target>
+            </trans-unit>
+            <trans-unit id="sitemap.information">
+                <source>sitemap.information</source>
+                <target>Informations</target>
+            </trans-unit>
+            <trans-unit id="demo_banner.label">
+                <source>demo_banner.label</source>
+                <target>Site de démonstration</target>
+            </trans-unit>
+            <trans-unit id="demo_banner.text">
+                <source>demo_banner.text</source>
+                <target>Site de démonstration : aucun paiement réel, aucune collecte réelle.</target>
+            </trans-unit>
+            <trans-unit id="demo_banner.link">
+                <source>demo_banner.link</source>
+                <target>En savoir plus sur la démonstration</target>
+            </trans-unit>
+            <trans-unit id="registration.read_terms">
+                <source>registration.read_terms</source>
+                <target>Lire les conditions d’utilisation (nouvel onglet)</target>
+            </trans-unit>
+            <trans-unit id="registration.read_privacy">
+                <source>registration.read_privacy</source>
+                <target>Lire la politique de confidentialité (nouvel onglet)</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -1,0 +1,26 @@
+{% extends 'legal/layout.html.twig' %}
+
+{% block title %}{{ 'legal.accessibility'|trans }} · {{ parent() }}{% endblock %}
+
+{% block heading %}{{ 'legal.accessibility'|trans }}{% endblock %}
+
+{% block content %}
+    <h2>Notre engagement</h2>
+    <p>Pharenos doit pouvoir être utilisé par tous, y compris au clavier, avec un lecteur d’écran ou un fort agrandissement. Le site vise le référentiel français RGAA et le niveau AA des règles internationales WCAG 2.1.</p>
+
+    <h2>État de conformité</h2>
+    <p>Le site n’a pas encore fait l’objet d’un audit de conformité au RGAA. Aucun taux de conformité ne peut donc être annoncé, et des défauts peuvent subsister.</p>
+
+    <h2>Ce qui est prévu dans la conception</h2>
+    <ul>
+        <li>navigation complète au clavier et lien « Aller au contenu » ;</li>
+        <li>libellés explicites et messages d’erreur reliés aux champs des formulaires ;</li>
+        <li>contrastes de niveau AA ;</li>
+        <li>zones tactiles de 44 pixels au minimum sur mobile.</li>
+    </ul>
+    <p>Les pages de paiement et d’inscription des collecteurs hébergées par Stripe ne dépendent pas de Pharenos.</p>
+
+    <h2>Signaler une difficulté</h2>
+    <p>Si une page ou une fonction vous est inaccessible, écrivez à <a href="mailto:contact@clementboudinel.fr">contact@clementboudinel.fr</a> en indiquant la page et le problème. Nous vous aiderons à obtenir l’information autrement.</p>
+    <p>Sans réponse satisfaisante, vous pouvez saisir le <a href="https://www.defenseurdesdroits.fr/">Défenseur des droits</a>.</p>
+{% endblock %}

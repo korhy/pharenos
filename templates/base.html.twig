@@ -12,13 +12,17 @@
             {{ encore_entry_script_tags('app') }}
         {% endblock %}
     </head>
-    <body class="min-h-screen bg-background text-foreground">
+    <body class="flex min-h-screen flex-col bg-background text-foreground">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:rounded-lg focus:bg-background focus:px-3 focus:py-2 focus:ring-3 focus:ring-ring/50">{{ 'nav.skip_to_content'|trans }}</a>
+        {{ include('_demo_banner.html.twig') }}
         {{ include('_header.html.twig') }}
         {% if app.user and not app.user.verified %}
             {{ include('registration/_verify_email_banner.html.twig') }}
         {% endif %}
         {{ include('_flash_messages.html.twig') }}
-        {% block body %}{% endblock %}
+        <div class="flex-1">
+            {% block body %}{% endblock %}
+        </div>
+        {{ include('_footer.html.twig') }}
     </body>
 </html>

@@ -57,7 +57,7 @@ final class LegalControllerTest extends WebTestCase
     {
         yield 'home' => ['/', false];
         yield 'login' => ['/login', false];
-        yield 'administration' => ['/admin', true];
+        yield 'administration' => ['/admin/categories', true];
     }
 
     #[DataProvider('anyPageProvider')]

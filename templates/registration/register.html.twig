@@ -15,7 +15,12 @@
                 {{ form_row(form.email) }}
                 {{ form_row(form.plainPassword.first) }}
                 {{ form_row(form.plainPassword.second) }}
-                {{ form_row(form.agreeTerms) }}
+                <div class="flex flex-col gap-1">
+                    {{ form_row(form.agreeTerms) }}
+                    {#- New tabs: leaving the page would lose what is typed. -#}
+                    <a href="{{ path('app_terms') }}" target="_blank" class="inline-flex h-11 items-center self-start text-sm font-medium text-primary-strong underline underline-offset-4 md:h-8">{{ 'registration.read_terms'|trans }}</a>
+                    <a href="{{ path('app_privacy') }}" target="_blank" class="inline-flex h-11 items-center self-start text-sm font-medium text-primary-strong underline underline-offset-4 md:h-8">{{ 'registration.read_privacy'|trans }}</a>
+                </div>
             </twig:Field:Group>
 
             <twig:Button type="submit" class="h-11 w-full md:h-9">{{ 'registration.submit'|trans }}</twig:Button>

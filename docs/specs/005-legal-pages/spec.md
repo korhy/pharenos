@@ -1,7 +1,8 @@
 # 005 — Pages légales, pied de page et bandeau de démonstration
 
 - Date : 2026-12-31
-- Status: Tests written
+- Issue : #14
+- Status: Done
 - Besoin : « intègre les textes » (Clément) : mentions légales, conditions d'utilisation, politique de
   confidentialité, accessibilité, plan du site.
 - Sources : CDC §7.I.B (liens de l'accueil), §8 (documents légaux), §9 (données personnelles).
