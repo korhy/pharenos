@@ -5,17 +5,20 @@ declare(strict_types=1);
 namespace App\Collector;
 
 use App\Collector\Exception\AlreadyApplied;
+use App\Collector\Exception\ReviewNotAllowed;
 use App\Collector\Exception\SiretAlreadyUsed;
 use App\Dto\CollectorApplicationData;
 use App\Dto\CollectorSettingsData;
 use App\Entity\CollectorProfile;
 use App\Entity\User;
+use App\Enum\CollectorStatus;
 use App\Enum\VehicleType;
 use App\Geo\Exception\AddressNotFound;
 use App\Geo\Exception\GeocodingUnavailable;
 use App\Geo\Geocoder;
 use App\Repository\CollectorProfileRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
@@ -82,6 +85,32 @@ final readonly class CollectorProfileEditor
         $profile->setRadiusKm($radiusKm)->setVehicleType($vehicleType);
 
         $this->entityManager->flush();
+    }
+
+    /**
+     * A new application from a rejected candidate.
+     *
+     * @throws ReviewNotAllowed     the profile is no longer rejected
+     * @throws SiretAlreadyUsed     another account declared this SIRET
+     * @throws AddressNotFound      the city is not recognised
+     * @throws GeocodingUnavailable the geocoding service failed
+     */
+    public function resubmit(CollectorProfile $profile, CollectorApplicationData $data): void
+    {
+        [$radiusKm, $vehicleType] = $this->requiredChoices($data);
+        $position = $this->geocoder->geocodeCity($data->postalCode, $data->city);
+
+        try {
+            $this->entityManager->wrapInTransaction(function () use ($profile, $data, $radiusKm, $vehicleType, $position): void {
+                $this->entityManager->refresh($profile, LockMode::PESSIMISTIC_WRITE);
+                if (CollectorStatus::Rejected !== $profile->getStatus()) {
+                    throw new ReviewNotAllowed('Only a rejected profile can be resubmitted.');
+                }
+                $profile->resubmit($data->siret, $vehicleType, $radiusKm, $data->postalCode, $data->city, $position, $this->clock->now());
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            throw new SiretAlreadyUsed('Another account has already declared this SIRET.', 0, $exception);
+        }
     }
 
     /**

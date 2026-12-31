@@ -2,9 +2,10 @@
 
 {#
     Administration layout (CDC §3): sidebar from md: up, horizontal navigation on mobile.
-    Pages fill `admin_content`; `admin_section` names the active entry (device_category|collection_point).
+    Pages fill `admin_content`; `admin_section` names the active entry (collector|device_category|collection_point).
 #}
 {% set admin_entries = [
+    {section: 'collector', route: 'app_admin_collector_index', label: 'admin.nav.collectors', icon: 'lucide:truck'},
     {section: 'device_category', route: 'app_admin_device_category_index', label: 'admin.nav.device_categories', icon: 'lucide:layers'},
     {section: 'collection_point', route: 'app_admin_collection_point_index', label: 'admin.nav.collection_points', icon: 'lucide:map-pin'},
 ] %}

@@ -14,6 +14,20 @@
             {% endif %}
         </header>
 
+        {% if profile.status.value == 'rejected' %}
+            <twig:Alert variant="destructive" role="note">
+                <twig:Alert:Title>{{ 'collector_profile.rejected.title'|trans }}</twig:Alert:Title>
+                <twig:Alert:Description class="min-w-0 wrap-anywhere">
+                    <p>{{ profile.rejectionReason|nl2br }}</p>
+                    <a href="{{ path('app_collector_resubmit') }}" class="inline-flex min-h-11 items-center font-medium md:min-h-0">{{ 'collector_profile.rejected.correct'|trans }}</a>
+                </twig:Alert:Description>
+            </twig:Alert>
+        {% elseif profile.status.value == 'approved' and profile.payoutAccountStatus.value != 'ready' %}
+            <twig:Alert role="note">
+                <twig:Alert:Description>{{ 'collector_profile.payout_account_needed'|trans }}</twig:Alert:Description>
+            </twig:Alert>
+        {% endif %}
+
         <twig:Card>
             <twig:Card:Content>
                 <dl class="grid gap-4 text-sm sm:grid-cols-2">
@@ -33,7 +47,9 @@
             </twig:Card:Content>
         </twig:Card>
 
-        <twig:Button as="a" href="{{ path('app_collector_profile_edit') }}" variant="outline" class="h-11 self-start md:h-9">{{ 'collector_profile.edit'|trans }}</twig:Button>
+        {% if profile.status.value != 'rejected' %}
+            <twig:Button as="a" href="{{ path('app_collector_profile_edit') }}" variant="outline" class="h-11 self-start md:h-9">{{ 'collector_profile.edit'|trans }}</twig:Button>
+        {% endif %}
 
         {% if is_granted(constant('App\\Security\\Voter\\CollectorProfileVoter::MANAGE_PAYOUT_ACCOUNT'), profile) %}
             {{ include('collector/_payout_account.html.twig', {status: profile.payoutAccountStatus}, with_context: false) }}

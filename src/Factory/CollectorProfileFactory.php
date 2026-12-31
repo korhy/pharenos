@@ -30,6 +30,19 @@ final class CollectorProfileFactory extends PersistentObjectFactory
         return $this->with(['status' => CollectorStatus::Approved]);
     }
 
+    public function readyForPayouts(): self
+    {
+        return $this->with(static fn (): array => [
+            'paymentAccountId' => 'acct_test_'.bin2hex(random_bytes(8)),
+            'payoutsEnabled' => true,
+        ]);
+    }
+
+    public function rejected(string $reason): self
+    {
+        return $this->with(['status' => CollectorStatus::Rejected, 'rejectionReason' => $reason]);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -48,6 +61,9 @@ final class CollectorProfileFactory extends PersistentObjectFactory
             'appliedAt' => new \DateTimeImmutable('2026-12-01 10:00:00'),
             'paymentAccountId' => null,
             'payoutsEnabled' => false,
+            'validatedAt' => null,
+            'validatedBy' => null,
+            'rejectionReason' => null,
         ];
     }
 
@@ -66,7 +82,8 @@ final class CollectorProfileFactory extends PersistentObjectFactory
              * @var array{
              *     user: User, status: CollectorStatus, siret: string, vehicleType: VehicleType, radiusKm: int,
              *     postalCode: string, city: string, latitude: string, longitude: string, appliedAt: \DateTimeImmutable,
-             *     paymentAccountId: ?string, payoutsEnabled: bool
+             *     paymentAccountId: ?string, payoutsEnabled: bool, validatedAt: ?\DateTimeImmutable,
+             *     validatedBy: ?User, rejectionReason: ?string
              * } $attributes
              */
             $profile = (new CollectorProfile(
@@ -78,7 +95,16 @@ final class CollectorProfileFactory extends PersistentObjectFactory
                 $attributes['city'],
                 new GeoPoint((float) $attributes['latitude'], (float) $attributes['longitude']),
                 $attributes['appliedAt'],
-            ))->setStatus($attributes['status'])->setPayoutsEnabled($attributes['payoutsEnabled']);
+            ))->setPayoutsEnabled($attributes['payoutsEnabled']);
+
+            // The validation and the reason only come with their transitions, from a pending profile.
+            if (null !== $attributes['validatedBy']) {
+                $profile->approve($attributes['validatedBy'], $attributes['validatedAt'] ?? $attributes['appliedAt']);
+            } elseif (null !== $attributes['rejectionReason']) {
+                $profile->reject($attributes['rejectionReason']);
+            } else {
+                $profile->setStatus($attributes['status']);
+            }
 
             return null === $attributes['paymentAccountId'] ? $profile : $profile->attachPaymentAccount($attributes['paymentAccountId']);
         });

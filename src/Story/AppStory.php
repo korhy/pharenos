@@ -35,11 +35,16 @@ final class AppStory extends Story
     {
         $requester = UserFactory::createOne(['email' => 'particulier@pharenos.test', 'firstName' => 'Camille', 'lastName' => 'Martin']);
         UserFactory::new()->unverified()->create(['email' => 'non-verifie@pharenos.test', 'firstName' => 'Léa', 'lastName' => 'Bernard']);
+        $admin = UserFactory::new()->admin()->create(['email' => 'admin@pharenos.test', 'firstName' => 'Admin', 'lastName' => 'Pharenos']);
         $collector = UserFactory::new()->collector()->create(['email' => 'collecteur@pharenos.test', 'firstName' => 'Karim', 'lastName' => 'Dubois']);
-        CollectorProfileFactory::new()->approved()->create(['user' => $collector, 'siret' => '73282932000074', 'postalCode' => '69002', 'city' => 'Lyon', 'latitude' => '45.7640000', 'longitude' => '4.8357000', 'radiusKm' => 20, 'vehicleType' => VehicleType::Van]);
+        // The `acct_demo_…` accounts do not exist at Stripe: their Stripe buttons answer « indisponible ».
+        CollectorProfileFactory::new()->approved()->create(['user' => $collector, 'validatedBy' => $admin, 'validatedAt' => new \DateTimeImmutable('-3 days'), 'paymentAccountId' => 'acct_demo_collector', 'payoutsEnabled' => true, 'siret' => '73282932000074', 'postalCode' => '69002', 'city' => 'Lyon', 'latitude' => '45.7640000', 'longitude' => '4.8357000', 'radiusKm' => 20, 'vehicleType' => VehicleType::Van]);
         $applicant = UserFactory::createOne(['email' => 'candidat@pharenos.test', 'firstName' => 'Inès', 'lastName' => 'Moreau']);
         CollectorProfileFactory::createOne(['user' => $applicant, 'siret' => '55208131766522', 'postalCode' => '44000', 'city' => 'Nantes', 'latitude' => '47.2184000', 'longitude' => '-1.5536000', 'vehicleType' => VehicleType::CargoBike]);
-        UserFactory::new()->admin()->create(['email' => 'admin@pharenos.test', 'firstName' => 'Admin', 'lastName' => 'Pharenos']);
+        $readyApplicant = UserFactory::createOne(['email' => 'candidat-pret@pharenos.test', 'firstName' => 'Hugo', 'lastName' => 'Leroy']);
+        CollectorProfileFactory::createOne(['user' => $readyApplicant, 'siret' => '44306184100047', 'postalCode' => '33000', 'city' => 'Bordeaux', 'latitude' => '44.8378000', 'longitude' => '-0.5792000', 'paymentAccountId' => 'acct_demo_candidate', 'payoutsEnabled' => true]);
+        $refused = UserFactory::createOne(['email' => 'refuse@pharenos.test', 'firstName' => 'Manon', 'lastName' => 'Girard']);
+        CollectorProfileFactory::new()->rejected('Le numéro SIRET ne correspond pas à votre activité.')->create(['user' => $refused, 'siret' => '40483304800022', 'postalCode' => '59000', 'city' => 'Lille', 'latitude' => '50.6292000', 'longitude' => '3.0573000', 'paymentAccountId' => 'acct_demo_refused', 'payoutsEnabled' => true]);
         UserFactory::new()->suspended()->create(['email' => 'suspendu@pharenos.test']);
 
         UserFactory::createMany(10);

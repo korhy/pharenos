@@ -272,6 +272,14 @@
                 <source>collector_profile.charter.must_be_accepted</source>
                 <target>Acceptez la charte du collecteur pour continuer.</target>
             </trans-unit>
+            <trans-unit id="collector_profile.rejection_reason.not_blank">
+                <source>collector_profile.rejection_reason.not_blank</source>
+                <target>Saisissez le motif.</target>
+            </trans-unit>
+            <trans-unit id="collector_profile.rejection_reason.too_long">
+                <source>collector_profile.rejection_reason.too_long</source>
+                <target>Le motif ne peut pas dépasser 1 000 caractères.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

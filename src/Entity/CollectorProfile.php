@@ -73,6 +73,16 @@ class CollectorProfile
     #[ORM\Column]
     private \DateTimeImmutable $charterAcceptedAt;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $validatedAt = null;
+
+    #[ORM\ManyToOne]
+    private ?User $validatedBy = null;
+
+    /** Reason of a refusal or of a withdrawal, shown to the candidate. */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $rejectionReason = null;
+
     public function __construct(
         User $user,
         string $siret,
@@ -210,5 +220,72 @@ class CollectorProfile
     public function getCharterAcceptedAt(): \DateTimeImmutable
     {
         return $this->charterAcceptedAt;
+    }
+
+    public function getValidatedAt(): ?\DateTimeImmutable
+    {
+        return $this->validatedAt;
+    }
+
+    public function getValidatedBy(): ?User
+    {
+        return $this->validatedBy;
+    }
+
+    public function getRejectionReason(): ?string
+    {
+        return $this->rejectionReason;
+    }
+
+    public function approve(User $admin, \DateTimeImmutable $at): static
+    {
+        if (CollectorStatus::Pending !== $this->status) {
+            throw new \LogicException('Only a pending profile can be approved.');
+        }
+        $this->status = CollectorStatus::Approved;
+        $this->validatedAt = $at;
+        $this->validatedBy = $admin;
+        $this->rejectionReason = null;
+
+        return $this;
+    }
+
+    /** Refuses a pending application, or withdraws an approval. */
+    public function reject(string $reason): static
+    {
+        if (CollectorStatus::Rejected === $this->status) {
+            throw new \LogicException('The profile is already rejected.');
+        }
+        $this->status = CollectorStatus::Rejected;
+        $this->validatedAt = null;
+        $this->validatedBy = null;
+        $this->rejectionReason = $reason;
+
+        return $this;
+    }
+
+    /** A rejected candidate applies again: the payment account is kept. */
+    public function resubmit(
+        string $siret,
+        VehicleType $vehicleType,
+        int $radiusKm,
+        string $basePostalCode,
+        string $baseCity,
+        GeoPoint $base,
+        \DateTimeImmutable $at,
+    ): static {
+        if (CollectorStatus::Rejected !== $this->status) {
+            throw new \LogicException('Only a rejected profile can be resubmitted.');
+        }
+        $this->setRadiusKm($radiusKm);
+        $this->setVehicleType($vehicleType);
+        $this->setBase($basePostalCode, $baseCity, $base);
+        $this->siret = $siret;
+        $this->appliedAt = $at;
+        $this->charterAcceptedAt = $at;
+        $this->status = CollectorStatus::Pending;
+        $this->rejectionReason = null;
+
+        return $this;
     }
 }

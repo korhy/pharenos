@@ -1,0 +1,72 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% set admin_section = 'collector' %}
+
+{% block title %}{{ profile.user.fullName }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <div class="flex max-w-2xl flex-col gap-6">
+        <header class="flex flex-col gap-2">
+            <a href="{{ path('app_admin_collector_index') }}" class="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary-strong underline underline-offset-4 md:min-h-0">{{ 'admin.collector.back'|trans }}</a>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="min-w-0 text-2xl font-semibold wrap-anywhere">{{ profile.user.fullName }}</h1>
+                <twig:CollectorStatusBadge :status="profile.status" />
+            </div>
+        </header>
+
+        <twig:Card>
+            <twig:Card:Content>
+                <dl class="grid gap-4 text-sm sm:grid-cols-2">
+                    {% for label, value in {
+                        'admin.collector.email': profile.user.email,
+                        'admin.collector.city': profile.basePostalCode ~ ' ' ~ profile.baseCity,
+                        'collector_profile.radius': 'collector_profile.radius_km'|trans({'%radius%': profile.radiusKm}),
+                        'collector_profile.vehicle_type': profile.vehicleType.label|trans,
+                        'collector_profile.siret': profile.siret,
+                        'collector_profile.applied_at': profile.appliedAt|date('d/m/Y'),
+                    } %}
+                        <div class="flex min-w-0 flex-col gap-1">
+                            <dt class="text-muted-foreground">{{ label|trans }}</dt>
+                            <dd class="font-medium wrap-anywhere">{{ value }}</dd>
+                        </div>
+                    {% endfor %}
+                    <div class="flex min-w-0 flex-col items-start gap-1">
+                        <dt class="text-muted-foreground">{{ 'payout_account.title'|trans }}</dt>
+                        <dd><twig:PayoutAccountStatusBadge :status="profile.payoutAccountStatus" /></dd>
+                    </div>
+                    {% if profile.validatedAt %}
+                        <div class="flex min-w-0 flex-col gap-1">
+                            <dt class="text-muted-foreground">{{ 'admin.collector.validation'|trans }}</dt>
+                            <dd class="font-medium wrap-anywhere">{{ 'admin.collector.validated'|trans({'%date%': profile.validatedAt|date('d/m/Y'), '%name%': profile.validatedBy ? profile.validatedBy.fullName : ''}) }}</dd>
+                        </div>
+                    {% endif %}
+                    {% if profile.rejectionReason %}
+                        <div class="flex min-w-0 flex-col gap-1 sm:col-span-2">
+                            <dt class="text-muted-foreground">{{ 'admin.collector.reason'|trans }}</dt>
+                            <dd class="font-medium wrap-anywhere">{{ profile.rejectionReason|nl2br }}</dd>
+                        </div>
+                    {% endif %}
+                </dl>
+            </twig:Card:Content>
+        </twig:Card>
+
+        {% if profile.status.value == 'pending' %}
+            {% if profile.payoutAccountStatus.value != 'ready' %}
+                <twig:Alert role="note">
+                    <twig:Alert:Description>{{ 'admin.collector.not_ready'|trans }}</twig:Alert:Description>
+                </twig:Alert>
+            {% endif %}
+            <div class="flex flex-wrap gap-2">
+                {% if profile.payoutAccountStatus.value == 'ready' %}
+                    <form method="post" action="{{ path('app_admin_collector_approve', {id: profile.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('collector_approve') }}">
+                        <twig:Button type="submit" class="h-11 md:h-9">{{ 'admin.collector.approve'|trans }}</twig:Button>
+                    </form>
+                {% endif %}
+                <twig:Button as="a" href="{{ path('app_admin_collector_reject', {id: profile.id}) }}" variant="outline" class="h-11 md:h-9">{{ 'admin.collector.reject'|trans }}</twig:Button>
+            </div>
+        {% elseif profile.status.value == 'approved' %}
+            <twig:Button as="a" href="{{ path('app_admin_collector_withdraw', {id: profile.id}) }}" variant="destructive" class="h-11 self-start md:h-9">{{ 'admin.collector.withdraw'|trans }}</twig:Button>
+        {% endif %}
+    </div>
+{% endblock %}

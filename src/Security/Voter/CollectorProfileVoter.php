@@ -21,16 +21,21 @@ final class CollectorProfileVoter extends Voter
     /** Subject: the CollectorProfile whose Stripe account is created or opened. */
     public const string MANAGE_PAYOUT_ACCOUNT = 'COLLECTOR_MANAGE_PAYOUT_ACCOUNT';
 
+    /** Subject: the rejected CollectorProfile whose application is sent again. */
+    public const string RESUBMIT = 'COLLECTOR_RESUBMIT';
+
     protected function supports(string $attribute, mixed $subject): bool
     {
         return (self::APPLY === $attribute && $subject instanceof User)
-            || (self::MANAGE_PAYOUT_ACCOUNT === $attribute && $subject instanceof CollectorProfile);
+            || (\in_array($attribute, [self::MANAGE_PAYOUT_ACCOUNT, self::RESUBMIT], true) && $subject instanceof CollectorProfile);
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         if ($subject instanceof CollectorProfile) {
-            return $token->getUser() === $subject->getUser() && CollectorStatus::Rejected !== $subject->getStatus();
+            $rejected = CollectorStatus::Rejected === $subject->getStatus();
+
+            return $token->getUser() === $subject->getUser() && (self::RESUBMIT === $attribute ? $rejected : !$rejected);
         }
 
         return $token->getUser() === $subject && $subject->isVerified();

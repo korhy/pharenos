@@ -1,0 +1,24 @@
+{# `decision`: rejected or withdrawn (AdminAction). This page is the confirmation of the decision. #}
+{% extends 'admin/layout.html.twig' %}
+
+{% set admin_section = 'collector' %}
+
+{% block title %}{{ ('admin.collector.' ~ decision ~ '.title')|trans }} · {{ parent() }}{% endblock %}
+
+{% block admin_content %}
+    <div class="flex max-w-xl flex-col gap-4">
+        <h1 class="text-2xl font-semibold">{{ ('admin.collector.' ~ decision ~ '.title')|trans }}</h1>
+        <p class="wrap-anywhere">{{ ('admin.collector.' ~ decision ~ '.description')|trans({'%name%': profile.user.fullName}) }}</p>
+
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <twig:Field:Group>
+                {{ form_row(form.reason) }}
+            </twig:Field:Group>
+            <div class="flex flex-wrap gap-2">
+                <twig:Button type="submit" variant="destructive" class="h-11 md:h-9">{{ (decision == 'withdrawn' ? 'admin.collector.withdraw' : 'admin.collector.reject')|trans }}</twig:Button>
+                <twig:Button as="a" href="{{ path('app_admin_collector_show', {id: profile.id}) }}" variant="ghost" class="h-11 md:h-9">{{ 'admin.cancel'|trans }}</twig:Button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

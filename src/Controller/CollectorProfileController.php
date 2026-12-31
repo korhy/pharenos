@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Collector\CollectorProfileEditor;
 use App\Collector\Exception\AlreadyApplied;
+use App\Collector\Exception\ReviewNotAllowed;
 use App\Collector\Exception\SiretAlreadyUsed;
 use App\Dto\CollectorApplicationData;
 use App\Dto\CollectorSettingsData;
@@ -89,6 +90,11 @@ final class CollectorProfileController extends AbstractController
             return $this->redirectToRoute('app_collector_apply');
         }
 
+        // A rejected profile is corrected as a new application.
+        if ($this->isGranted(CollectorProfileVoter::RESUBMIT, $profile)) {
+            return $this->redirectToRoute('app_collector_resubmit', status: Response::HTTP_SEE_OTHER);
+        }
+
         $data = CollectorSettingsData::fromProfile($profile);
         $form = $this->createForm(CollectorSettingsType::class, $data)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -103,6 +109,37 @@ final class CollectorProfileController extends AbstractController
         }
 
         return $this->render('collector/edit.html.twig', ['form' => $form]);
+    }
+
+    #[Route('/collector/profile/resubmit', name: 'app_collector_resubmit', methods: ['GET', 'POST'])]
+    public function resubmit(Request $request, #[CurrentUser] User $user): Response
+    {
+        $profile = $this->profiles->findOneByUser($user);
+        if (null === $profile) {
+            return $this->redirectToRoute('app_collector_apply', status: Response::HTTP_SEE_OTHER);
+        }
+        if (!$this->isGranted(CollectorProfileVoter::RESUBMIT, $profile)) {
+            return $this->redirectToRoute('app_collector_profile', status: Response::HTTP_SEE_OTHER);
+        }
+
+        $data = CollectorApplicationData::fromProfile($profile);
+        $form = $this->createForm(CollectorApplicationType::class, $data)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->editor->resubmit($profile, $data);
+                $this->addFlash('success', 'flash.collector.resubmitted');
+
+                return $this->redirectToRoute('app_collector_profile', status: Response::HTTP_SEE_OTHER);
+            } catch (ReviewNotAllowed) {
+                return $this->redirectToRoute('app_collector_profile', status: Response::HTTP_SEE_OTHER);
+            } catch (SiretAlreadyUsed) {
+                $form->get('siret')->addError(new FormError($this->translator->trans('collector_profile.siret.already_used', domain: 'validators')));
+            } catch (AddressNotFound|GeocodingUnavailable $exception) {
+                $this->addCityError($form, $exception);
+            }
+        }
+
+        return $this->render('collector/resubmit.html.twig', ['form' => $form]);
     }
 
     /** Public, outside `^/collector/`: it can be read before signing up. */

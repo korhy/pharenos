@@ -1,0 +1,11 @@
+{#- The state of a payout account as a badge: colours are fixed per state (frontend-styling.md). -#}
+{%- props
+    ## PayoutAccountStatus The state to display.
+    status
+-%}
+{%- set colours = {
+    not_created: 'border-transparent bg-warning-soft text-warning',
+    incomplete: 'border-transparent bg-warning-soft text-warning',
+    ready: 'border-transparent bg-primary-soft text-primary-strong',
+} -%}
+<twig:Badge variant="outline" {{ ...attributes.defaults({class: colours[status.value]}) }}>{{ status.label|trans }}</twig:Badge>

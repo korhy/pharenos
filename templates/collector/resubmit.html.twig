@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'collector_resubmit.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-8">
+        <header class="flex flex-col gap-2">
+            <h1 class="text-2xl font-semibold">{{ 'collector_resubmit.title'|trans }}</h1>
+            <p class="text-muted-foreground">{{ 'collector_resubmit.description'|trans }}</p>
+        </header>
+
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            {{ include('collector/_application_fields.html.twig') }}
+            <div class="flex flex-wrap gap-2">
+                <twig:Button type="submit" class="h-11 md:h-9">{{ 'collector_resubmit.submit'|trans }}</twig:Button>
+                <twig:Button as="a" href="{{ path('app_collector_profile') }}" variant="ghost" class="h-11 md:h-9">{{ 'collector_edit.cancel'|trans }}</twig:Button>
+            </div>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}

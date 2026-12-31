@@ -1,15 +1,10 @@
 {#- `status`: PayoutAccountStatus. Both actions leave for Stripe, hence no Turbo. -#}
-{%- set colours = {
-    not_created: 'bg-warning-soft text-warning',
-    incomplete: 'bg-warning-soft text-warning',
-    ready: 'bg-primary-soft text-primary-strong',
-} -%}
 <section id="payout-account" aria-labelledby="payout-account-title">
     <twig:Card>
         <twig:Card:Content class="flex flex-col gap-3 text-sm">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 id="payout-account-title" class="text-lg font-semibold">{{ 'payout_account.title'|trans }}</h2>
-                <twig:Badge variant="outline" class="border-transparent {{ colours[status.value] }}">{{ status.label|trans }}</twig:Badge>
+                <twig:PayoutAccountStatusBadge :status="status" />
             </div>
             <p>{{ ('payout_account.help.' ~ status.value)|trans }}</p>
             {% if status.value != 'ready' %}

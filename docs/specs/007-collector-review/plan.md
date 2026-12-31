@@ -17,7 +17,7 @@ Migration sur `collector_profile` : `validated_at` (nul), `validated_by_id` (nul
 |---|---|
 | `CollectorProfile` | `approve(User $admin, \DateTimeImmutable $at)`, `reject(string $reason)` (sert aussi au retrait ; efface la validation), `resubmit(...)` ; accesseurs `getValidatedAt`, `getValidatedBy`, `getRejectionReason`. Transition impossible → `\LogicException` |
 | `User` | `grantRole(string)`, `revokeRole(string)` : les autres rôles restent |
-| `Collector\CollectorReviewer` | `approve(CollectorProfile, User $admin)`, `reject(CollectorProfile, User $admin, string $reason)`, `withdraw(…, string $reason)`. Transaction, `refresh` avec `PESSIMISTIC_WRITE`, contrôle du statut, rôle, `AdminActionLog`, puis email après le commit |
+| `Collector\CollectorReviewer` | `approve(CollectorProfile, User $admin)`, `reject(CollectorProfile, User $admin, string $reason)`, `withdraw(…, string $reason)`. Transaction, `refresh` avec `PESSIMISTIC_WRITE`, contrôle du statut, rôle, `AdminActionLog` et mise en file de l’email, validés ensemble (même connexion Doctrine) |
 | `Collector\Exception\ReviewNotAllowed` | le statut ne permet plus la décision |
 | `Collector\Exception\PayoutAccountNotReady` | validation sans compte prêt |
 | `Collector\CollectorReviewMailer` | trois emails, contexte en valeurs simples (prénom, motif), lien vers le profil |

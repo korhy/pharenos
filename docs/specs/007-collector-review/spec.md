@@ -1,7 +1,7 @@
 # 007 — Validation des collecteurs par l'administrateur (profil collecteur, lot 3)
 
 - Date : 2026-12-31
-- Status: In review
+- Status: Done
 - Issue : #19
 - Besoin : l'administrateur valide ou refuse une candidature, ou retire une validation ; le candidat est
   prévenu par email et peut corriger une candidature refusée.
