@@ -18,6 +18,16 @@ final class InMemoryPaymentGateway implements PaymentGatewayInterface
 
     private bool $failExpiries = false;
 
+    /** @var list<array{email: string, idempotencyKey: string}> */
+    private array $createdPayoutAccounts = [];
+
+    /** @var list<string> */
+    private array $restrictedPayoutAccounts = [];
+
+    private bool $failPayoutAccounts = false;
+
+    private bool $failAccountLinks = false;
+
     /**
      * While on, expiring a session fails as when Stripe cannot confirm it: nothing is recorded.
      */
@@ -41,6 +51,61 @@ final class InMemoryPaymentGateway implements PaymentGatewayInterface
         }
 
         $this->expiredSessionIds[] = $sessionId;
+    }
+
+    public function failPayoutAccounts(bool $fail = true): void
+    {
+        $this->failPayoutAccounts = $fail;
+    }
+
+    public function failAccountLinks(bool $fail = true): void
+    {
+        $this->failAccountLinks = $fail;
+    }
+
+    /**
+     * Accounts are ready unless restricted: the E2E server keeps no memory between two requests.
+     */
+    public function restrictPayoutAccount(string $accountId): void
+    {
+        $this->restrictedPayoutAccounts[] = $accountId;
+    }
+
+    public function createPayoutAccount(string $email, string $idempotencyKey): string
+    {
+        if ($this->failPayoutAccounts) {
+            throw new PaymentGatewayUnavailable('Simulated Stripe failure while creating the account.');
+        }
+        $this->createdPayoutAccounts[] = ['email' => $email, 'idempotencyKey' => $idempotencyKey];
+
+        return 'acct_test_'.bin2hex(random_bytes(8));
+    }
+
+    public function createOnboardingLink(string $accountId, string $returnUrl, string $refreshUrl): string
+    {
+        if ($this->failAccountLinks) {
+            throw new PaymentGatewayUnavailable('Simulated Stripe failure while creating the link.');
+        }
+
+        return 'https://connect.stripe.test/onboarding/'.$accountId;
+    }
+
+    public function createDashboardLink(string $accountId, string $refreshUrl): string
+    {
+        return 'https://connect.stripe.test/dashboard/'.$accountId;
+    }
+
+    public function isPayoutAccountReady(string $accountId): bool
+    {
+        return !\in_array($accountId, $this->restrictedPayoutAccounts, true);
+    }
+
+    /**
+     * @return list<array{email: string, idempotencyKey: string}>
+     */
+    public function createdPayoutAccounts(): array
+    {
+        return $this->createdPayoutAccounts;
     }
 
     /**

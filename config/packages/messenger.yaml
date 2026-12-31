@@ -25,6 +25,7 @@ framework:
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
             App\Message\ProcessStripeEvent: async
+            App\Message\RefreshPayoutAccount: async
 
 when@test:
     framework:
@@ -34,3 +35,4 @@ when@test:
             routing:
                 # No worker in the E2E server: the webhook effect must happen during the request (ADR 0008).
                 App\Message\ProcessStripeEvent: sync
+                App\Message\RefreshPayoutAccount: sync

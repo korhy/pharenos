@@ -2,6 +2,13 @@ import { createHmac, randomBytes } from 'node:crypto';
 
 // Public test secret, same value as STRIPE_WEBHOOK_SECRET in .env.test.
 export const webhookSecret = 'whsec_test_pharenos';
+export const connectWebhookSecret = 'whsec_test_pharenos_connect';
+
+function sign(payload, secret, timestamp) {
+    const signature = createHmac('sha256', secret).update(`${timestamp}.${payload}`).digest('hex');
+
+    return { payload, signature: `t=${timestamp},v1=${signature}` };
+}
 
 /**
  * Builds a signed `checkout.session.completed` webhook (paid) for a Checkout session.
@@ -24,10 +31,21 @@ export function signedCheckoutCompleted(sessionId) {
             },
         },
     });
-    const timestamp = Math.floor(stamp / 1000);
-    const signature = createHmac('sha256', webhookSecret)
-        .update(`${timestamp}.${payload}`)
-        .digest('hex');
 
-    return { payload, signature: `t=${timestamp},v1=${signature}` };
+    return sign(payload, webhookSecret, Math.floor(stamp / 1000));
+}
+
+/**
+ * Builds a signed `account.updated` webhook for a collector's account (Connect endpoint).
+ */
+export function signedAccountUpdated(accountId) {
+    const payload = JSON.stringify({
+        id: `evt_e2e_${Date.now()}_${randomBytes(4).toString('hex')}`,
+        object: 'event',
+        type: 'account.updated',
+        account: accountId,
+        data: { object: { id: accountId, object: 'account' } },
+    });
+
+    return sign(payload, connectWebhookSecret, Math.floor(Date.now() / 1000));
 }

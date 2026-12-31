@@ -1105,6 +1105,70 @@
                 <source>registration.read_privacy</source>
                 <target>Lire la politique de confidentialité (nouvel onglet)</target>
             </trans-unit>
+            <trans-unit id="payout_account.title">
+                <source>payout_account.title</source>
+                <target>Compte de paiement</target>
+            </trans-unit>
+            <trans-unit id="payout_account.status.not_created">
+                <source>payout_account.status.not_created</source>
+                <target>À créer</target>
+            </trans-unit>
+            <trans-unit id="payout_account.status.incomplete">
+                <source>payout_account.status.incomplete</source>
+                <target>À compléter</target>
+            </trans-unit>
+            <trans-unit id="payout_account.status.ready">
+                <source>payout_account.status.ready</source>
+                <target>Prêt</target>
+            </trans-unit>
+            <trans-unit id="payout_account.help.not_created">
+                <source>payout_account.help.not_created</source>
+                <target>Votre rémunération est versée sur un compte Stripe à votre nom. Un administrateur ne peut valider votre profil que lorsque ce compte est prêt.</target>
+            </trans-unit>
+            <trans-unit id="payout_account.help.incomplete">
+                <source>payout_account.help.incomplete</source>
+                <target>Stripe attend des informations ou termine ses vérifications. Vous pouvez reprendre l’inscription à tout moment.</target>
+            </trans-unit>
+            <trans-unit id="payout_account.help.ready">
+                <source>payout_account.help.ready</source>
+                <target>Votre compte peut recevoir des versements. Votre solde et vos coordonnées bancaires se gèrent dans votre espace Stripe.</target>
+            </trans-unit>
+            <trans-unit id="payout_account.privacy">
+                <source>payout_account.privacy</source>
+                <target>Vos justificatifs et vos coordonnées bancaires sont saisis chez Stripe : Pharenos ne les reçoit pas.</target>
+            </trans-unit>
+            <trans-unit id="payout_account.demo">
+                <source>payout_account.demo</source>
+                <target>Site de démonstration : n’indiquez aucune information réelle, utilisez les</target>
+            </trans-unit>
+            <trans-unit id="payout_account.demo_link">
+                <source>payout_account.demo_link</source>
+                <target>données de test de Stripe (nouvel onglet)</target>
+            </trans-unit>
+            <trans-unit id="payout_account.action.not_created">
+                <source>payout_account.action.not_created</source>
+                <target>Créer mon compte de paiement</target>
+            </trans-unit>
+            <trans-unit id="payout_account.action.incomplete">
+                <source>payout_account.action.incomplete</source>
+                <target>Reprendre l’inscription</target>
+            </trans-unit>
+            <trans-unit id="payout_account.action.ready">
+                <source>payout_account.action.ready</source>
+                <target>Ouvrir mon espace Stripe</target>
+            </trans-unit>
+            <trans-unit id="flash.payout_account.returned">
+                <source>flash.payout_account.returned</source>
+                <target>Stripe vérifie vos informations. L’état de votre compte de paiement se met à jour dans quelques instants.</target>
+            </trans-unit>
+            <trans-unit id="flash.payout_account.link_expired">
+                <source>flash.payout_account.link_expired</source>
+                <target>Le lien vers Stripe a expiré. Reprenez depuis votre profil.</target>
+            </trans-unit>
+            <trans-unit id="flash.payout_account.unavailable">
+                <source>flash.payout_account.unavailable</source>
+                <target>Stripe ne répond pas. Réessayez dans quelques minutes.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

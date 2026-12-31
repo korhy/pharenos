@@ -46,6 +46,8 @@ final class CollectorProfileFactory extends PersistentObjectFactory
             'latitude' => '48.8566000',
             'longitude' => '2.3522000',
             'appliedAt' => new \DateTimeImmutable('2026-12-01 10:00:00'),
+            'paymentAccountId' => null,
+            'payoutsEnabled' => false,
         ];
     }
 
@@ -63,10 +65,11 @@ final class CollectorProfileFactory extends PersistentObjectFactory
             /*
              * @var array{
              *     user: User, status: CollectorStatus, siret: string, vehicleType: VehicleType, radiusKm: int,
-             *     postalCode: string, city: string, latitude: string, longitude: string, appliedAt: \DateTimeImmutable
+             *     postalCode: string, city: string, latitude: string, longitude: string, appliedAt: \DateTimeImmutable,
+             *     paymentAccountId: ?string, payoutsEnabled: bool
              * } $attributes
              */
-            return (new CollectorProfile(
+            $profile = (new CollectorProfile(
                 $attributes['user'],
                 $attributes['siret'],
                 $attributes['vehicleType'],
@@ -75,7 +78,9 @@ final class CollectorProfileFactory extends PersistentObjectFactory
                 $attributes['city'],
                 new GeoPoint((float) $attributes['latitude'], (float) $attributes['longitude']),
                 $attributes['appliedAt'],
-            ))->setStatus($attributes['status']);
+            ))->setStatus($attributes['status'])->setPayoutsEnabled($attributes['payoutsEnabled']);
+
+            return null === $attributes['paymentAccountId'] ? $profile : $profile->attachPaymentAccount($attributes['paymentAccountId']);
         });
     }
 }

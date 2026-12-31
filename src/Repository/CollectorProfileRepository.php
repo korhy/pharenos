@@ -24,4 +24,9 @@ class CollectorProfileRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['user' => $user]);
     }
+
+    public function findOneByPaymentAccountId(string $accountId): ?CollectorProfile
+    {
+        return $this->findOneBy(['paymentAccountId' => $accountId]);
+    }
 }

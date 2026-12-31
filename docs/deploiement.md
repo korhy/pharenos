@@ -108,7 +108,12 @@ Un projet Coolify, deux environnements (`preprod`, `production`), chacun avec tr
 4. Monter un **volume persistant** sur `/app/var/storage` (photos et preuves de dépôt) pour
    l'application **et** le worker.
 5. Copier l'URL de déploiement (webhook) dans les secrets GitHub.
-6. Webhook Stripe : endpoint `https://<domaine>/webhook/stripe`, secret dans `STRIPE_WEBHOOK_SECRET`.
+6. Webhooks Stripe, en mode test, version d'API `2026-11-18.endive`. Deux endpoints, chacun avec son secret :
+
+   | Endpoint | « Events from » | Événement | Variable |
+   |---|---|---|---|
+   | `https://<domaine>/webhook/stripe` | Your account | `checkout.session.completed` | `STRIPE_WEBHOOK_SECRET` |
+   | `https://<domaine>/webhook/stripe/connect` | Connected accounts | `account.updated` | `STRIPE_CONNECT_WEBHOOK_SECRET` |
 
 ### Vérifications après déploiement
 1. `https://<domaine>/healthz` → `OK`.

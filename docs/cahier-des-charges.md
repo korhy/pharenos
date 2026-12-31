@@ -334,6 +334,8 @@ Tout particulier dont l'adresse email est vérifiée peut demander à devenir co
 
 Le candidat renseigne aussi son numéro SIRET (obligatoire, format et clé de contrôle vérifiés, un seul compte par SIRET, non modifiable ensuite) puis crée son compte de paiement via le parcours hébergé par le prestataire, qui vérifie son identité et son compte bancaire. La plateforme ne stocke ni pièce d'identité ni IBAN.
 
+La page Mon profil collecteur affiche l'état de ce compte : à créer, à compléter (inscription inachevée, ou informations redemandées par le prestataire) ou prêt. Un compte prêt donne accès à l'espace du collecteur chez le prestataire. Cet état ne change que sur un webhook signé.
+
 Le profil passe au statut En attente. Un administrateur le valide ou le refuse avec un motif ; le demandeur est prévenu par email. Un profil ne peut être validé que si son compte de paiement est apte à recevoir des versements.
 
 #### B. Demandes à proximité

@@ -1,0 +1,28 @@
+{#- `status`: PayoutAccountStatus. Both actions leave for Stripe, hence no Turbo. -#}
+{%- set colours = {
+    not_created: 'bg-warning-soft text-warning',
+    incomplete: 'bg-warning-soft text-warning',
+    ready: 'bg-primary-soft text-primary-strong',
+} -%}
+<section id="payout-account" aria-labelledby="payout-account-title">
+    <twig:Card>
+        <twig:Card:Content class="flex flex-col gap-3 text-sm">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 id="payout-account-title" class="text-lg font-semibold">{{ 'payout_account.title'|trans }}</h2>
+                <twig:Badge variant="outline" class="border-transparent {{ colours[status.value] }}">{{ status.label|trans }}</twig:Badge>
+            </div>
+            <p>{{ ('payout_account.help.' ~ status.value)|trans }}</p>
+            {% if status.value != 'ready' %}
+                <p class="text-muted-foreground">{{ 'payout_account.privacy'|trans }}</p>
+                <p class="text-muted-foreground">
+                    {{ 'payout_account.demo'|trans }}
+                    <a href="https://docs.stripe.com/connect/testing" target="_blank" rel="noopener" class="font-medium text-primary-strong underline underline-offset-4">{{ 'payout_account.demo_link'|trans }}</a>.
+                </p>
+            {% endif %}
+            <form method="post" action="{{ path(status.value == 'ready' ? 'app_collector_payout_account_dashboard' : 'app_collector_payout_account_start') }}" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('collector_payout_account') }}">
+                <twig:Button type="submit" variant="{{ status.value == 'ready' ? 'outline' : 'default' }}" class="h-11 md:h-9">{{ ('payout_account.action.' ~ status.value)|trans }}</twig:Button>
+            </form>
+        </twig:Card:Content>
+    </twig:Card>
+</section>
