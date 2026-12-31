@@ -11,6 +11,7 @@ use App\Entity\PickupRequest;
 use App\Enum\CollectionPointType;
 use App\Enum\CollectorStatus;
 use App\Enum\PaymentStatus;
+use App\Enum\PayoutAccountStatus;
 use App\Enum\PickupStatus;
 use App\Pricing\PriceCalculator;
 use App\Repository\CollectorProfileRepository;
@@ -97,5 +98,37 @@ final class AppStoryTest extends KernelTestCase
         self::assertSame(CollectorStatus::Approved, $profiles->findOneByUser($collector)?->getStatus());
         self::assertSame(CollectorStatus::Pending, $profiles->findOneByUser($applicant)?->getStatus());
         self::assertNotContains('ROLE_COLLECTOR', $applicant->getRoles());
+    }
+
+    #[TestDox('007 F24: the demo dataset has a validated, two pending and a rejected profile, and no log entry')]
+    public function testTheDemoDatasetCoversTheCollectorReview(): void
+    {
+        self::bootKernel();
+
+        AppStory::load();
+
+        $users = static::getContainer()->get(UserRepository::class);
+        $profiles = static::getContainer()->get(CollectorProfileRepository::class);
+        $states = [];
+        foreach (['collecteur', 'candidat', 'candidat-pret', 'refuse'] as $name) {
+            $user = $users->findOneBy(['email' => $name.'@pharenos.test']);
+            self::assertNotNull($user, $name);
+            $profile = $profiles->findOneByUser($user);
+            self::assertNotNull($profile, $name);
+            $states[$name] = [$profile->getStatus(), $profile->getPayoutAccountStatus()];
+        }
+        self::assertSame([CollectorStatus::Approved, PayoutAccountStatus::Ready], $states['collecteur']);
+        self::assertSame([CollectorStatus::Pending, PayoutAccountStatus::NotCreated], $states['candidat']);
+        self::assertSame([CollectorStatus::Pending, PayoutAccountStatus::Ready], $states['candidat-pret']);
+        self::assertSame(CollectorStatus::Rejected, $states['refuse'][0]);
+        $collector = $users->findOneBy(['email' => 'collecteur@pharenos.test']);
+        $refused = $users->findOneBy(['email' => 'refuse@pharenos.test']);
+        self::assertNotNull($collector);
+        self::assertNotNull($refused);
+        $validated = $profiles->findOneByUser($collector);
+        self::assertSame('admin@pharenos.test', $validated?->getValidatedBy()?->getEmail());
+        self::assertNotNull($validated->getValidatedAt());
+        self::assertNotEmpty($profiles->findOneByUser($refused)?->getRejectionReason());
+        self::assertSame(0, static::getContainer()->get('doctrine')->getManager()->getRepository(AdminActionLog::class)->count([]));
     }
 }

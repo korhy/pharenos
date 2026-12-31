@@ -6,13 +6,17 @@ namespace App\Tests\Functional\Collector;
 
 use App\Collector\CollectorProfileEditor;
 use App\Collector\Exception\AlreadyApplied;
+use App\Collector\Exception\ReviewNotAllowed;
 use App\Collector\Exception\SiretAlreadyUsed;
 use App\Dto\CollectorApplicationData;
 use App\Enum\VehicleType;
 use App\Factory\UserFactory;
+use App\Geo\Geocoder;
+use App\Geo\GeoPoint;
 use App\Repository\CollectorProfileRepository;
 use App\Tests\Functional\CollectorTestTrait;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestDox;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -74,6 +78,67 @@ final class CollectorProfileEditorTest extends KernelTestCase
 
         self::assertSame(0, self::profileCount($userId));
         self::assertSame(1, self::profileCount($otherId));
+    }
+
+    /**
+     * @return iterable<string, array{bool, class-string<\Throwable>}>
+     */
+    public static function concurrentResubmissionProvider(): iterable
+    {
+        yield 'status changed' => [false, ReviewNotAllowed::class];
+        yield 'SIRET taken by another account' => [true, SiretAlreadyUsed::class];
+    }
+
+    /**
+     * @param class-string<\Throwable> $expected
+     */
+    #[DataProvider('concurrentResubmissionProvider')]
+    #[TestDox('007 F21: a change made during the geocoding refuses the resubmission and writes nothing')]
+    public function testAConcurrentChangeRefusesTheResubmission(bool $siretTaken, string $expected): void
+    {
+        self::bootKernel();
+        $user = UserFactory::createOne();
+        $otherId = (int) UserFactory::createOne()->getId();
+        $profileId = self::profileInLyon($user)->getId();
+        $connection = static::getContainer()->get(Connection::class);
+        $connection->update('collector_profile', ['status' => 'rejected', 'rejection_reason' => 'Motif'], ['id' => $profileId]);
+        static::getContainer()->set(Geocoder::class, $siretTaken
+            ? new ConcurrentProfileGeocoder($connection, $otherId, '55208131766522')
+            : new class($connection, (int) $profileId) implements Geocoder {
+                public function __construct(private readonly Connection $connection, private readonly int $profileId)
+                {
+                }
+
+                public function geocode(string $street, string $postalCode, string $city): GeoPoint
+                {
+                    return new GeoPoint(48.8566, 2.3522);
+                }
+
+                public function geocodeCity(string $postalCode, string $city): GeoPoint
+                {
+                    $this->connection->update('collector_profile', ['status' => 'pending'], ['id' => $this->profileId]);
+
+                    return new GeoPoint(48.8566, 2.3522);
+                }
+            });
+        $profile = self::reloadProfile($user);
+        $data = CollectorApplicationData::fromProfile($profile);
+        $data->siret = '55208131766522';
+        $data->city = 'Paris';
+        $data->charterAccepted = true;
+        $editor = static::getContainer()->get(CollectorProfileEditor::class);
+
+        try {
+            $editor->resubmit($profile, $data);
+            self::fail('The resubmission should be refused.');
+        } catch (\Throwable $exception) {
+            self::assertInstanceOf($expected, $exception);
+        }
+
+        self::assertSame(
+            ['siret' => self::SIRET, 'base_city' => 'Lyon'],
+            $connection->fetchAssociative('SELECT siret, base_city FROM collector_profile WHERE id = ?', [$profileId]),
+        );
     }
 
     /** The geocoder inserts a profile for the given account, as a request running at the same time would. */
