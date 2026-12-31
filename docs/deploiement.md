@@ -66,9 +66,17 @@ git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0
 
 - **Branch protection** sur `main` : pull request obligatoire, checks requis = les six jobs de
   contrôle (`PHP-CS-Fixer`, `Twig-CS-Fixer`, `ESLint + Prettier`, `PHPStan`, `PHPUnit`, `Playwright`).
-- **Secrets** : `COOLIFY_TOKEN` (token d'API Coolify, droit *deploy*), `COOLIFY_WEBHOOK_PREPROD`,
-  `COOLIFY_WEBHOOK_PROD` (URL de déploiement `https://<coolify>/api/v1/deploy?uuid=<app>,<worker>`).
-  Tant qu'ils sont absents, les jobs de déploiement se terminent avec un avertissement.
+- **Secrets**, rangés dans les *environments* GitHub et non au niveau du dépôt, pour que la
+  préproduction n'ait jamais accès au token de production :
+
+  | Environment | `COOLIFY_TOKEN` | URL de déploiement |
+  |---|---|---|
+  | `preprod` | Token Coolify limité à l'environnement `preprod`, droit *deploy* seul | `COOLIFY_WEBHOOK_PREPROD` |
+  | `production` (approbation requise) | Token Coolify limité à l'environnement `production`, droit *deploy* seul | `COOLIFY_WEBHOOK_PROD` |
+
+  L'URL est `https://<coolify>/api/v1/deploy?uuid=<app>,<worker>`, appelée en `POST` (Coolify répond
+  405 à un `GET`). Limiter un token à un environnement demande Coolify 4.6.0 ou plus récent. Tant que
+  les secrets sont absents, les jobs de déploiement se terminent avec un avertissement.
 - **Package GHCR** : privé par défaut → `docker login ghcr.io` sur le serveur avec un PAT
   `read:packages`.
 
@@ -107,7 +115,7 @@ Un projet Coolify, deux environnements (`preprod`, `production`), chacun avec tr
    par environnement.
 4. Monter un **volume persistant** sur `/app/var/storage` (photos et preuves de dépôt) pour
    l'application **et** le worker.
-5. Copier l'URL de déploiement (webhook) dans les secrets GitHub.
+5. Copier l'URL de déploiement (webhook) dans l'*environment* GitHub correspondant (§2).
 6. Webhooks Stripe, en mode test, version d'API `2026-11-18.endive`. Deux endpoints, chacun avec son secret :
 
    | Endpoint | « Events from » | Événement | Variable |
