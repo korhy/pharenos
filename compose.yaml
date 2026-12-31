@@ -88,13 +88,14 @@ services:
   # Opt-in: `make stripe-listen` (profile "stripe"). Needs STRIPE_SECRET_KEY (test key)
   # in .env.local; copy the printed whsec_… into STRIPE_WEBHOOK_SECRET and
   # STRIPE_CONNECT_WEBHOOK_SECRET (the CLI signs both with the same secret).
+  # Recent CLI versions refuse to start without a list of events: add here any new event handled by the app.
   stripe:
     image: stripe/stripe-cli:latest
     profiles: ["stripe"]
     env_file:
       - path: .env.local
         required: false
-    entrypoint: ["sh", "-c", "exec stripe listen --api-key \"$$STRIPE_SECRET_KEY\" --forward-to http://frankenphp/webhook/stripe --forward-connect-to http://frankenphp/webhook/stripe/connect"]
+    entrypoint: ["sh", "-c", "exec stripe listen --api-key \"$$STRIPE_SECRET_KEY\" --events checkout.session.completed,account.updated --forward-to http://frankenphp/webhook/stripe --forward-connect-to http://frankenphp/webhook/stripe/connect"]
     depends_on:
       - frankenphp
 
