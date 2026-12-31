@@ -234,7 +234,9 @@ Le menu reprend l'arborescence de la section 3 et s'adapte au profil connecté. 
 
 #### B. Accueil public
 
-La page présente le service en trois étapes, les types d'appareils acceptés et deux appels à l'action : « Faire enlever un appareil » et « Devenir collecteur ». Elle renvoie vers les pages Comment ça marche, FAQ, Mentions légales, CGU et Politique de confidentialité.
+La page présente le service en trois étapes, les types d'appareils acceptés et deux appels à l'action : « Faire enlever un appareil » et « Devenir collecteur ». Elle renvoie vers les pages Comment ça marche et FAQ.
+
+Sur toutes les pages, un pied de page mène aux mentions légales, aux conditions d'utilisation, à la politique de confidentialité, à la page Accessibilité et au plan du site. Un bandeau annonce que le site est une démonstration, sans paiement ni collecte réels.
 
 #### C. Inscription
 
@@ -243,7 +245,7 @@ Le formulaire demande :
 - Prénom et nom (obligatoires)
 - Adresse email (obligatoire, unique)
 - Mot de passe et confirmation (obligatoires) : 12 caractères minimum, refus des mots de passe présents dans des fuites connues
-- Acceptation des CGU (obligatoire)
+- Acceptation des conditions d'utilisation (obligatoire), lisibles avec la politique de confidentialité depuis le formulaire
 
 Un email de vérification est envoyé ; le compte ne peut ni publier ni accepter de demande tant que l'adresse n'est pas vérifiée.
 
@@ -437,7 +439,7 @@ Le site est adapté aux formats téléphone, tablette et bureau.
 | Tests automatisés | PHPUnit (unitaires et fonctionnels) et Playwright sur les parcours « publier une demande » et « accepter, collecter, déposer » |
 | Documentation technique | README d'installation en une commande, schéma d'architecture, ADR, description du workflow des demandes, procédure de déploiement |
 | Guide utilisateur | Un guide par profil : particulier, collecteur, administrateur |
-| Documents légaux | Mentions légales, CGU, politique de confidentialité, charte du collecteur |
+| Documents légaux | Mentions légales, conditions d'utilisation, politique de confidentialité, accessibilité, plan du site, charte du collecteur |
 | Registre RGPD | Traitements, durées de conservation, procédure d'export et de suppression |
 
 ### Périmètre de la première mise en production

@@ -1,0 +1,56 @@
+{% extends 'legal/layout.html.twig' %}
+
+{% block title %}{{ 'legal.terms'|trans }} · {{ parent() }}{% endblock %}
+
+{% block heading %}{{ 'legal.terms'|trans }}{% endblock %}
+
+{% block content %}
+    <h2>1. Objet</h2>
+    <p>Pharenos montre le fonctionnement d’une plateforme qui met en relation des particuliers voulant se séparer d’appareils électroniques et des collecteurs indépendants qui les déposent à un point de collecte. Créer un compte suppose d’accepter ces conditions.</p>
+
+    <h2>2. Une démonstration, sans service réel</h2>
+    <p>Les demandes, les collectes et les paiements sont simulés. Aucune somme n’est débitée ni versée, et aucun contrat de vente ou de service n’est conclu sur le site. Utilisez des informations fictives, sauf pour votre adresse email, nécessaire à la vérification du compte. Pour le lieu de collecte, qui doit exister, prenez une adresse publique, par exemple celle d’une mairie.</p>
+
+    <h2>3. Compte</h2>
+    <ul>
+        <li>Le site est réservé aux personnes majeures.</li>
+        <li>L’adresse email doit être vérifiée avant de publier une demande ou de devenir collecteur.</li>
+        <li>Vous gardez votre mot de passe secret et répondez de l’usage de votre compte.</li>
+        <li>Pour supprimer votre compte, écrivez à l’adresse de contact des <a href="{{ path('app_legal_notice') }}">mentions légales</a>.</li>
+    </ul>
+
+    <h2>4. Demandes de ramassage</h2>
+    <p>Vous décrivez les appareils, le lieu et vos créneaux. Un compte peut avoir 5 demandes ouvertes au maximum.</p>
+    <p>Vous confirmez avoir effacé vos données des appareils concernés avant de publier. Les appareils décrits doivent vous appartenir et ne présenter aucun danger.</p>
+    <p>Une demande que personne n’accepte expire 30 jours après sa publication.</p>
+
+    <h2>5. Prix et paiement de test</h2>
+    <p>Le prix dépend de la catégorie et du nombre d’appareils. Il s’affiche avant le paiement. La répartition simulée est de 20 % pour la plateforme et 80 % pour le collecteur, à l’arrondi près.</p>
+    <p>Le paiement passe par Stripe en mode test : seules les <a href="https://docs.stripe.com/testing">cartes de test de Stripe</a> fonctionnent. N’utilisez jamais une vraie carte.</p>
+
+    <h2>6. Annulation et remboursement</h2>
+    <p>Vous pouvez annuler une demande tant que les appareils n’ont pas été collectés. Le remboursement simulé est alors intégral. Il l’est aussi quand la demande expire.</p>
+    <p>Après la collecte, un administrateur décide d’un éventuel remboursement.</p>
+
+    <h2>7. Collecteurs</h2>
+    <p>Un collecteur déclare un numéro SIRET, accepte la <a href="{{ path('app_collector_charter') }}">charte du collecteur</a> et attend la validation d’un administrateur. Un SIRET ne sert qu’à un seul compte.</p>
+    <p>Le collecteur voit les demandes situées dans son rayon, triées par distance. Aucun classement n’est payant. L’adresse exacte et le téléphone ne lui sont révélés qu’après son acceptation.</p>
+    <p>Il peut avoir 3 demandes acceptées et non déposées au maximum. Il confirme la remise avec le code du particulier, puis le dépôt avec une photo.</p>
+
+    <h2>8. Clôture</h2>
+    <p>La demande est clôturée quand le particulier confirme le dépôt, ou 7 jours après le dépôt sans réaction de sa part. Le versement simulé part à ce moment-là.</p>
+
+    <h2>9. Règles de conduite</h2>
+    <p>Il est interdit de publier un contenu illicite ou les données d’une autre personne sans son accord, de tenter d’accéder à un autre compte, ou de perturber le site.</p>
+    <p>En cas de manquement, le compte peut être suspendu. Vous pouvez contester cette décision en écrivant à l’adresse de contact.</p>
+
+    <h2>10. Responsabilité</h2>
+    <p>Le site est fourni gratuitement, sans garantie de disponibilité ni de conservation des données. Il peut être modifié, remis à zéro ou arrêté à tout moment.</p>
+    <p>L’éditeur ne répond pas des conséquences d’un usage du site comme s’il s’agissait d’un service réel. Rien ici n’écarte une responsabilité que la loi interdit d’exclure.</p>
+
+    <h2>11. Données personnelles</h2>
+    <p>La <a href="{{ path('app_privacy') }}">politique de confidentialité</a> précise les données utilisées, leur durée de conservation et vos droits.</p>
+
+    <h2>12. Évolution et droit applicable</h2>
+    <p>La date de mise à jour figure en haut de la page. Un changement important est signalé sur le site. Ces conditions sont soumises au droit français.</p>
+{% endblock %}

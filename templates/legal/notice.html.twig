@@ -1,0 +1,32 @@
+{% extends 'legal/layout.html.twig' %}
+
+{% block title %}{{ 'legal.notice'|trans }} · {{ parent() }}{% endblock %}
+
+{% block heading %}{{ 'legal.notice'|trans }}{% endblock %}
+
+{% block content %}
+    <h2>Un site de démonstration</h2>
+    <p>Pharenos est une application de démonstration. Aucun paiement réel n’est encaissé, aucun collecteur ne se déplace et aucun appareil n’est enlevé. N’y saisissez ni vraie carte bancaire, ni adresse ou téléphone réels.</p>
+
+    <h2>Éditeur</h2>
+    <p>Ce site est édité à titre non professionnel par Clément Boudinel, qui en est aussi le directeur de la publication.</p>
+    <p>Contact : <a href="mailto:contact@clementboudinel.fr">contact@clementboudinel.fr</a></p>
+
+    <h2>Hébergeur</h2>
+    <p>OVH SAS (OVHcloud), 2 rue Kellermann, 59100 Roubaix, France. RCS Lille Métropole 424 761 419 00045. Site : <a href="https://www.ovhcloud.com/fr/">ovhcloud.com</a>.</p>
+    <p>Téléphone : 1007, ou +33 9 72 10 10 07 depuis l’étranger.</p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>Les textes, l’interface et le nom Pharenos appartiennent à l’éditeur, sauf mention contraire. Leur réutilisation demande son accord écrit. Les composants open source gardent leur propre licence.</p>
+
+    <h2>Cookies</h2>
+    <p>Le site n’utilise que des cookies nécessaires à son fonctionnement, sans mesure d’audience ni publicité :</p>
+    <ul>
+        <li>un cookie de session, pour rester connecté pendant la visite, et un cookie technique qui protège l’envoi des formulaires ;</li>
+        <li>un cookie « Se souvenir de moi », conservé 30 jours, seulement si vous cochez cette option.</li>
+    </ul>
+    <p>Le paiement de test se déroule sur le site de Stripe, qui applique ses propres règles.</p>
+
+    <h2>Signaler un contenu</h2>
+    <p>Pour signaler un contenu illicite ou une erreur, écrivez à l’adresse de contact en indiquant la page concernée et le motif.</p>
+{% endblock %}

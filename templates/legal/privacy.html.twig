@@ -1,0 +1,72 @@
+{% extends 'legal/layout.html.twig' %}
+
+{% block title %}{{ 'legal.privacy'|trans }} · {{ parent() }}{% endblock %}
+
+{% block heading %}{{ 'legal.privacy'|trans }}{% endblock %}
+
+{% block content %}
+    <h2>Responsable</h2>
+    <p>Clément Boudinel est responsable des données traitées sur Pharenos. Pour toute question ou demande : <a href="mailto:contact@clementboudinel.fr">contact@clementboudinel.fr</a>.</p>
+
+    <h2>Données utilisées</h2>
+    <p>Pharenos est une démonstration : seule votre adresse email doit être réelle.</p>
+    <twig:Table>
+        <twig:Table:Header>
+            <twig:Table:Row>
+                <twig:Table:Head scope="col">Données</twig:Table:Head>
+                <twig:Table:Head scope="col">Pourquoi</twig:Table:Head>
+                <twig:Table:Head scope="col">Base légale</twig:Table:Head>
+            </twig:Table:Row>
+        </twig:Table:Header>
+        <twig:Table:Body>
+            <twig:Table:Row>
+                <twig:Table:Cell class="whitespace-normal align-top">Prénom, nom, email, mot de passe (haché)</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Créer et gérer le compte</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Exécution des conditions d’utilisation</twig:Table:Cell>
+            </twig:Table:Row>
+            <twig:Table:Row>
+                <twig:Table:Cell class="whitespace-normal align-top">Appareils, adresse, accès, créneaux, téléphone et commentaire facultatifs</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Publier et suivre une demande</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Exécution des conditions d’utilisation</twig:Table:Cell>
+            </twig:Table:Row>
+            <twig:Table:Row>
+                <twig:Table:Cell class="whitespace-normal align-top">SIRET, commune, rayon, véhicule</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Étudier une candidature de collecteur</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Exécution des conditions d’utilisation</twig:Table:Cell>
+            </twig:Table:Row>
+            <twig:Table:Row>
+                <twig:Table:Cell class="whitespace-normal align-top">Montant, état et identifiants du paiement de test</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Simuler le paiement et le versement</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Exécution des conditions d’utilisation</twig:Table:Cell>
+            </twig:Table:Row>
+            <twig:Table:Row>
+                <twig:Table:Cell class="whitespace-normal align-top">Adresse IP, date de dernière connexion, journaux techniques</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Protéger le site et corriger les erreurs</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Intérêt légitime</twig:Table:Cell>
+            </twig:Table:Row>
+        </twig:Table:Body>
+    </twig:Table>
+    <p>Sans les champs obligatoires, le compte, la demande ou la candidature ne peut pas être créé. Pharenos ne reçoit aucun numéro de carte. Aucune décision n’est prise de façon entièrement automatisée, et aucune donnée n’est vendue.</p>
+
+    <h2>Qui y a accès</h2>
+    <ul>
+        <li>l’éditeur et les administrateurs du site ;</li>
+        <li>le collecteur qui accepte une demande, pour l’adresse exacte et le téléphone ;</li>
+        <li>OVHcloud, qui héberge le site ;</li>
+        <li>Mailjet, qui envoie les emails du site ;</li>
+        <li>Stripe, pour le paiement de test et le compte des collecteurs. Il reçoit l’email et peut traiter des données hors de l’Union européenne, selon <a href="https://stripe.com/fr/privacy">sa politique</a> ;</li>
+        <li>le service public de géocodage de l’IGN, qui reçoit l’adresse saisie pour la localiser, sans votre nom.</li>
+    </ul>
+    <p>À la création d’un mot de passe, le site vérifie qu’il ne figure pas dans une fuite connue auprès du service Have I Been Pwned. Seul un fragment de son empreinte est envoyé, jamais le mot de passe.</p>
+
+    <h2>Durées de conservation</h2>
+    <ul>
+        <li>compte, demandes et candidature : jusqu’à la suppression du compte, et au plus tard à l’arrêt de la démonstration ;</li>
+        <li>journaux techniques : 12 mois au plus ;</li>
+        <li>cookie « Se souvenir de moi » : 30 jours.</li>
+    </ul>
+
+    <h2>Vos droits</h2>
+    <p>Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur limitation ou une copie réutilisable. Vous pouvez aussi vous opposer à un traitement fondé sur l’intérêt légitime. Écrivez à l’adresse ci-dessus : la réponse arrive sous un mois.</p>
+    <p>Si elle ne vous convient pas, vous pouvez adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
+{% endblock %}

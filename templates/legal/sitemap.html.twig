@@ -1,0 +1,37 @@
+{% extends 'legal/layout.html.twig' %}
+
+{% block title %}{{ 'legal.sitemap'|trans }} · {{ parent() }}{% endblock %}
+
+{% block heading %}{{ 'legal.sitemap'|trans }}{% endblock %}
+
+{% block updated_at %}{% endblock %}
+
+{% block content %}
+    <h2>{{ 'sitemap.public'|trans }}</h2>
+    <ul>
+        <li><a href="{{ path('app_home') }}">{{ 'sitemap.home'|trans }}</a></li>
+        {% if not app.user %}
+            <li><a href="{{ path('app_register') }}">{{ 'nav.register'|trans }}</a></li>
+            <li><a href="{{ path('app_login') }}">{{ 'nav.login'|trans }}</a></li>
+            <li><a href="{{ path('app_forgot_password_request') }}">{{ 'sitemap.forgot_password'|trans }}</a></li>
+        {% endif %}
+    </ul>
+
+    {% if app.user %}
+        <h2>{{ 'sitemap.account'|trans }}</h2>
+        <ul>
+            <li><a href="{{ path('app_pickup_request_index') }}">{{ 'nav.my_requests'|trans }}</a></li>
+            <li><a href="{{ path('app_pickup_request_new') }}">{{ 'nav.new_request'|trans }}</a></li>
+            <li><a href="{{ path('app_collector_profile') }}">{{ 'nav.collector_space'|trans }}</a></li>
+        </ul>
+    {% endif %}
+
+    <h2>{{ 'sitemap.information'|trans }}</h2>
+    <ul>
+        <li><a href="{{ path('app_collector_charter') }}">{{ 'collector_charter.title'|trans }}</a></li>
+        <li><a href="{{ path('app_legal_notice') }}">{{ 'legal.notice'|trans }}</a></li>
+        <li><a href="{{ path('app_terms') }}">{{ 'legal.terms'|trans }}</a></li>
+        <li><a href="{{ path('app_privacy') }}">{{ 'legal.privacy'|trans }}</a></li>
+        <li><a href="{{ path('app_accessibility') }}">{{ 'legal.accessibility'|trans }}</a></li>
+    </ul>
+{% endblock %}
