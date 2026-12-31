@@ -45,5 +45,5 @@ jobs:
             echo "::warning::COOLIFY_WEBHOOK_PROD / COOLIFY_TOKEN not set — redeploy manually in Coolify."
             exit 0
           fi
-          curl --fail-with-body --silent --show-error \
+          curl --request POST --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_WEBHOOK"

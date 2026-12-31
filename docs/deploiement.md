@@ -66,11 +66,19 @@ git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0
 
 - **Branch protection** sur `main` : pull request obligatoire, checks requis = les six jobs de
   contrôle (`PHP-CS-Fixer`, `Twig-CS-Fixer`, `ESLint + Prettier`, `PHPStan`, `PHPUnit`, `Playwright`).
-- **Secrets** : `COOLIFY_TOKEN` (token d'API Coolify, droit *deploy*), `COOLIFY_WEBHOOK_PREPROD`,
-  `COOLIFY_WEBHOOK_PROD` (URL de déploiement `https://<coolify>/api/v1/deploy?uuid=<app>,<worker>`).
-  Tant qu'ils sont absents, les jobs de déploiement se terminent avec un avertissement.
-- **Package GHCR** : privé par défaut → `docker login ghcr.io` sur le serveur avec un PAT
-  `read:packages`.
+- **Secrets**, rangés dans les *environments* GitHub et non au niveau du dépôt, pour que la
+  préproduction n'ait jamais accès au token de production :
+
+  | Environment | `COOLIFY_TOKEN` | URL de déploiement |
+  |---|---|---|
+  | `preprod` | Token Coolify limité à l'environnement `preprod`, droit *deploy* seul | `COOLIFY_WEBHOOK_PREPROD` |
+  | `production` (approbation requise) | Token Coolify limité à l'environnement `production`, droit *deploy* seul | `COOLIFY_WEBHOOK_PROD` |
+
+  L'URL est `https://<coolify>/api/v1/deploy?uuid=<app>,<worker>`, appelée en `POST` (Coolify répond
+  405 à un `GET`). Limiter un token à un environnement demande Coolify 4.6.0 ou plus récent. Tant que
+  les secrets sont absents, les jobs de déploiement se terminent avec un avertissement.
+- **Package GHCR** : public, comme le dépôt : le serveur le tire sans identifiant. S'il devenait
+  privé, `docker login ghcr.io` sur le serveur avec un PAT `read:packages`.
 
 ---
 
@@ -97,17 +105,19 @@ Un projet Coolify, deux environnements (`preprod`, `production`), chacun avec tr
 | `pharenos-app` | Application → Docker Image | Image `ghcr.io/korhy/pharenos/frankenphp:latest` (préprod) ou `:prod` (production), port **8080**, domaine, healthcheck `/healthz` |
 | `pharenos-worker` | Application → Docker Image | Même image, `APP_MODE=worker`, sans domaine, healthcheck désactivé |
 
-1. Créer la base, relever l'URL interne (le nom de conteneur est l'hôte de `DATABASE_URL`).
+1. Créer la base avec l'image `mariadb:11.8` et le nom `pharenos` avant le premier démarrage, puis
+   relever l'URL interne (le nom de conteneur est l'hôte de `DATABASE_URL`).
    Mot de passe alphanumérique : `@ : / ? # % $` cassent la DSN, et Coolify interprète `$`.
-2. Créer l'application et le worker, activer **« Connect To Predefined Network »**
-   (Configuration → Advanced) sur les deux.
+2. Créer l'application et le worker sur la même destination que la base, dont ils partagent alors le
+   réseau (l'option « Predefined network » ne concerne que Docker Compose). Retirer le domaine que
+   Coolify génère pour le worker.
 3. Renseigner les variables de [`.env.prod.example`](../.env.prod.example) — variables
    d'exécution, case « Build Variable? » décochée, sans guillemets. Clés Stripe de **test** en
    préproduction comme en production (application de démonstration), avec un secret de webhook
    par environnement.
 4. Monter un **volume persistant** sur `/app/var/storage` (photos et preuves de dépôt) pour
    l'application **et** le worker.
-5. Copier l'URL de déploiement (webhook) dans les secrets GitHub.
+5. Copier l'URL de déploiement (webhook) dans l'*environment* GitHub correspondant (§2).
 6. Webhooks Stripe, en mode test, version d'API `2026-11-18.endive`. Deux endpoints, chacun avec son secret :
 
    | Endpoint | « Events from » | Événement | Variable |
