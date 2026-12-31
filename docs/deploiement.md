@@ -77,8 +77,8 @@ git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0
   L'URL est `https://<coolify>/api/v1/deploy?uuid=<app>,<worker>`, appelée en `POST` (Coolify répond
   405 à un `GET`). Limiter un token à un environnement demande Coolify 4.6.0 ou plus récent. Tant que
   les secrets sont absents, les jobs de déploiement se terminent avec un avertissement.
-- **Package GHCR** : privé par défaut → `docker login ghcr.io` sur le serveur avec un PAT
-  `read:packages`.
+- **Package GHCR** : public, comme le dépôt : le serveur le tire sans identifiant. S'il devenait
+  privé, `docker login ghcr.io` sur le serveur avec un PAT `read:packages`.
 
 ---
 
@@ -105,10 +105,12 @@ Un projet Coolify, deux environnements (`preprod`, `production`), chacun avec tr
 | `pharenos-app` | Application → Docker Image | Image `ghcr.io/korhy/pharenos/frankenphp:latest` (préprod) ou `:prod` (production), port **8080**, domaine, healthcheck `/healthz` |
 | `pharenos-worker` | Application → Docker Image | Même image, `APP_MODE=worker`, sans domaine, healthcheck désactivé |
 
-1. Créer la base, relever l'URL interne (le nom de conteneur est l'hôte de `DATABASE_URL`).
+1. Créer la base avec l'image `mariadb:11.8` et le nom `pharenos` avant le premier démarrage, puis
+   relever l'URL interne (le nom de conteneur est l'hôte de `DATABASE_URL`).
    Mot de passe alphanumérique : `@ : / ? # % $` cassent la DSN, et Coolify interprète `$`.
-2. Créer l'application et le worker, activer **« Connect To Predefined Network »**
-   (Configuration → Advanced) sur les deux.
+2. Créer l'application et le worker sur la même destination que la base, dont ils partagent alors le
+   réseau (l'option « Predefined network » ne concerne que Docker Compose). Retirer le domaine que
+   Coolify génère pour le worker.
 3. Renseigner les variables de [`.env.prod.example`](../.env.prod.example) — variables
    d'exécution, case « Build Variable? » décochée, sans guillemets. Clés Stripe de **test** en
    préproduction comme en production (application de démonstration), avec un secret de webhook
