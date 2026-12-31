@@ -10,7 +10,7 @@ use Stripe\StripeClient;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Stripe Checkout through the official SDK. No card data ever reaches the application.
+ * Stripe Checkout and Connect through the official SDK. No card, identity or bank data ever reaches the application.
  */
 final class StripePaymentGateway implements PaymentGatewayInterface
 {
@@ -78,6 +78,68 @@ final class StripePaymentGateway implements PaymentGatewayInterface
             }
         } catch (ApiErrorException $exception) {
             throw new PaymentGatewayUnavailable('Stripe could not expire the checkout session.', previous: $exception);
+        }
+    }
+
+    public function createPayoutAccount(string $email, string $idempotencyKey): string
+    {
+        try {
+            // Transfers only: Stripe then requires the platform to bear the fees and the negative balances (ADR 0009).
+            $account = $this->client()->v2->core->accounts->create([
+                'contact_email' => $email,
+                'dashboard' => 'express',
+                'identity' => ['country' => 'fr'],
+                'defaults' => ['responsibilities' => ['fees_collector' => 'application', 'losses_collector' => 'application']],
+                'configuration' => ['recipient' => ['capabilities' => ['stripe_balance' => ['stripe_transfers' => ['requested' => true]]]]],
+            ], ['idempotency_key' => $idempotencyKey]);
+        } catch (ApiErrorException $exception) {
+            throw new PaymentGatewayUnavailable('Stripe could not create the payout account.', previous: $exception);
+        }
+
+        return $account->id;
+    }
+
+    public function createOnboardingLink(string $accountId, string $returnUrl, string $refreshUrl): string
+    {
+        return $this->createAccountLink($accountId, ['type' => 'account_onboarding', 'account_onboarding' => [
+            // Everything at once: no payout blocked later by a missing document.
+            'collection_options' => ['fields' => 'eventually_due'],
+            'refresh_url' => $refreshUrl,
+            'return_url' => $returnUrl,
+        ]]);
+    }
+
+    public function createDashboardLink(string $accountId, string $refreshUrl): string
+    {
+        return $this->createAccountLink($accountId, ['type' => 'account_dashboard', 'account_dashboard' => ['refresh_url' => $refreshUrl]]);
+    }
+
+    public function isPayoutAccountReady(string $accountId): bool
+    {
+        try {
+            $account = $this->client()->v2->core->accounts->retrieve($accountId, ['include' => ['configuration.recipient']]);
+        } catch (ApiErrorException $exception) {
+            throw new PaymentGatewayUnavailable('Stripe could not read the payout account.', previous: $exception);
+        }
+
+        /** @var array{closed?: ?bool, configuration?: ?array{recipient?: ?array{capabilities?: ?array{stripe_balance?: array<string, array{status?: string}>}}}} $data */
+        $data = $account->toArray();
+        $capabilities = $data['configuration']['recipient']['capabilities']['stripe_balance'] ?? [];
+
+        return true !== ($data['closed'] ?? false)
+            && 'active' === ($capabilities['stripe_transfers']['status'] ?? null)
+            && 'active' === ($capabilities['payouts']['status'] ?? null);
+    }
+
+    /**
+     * @param array{type: string, account_onboarding?: array{collection_options: array{fields: string}, refresh_url: string, return_url: string}, account_dashboard?: array{refresh_url: string}} $useCase
+     */
+    private function createAccountLink(string $accountId, array $useCase): string
+    {
+        try {
+            return $this->client()->v2->core->accountLinks->create(['account' => $accountId, 'use_case' => $useCase])->url;
+        } catch (ApiErrorException $exception) {
+            throw new PaymentGatewayUnavailable('Stripe could not create the account link.', previous: $exception);
         }
     }
 

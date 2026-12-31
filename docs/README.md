@@ -22,6 +22,7 @@
 | [0006](adr/0006-geocodage-ban.md) | Géocodage par la Base Adresse Nationale (Géoplateforme IGN) |
 | [0007](adr/0007-journal-administration.md) | Journal des actions d'administration par écouteur Doctrine |
 | [0008](adr/0008-cycle-de-vie-et-webhooks.md) | Cycle de vie des demandes : Workflow, historique et webhooks Stripe via Messenger |
+| [0009](adr/0009-comptes-connectes-collecteurs.md) | Comptes de paiement des collecteurs : Accounts v2 et second webhook |
 
 ## Tenir la documentation à jour
 

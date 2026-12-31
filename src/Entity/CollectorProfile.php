@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\CollectorStatus;
+use App\Enum\PayoutAccountStatus;
 use App\Enum\VehicleType;
 use App\Geo\GeoPoint;
 use App\Repository\CollectorProfileRepository;
@@ -57,6 +58,14 @@ class CollectorProfile
     /** DECIMAL(10,7) as a string; use getGeoPoint() / setBase(). */
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 7)]
     private string $baseLongitude;
+
+    /** Stripe account id: the only payment data stored about the collector. */
+    #[ORM\Column(length: 255, unique: true, nullable: true)]
+    private ?string $paymentAccountId = null;
+
+    /** Written on a signed webhook only. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $payoutsEnabled = false;
 
     #[ORM\Column]
     private \DateTimeImmutable $appliedAt;
@@ -160,6 +169,37 @@ class CollectorProfile
         ['latitude' => $this->baseLatitude, 'longitude' => $this->baseLongitude] = $position->toDecimalStrings();
 
         return $this;
+    }
+
+    public function getPaymentAccountId(): ?string
+    {
+        return $this->paymentAccountId;
+    }
+
+    public function attachPaymentAccount(string $accountId): static
+    {
+        if (null !== $this->paymentAccountId) {
+            throw new \LogicException('The profile already has a payment account.');
+        }
+        $this->paymentAccountId = $accountId;
+
+        return $this;
+    }
+
+    public function setPayoutsEnabled(bool $payoutsEnabled): static
+    {
+        $this->payoutsEnabled = $payoutsEnabled;
+
+        return $this;
+    }
+
+    public function getPayoutAccountStatus(): PayoutAccountStatus
+    {
+        return match (true) {
+            null === $this->paymentAccountId => PayoutAccountStatus::NotCreated,
+            $this->payoutsEnabled => PayoutAccountStatus::Ready,
+            default => PayoutAccountStatus::Incomplete,
+        };
     }
 
     public function getAppliedAt(): \DateTimeImmutable

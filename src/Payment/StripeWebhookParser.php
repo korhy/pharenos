@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace App\Payment;
 
 use App\Payment\Exception\InvalidWebhookSignature;
-use Stripe\Exception\SignatureVerificationException;
-use Stripe\Exception\UnexpectedValueException;
-use Stripe\Webhook;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -26,19 +23,8 @@ final readonly class StripeWebhookParser
      */
     public function parse(string $payload, string $signatureHeader): StripeEventData
     {
-        // An empty secret would make any payload « validly » signed: never accept in that case.
-        if ('' === $this->webhookSecret) {
-            throw new InvalidWebhookSignature('The webhook secret is not configured.');
-        }
-
-        try {
-            $event = Webhook::constructEvent($payload, $signatureHeader, $this->webhookSecret);
-        } catch (SignatureVerificationException|UnexpectedValueException $exception) {
-            throw new InvalidWebhookSignature('Invalid Stripe webhook.', previous: $exception);
-        }
-
         /** @var array{id?: mixed, type?: mixed, data?: array{object?: array<string, mixed>}} $data */
-        $data = $event->toArray();
+        $data = StripeSignature::verifiedEvent($payload, $signatureHeader, $this->webhookSecret);
         $object = $data['data']['object'] ?? [];
         $intent = $object['payment_intent'] ?? null;
         $status = $object['payment_status'] ?? null;

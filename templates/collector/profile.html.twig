@@ -34,5 +34,9 @@
         </twig:Card>
 
         <twig:Button as="a" href="{{ path('app_collector_profile_edit') }}" variant="outline" class="h-11 self-start md:h-9">{{ 'collector_profile.edit'|trans }}</twig:Button>
+
+        {% if is_granted(constant('App\\Security\\Voter\\CollectorProfileVoter::MANAGE_PAYOUT_ACCOUNT'), profile) %}
+            {{ include('collector/_payout_account.html.twig', {status: profile.payoutAccountStatus}, with_context: false) }}
+        {% endif %}
     </main>
 {% endblock %}

@@ -18,6 +18,15 @@ framework:
             policy: sliding_window
             limit: 120
             interval: '1 minute'
+        # Apart from the payments: a burst of account updates must not delay a publication.
+        stripe_connect_webhook:
+            policy: sliding_window
+            limit: 120
+            interval: '1 minute'
+        payout_account:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
         pickup_checkout:
             policy: sliding_window
             limit: 10

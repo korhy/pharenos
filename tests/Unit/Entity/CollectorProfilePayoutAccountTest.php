@@ -42,6 +42,6 @@ final class CollectorProfilePayoutAccountTest extends TestCase
 
     private static function profile(): CollectorProfile
     {
-        return new CollectorProfile(new User(), '73282932000074', VehicleType::Car, 10, '75002', 'Paris', new GeoPoint(48.8566, 2.3522), new \DateTimeImmutable('2026-12-01'));
+        return new CollectorProfile(new User(new \DateTimeImmutable('2026-12-01')), '73282932000074', VehicleType::Car, 10, '75002', 'Paris', new GeoPoint(48.8566, 2.3522), new \DateTimeImmutable('2026-12-01'));
     }
 }

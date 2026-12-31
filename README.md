@@ -63,7 +63,8 @@ php bin/console app:user:create-admin <email> <first-name> <last-name>   # mot d
 
 `.env` ne porte que des valeurs par défaut. Les vraies valeurs (clés Stripe de test, secrets) vont
 dans `.env.local`, jamais versionné. Le paiement lit `STRIPE_SECRET_KEY` (clé secrète de test) et
-`STRIPE_WEBHOOK_SECRET` (le `whsec_…` affiché par `make stripe-listen`), vides par défaut dans `.env` ;
+`STRIPE_WEBHOOK_SECRET` (le `whsec_…` affiché par `make stripe-listen`, à recopier aussi dans
+`STRIPE_CONNECT_WEBHOOK_SECRET`), vides par défaut dans `.env` ;
 en test, une passerelle en mémoire remplace Stripe. L'application épingle la version d'API Stripe (`StripePaymentGateway::API_VERSION`) : le
 endpoint webhook du tableau de bord Stripe doit utiliser la même version. `GEOCODER_BASE_URI` (API de géocodage de la Base Adresse
 Nationale, Géoplateforme IGN — ADR 0006) a une valeur par défaut publique dans `.env`, sans clé ; en

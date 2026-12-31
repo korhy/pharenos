@@ -139,29 +139,60 @@ final class CollectorPayoutAccountTest extends WebTestCase
         self::assertSame([], self::gateway()->createdPayoutAccounts());
     }
 
-    #[TestDox('F3: a rejected profile cannot create an account')]
-    public function testARejectedProfileCannotStart(): void
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function actionProvider(): iterable
+    {
+        yield 'start' => [self::START];
+        yield 'dashboard' => [self::DASHBOARD];
+    }
+
+    #[DataProvider('actionProvider')]
+    #[TestDox('F3: a rejected profile can neither create nor open an account')]
+    public function testARejectedProfileIsRefused(string $url): void
     {
         $user = $this->login();
         $token = $this->token();
         self::reloadProfile($user)->setStatus(CollectorStatus::Rejected);
         self::entityManager()->flush();
 
-        $this->client->request('POST', self::START, ['_token' => $token]);
+        $this->client->request('POST', $url, ['_token' => $token]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
         self::assertSame([], self::gateway()->createdPayoutAccounts());
     }
 
-    #[TestDox('F3: without a valid CSRF token nothing is created')]
-    public function testACsrfTokenIsRequired(): void
+    #[DataProvider('actionProvider')]
+    #[TestDox('F3: without a valid CSRF token Stripe is never reached')]
+    public function testACsrfTokenIsRequired(string $url): void
+    {
+        $user = $this->login('acct_test_1', true);
+
+        $this->client->request('POST', $url, ['_token' => 'wrong']);
+
+        self::assertStringNotContainsString('stripe.test', (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertSame('acct_test_1', self::reloadProfile($user)->getPaymentAccountId());
+        self::assertSame([], self::gateway()->createdPayoutAccounts());
+    }
+
+    #[TestDox('F4: when only the link fails, the created account is kept and resumed later')]
+    public function testAFailedLinkKeepsTheAccount(): void
     {
         $user = $this->login();
+        self::gateway()->failAccountLinks();
 
-        $this->client->request('POST', self::START, ['_token' => 'wrong']);
+        $this->post(self::START);
 
-        self::assertNull(self::reloadProfile($user)->getPaymentAccountId());
-        self::assertSame([], self::gateway()->createdPayoutAccounts());
+        self::assertResponseRedirects('/collector/profile', Response::HTTP_SEE_OTHER);
+        $accountId = self::reloadProfile($user)->getPaymentAccountId();
+        self::assertNotNull($accountId);
+
+        self::gateway()->failAccountLinks(false);
+        $this->post(self::START);
+
+        self::assertResponseRedirects('https://connect.stripe.test/onboarding/'.$accountId);
+        self::assertCount(1, self::gateway()->createdPayoutAccounts());
     }
 
     #[TestDox('F4: when Stripe is unavailable a message says so and nothing is stored')]

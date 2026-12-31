@@ -1,7 +1,7 @@
 # 006 — Compte de paiement du collecteur (profil collecteur, lot 2)
 
 - Date : 2026-12-31
-- Status: Tests written
+- Status: Done
 - Issue : #16
 - Besoin : le candidat collecteur crée son compte de paiement chez Stripe et voit s'il est prêt.
   Validation par l'administrateur (lot 3), versements et emails exclus.
@@ -21,7 +21,8 @@
 4. Given un double clic, Then un seul compte est créé.
 5. When il revient de Stripe, Then un message annonce la vérification en cours ; l'état n'a pas changé.
 6. When le lien Stripe a expiré, Then il revient à son profil, qui l'invite à reprendre.
-7. Given Stripe indisponible, Then un message l'invite à réessayer et rien n'est enregistré.
+7. Given Stripe indisponible, Then un message l'invite à réessayer. Si le compte n'a pas pu être créé, rien
+   n'est enregistré ; s'il l'a été mais que le lien échoue, son identifiant est gardé et la reprise le réutilise.
 
 ### US-2 — Suivre l'état du compte (P1)
 1. Given un webhook signé `account.updated` et un compte apte aux versements chez Stripe, Then le compte

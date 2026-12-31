@@ -86,14 +86,15 @@ services:
 
   # ─── Stripe CLI — forwards test-mode webhooks to the app ────────────────────
   # Opt-in: `make stripe-listen` (profile "stripe"). Needs STRIPE_SECRET_KEY (test key)
-  # in .env.local; copy the printed whsec_… into STRIPE_WEBHOOK_SECRET.
+  # in .env.local; copy the printed whsec_… into STRIPE_WEBHOOK_SECRET and
+  # STRIPE_CONNECT_WEBHOOK_SECRET (the CLI signs both with the same secret).
   stripe:
     image: stripe/stripe-cli:latest
     profiles: ["stripe"]
     env_file:
       - path: .env.local
         required: false
-    entrypoint: ["sh", "-c", "exec stripe listen --api-key \"$$STRIPE_SECRET_KEY\" --forward-to http://frankenphp/webhook/stripe"]
+    entrypoint: ["sh", "-c", "exec stripe listen --api-key \"$$STRIPE_SECRET_KEY\" --forward-to http://frankenphp/webhook/stripe --forward-connect-to http://frankenphp/webhook/stripe/connect"]
     depends_on:
       - frankenphp
 
