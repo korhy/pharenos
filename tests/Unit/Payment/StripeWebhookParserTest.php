@@ -48,6 +48,43 @@ final class StripeWebhookParserTest extends TestCase
         yield 'no v1 part' => [self::PAYLOAD, 't='.time()];
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function refundEventProvider(): iterable
+    {
+        yield 'created' => ['refund.created', 'pending'];
+        yield 'updated' => ['refund.updated', 'succeeded'];
+        yield 'failed' => ['refund.failed', 'failed'];
+    }
+
+    #[DataProvider('refundEventProvider')]
+    #[TestDox('008 U5: a refund event gives the refund id, the payment intent, the status and the amount')]
+    public function testARefundEventIsParsed(string $type, string $status): void
+    {
+        $payload = json_encode(['id' => 'evt_test_r', 'object' => 'event', 'type' => $type, 'data' => ['object' => [
+            'id' => 're_test_1', 'object' => 'refund', 'payment_intent' => 'pi_test_1', 'status' => $status, 'amount' => 5500,
+        ]]], \JSON_THROW_ON_ERROR);
+
+        $event = (new StripeWebhookParser(webhookSecret: self::SECRET))->parse($payload, self::header($payload));
+
+        self::assertObjectHasProperty('refund', $event);
+        self::assertNotNull($event->refund);
+        self::assertSame(
+            ['re_test_1', 'pi_test_1', $status, 5500],
+            [$event->refund->refundId, $event->refund->paymentIntentId, $event->refund->status, $event->refund->amountCents],
+        );
+    }
+
+    #[TestDox('008 U5: a checkout event carries no refund')]
+    public function testACheckoutEventCarriesNoRefund(): void
+    {
+        $event = (new StripeWebhookParser(webhookSecret: self::SECRET))->parse(self::PAYLOAD, self::header(self::PAYLOAD));
+
+        self::assertObjectHasProperty('refund', $event);
+        self::assertNull($event->refund);
+    }
+
     private static function header(string $payload, ?int $timestamp = null, string $secret = self::SECRET): string
     {
         $timestamp ??= time();

@@ -49,3 +49,26 @@ export function signedAccountUpdated(accountId) {
 
     return sign(payload, connectWebhookSecret, Math.floor(Date.now() / 1000));
 }
+
+/**
+ * Builds a signed `refund.updated` webhook (succeeded) for the refund of a payment.
+ */
+export function signedRefundUpdated(paymentIntentId, refundId, amountCents) {
+    const stamp = Date.now();
+    const payload = JSON.stringify({
+        id: `evt_e2e_${stamp}_${randomBytes(4).toString('hex')}`,
+        object: 'event',
+        type: 'refund.updated',
+        data: {
+            object: {
+                id: refundId,
+                object: 'refund',
+                payment_intent: paymentIntentId,
+                status: 'succeeded',
+                amount: amountCents,
+            },
+        },
+    });
+
+    return sign(payload, webhookSecret, Math.floor(stamp / 1000));
+}

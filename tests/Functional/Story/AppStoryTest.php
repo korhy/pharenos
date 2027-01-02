@@ -15,6 +15,7 @@ use App\Enum\PayoutAccountStatus;
 use App\Enum\PickupStatus;
 use App\Pricing\PriceCalculator;
 use App\Repository\CollectorProfileRepository;
+use App\Repository\StatusHistoryRepository;
 use App\Repository\UserRepository;
 use App\Story\AppStory;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -79,6 +80,36 @@ final class AppStoryTest extends KernelTestCase
             $total = $calculator->itemsTotal($request->getItems());
             $split = $calculator->split($total, 20);
             self::assertSame([$total, $split['fee'], $split['collector']], [$payment->getAmountCents(), $payment->getPlatformFeeCents(), $payment->getCollectorAmountCents()]);
+        }
+    }
+
+    #[TestDox('008 F30: the demo dataset has a cancelled and refunded request, and its two published requests stay paid')]
+    public function testTheDemoDatasetHasACancelledAndRefundedRequest(): void
+    {
+        self::bootKernel();
+
+        AppStory::load();
+
+        $em = static::getContainer()->get('doctrine')->getManager();
+        $em->clear();
+        $repository = $em->getRepository(PickupRequest::class);
+        $cancelled = $repository->findOneBy(['reference' => 'PH-DEMO0003']);
+        self::assertNotNull($cancelled);
+        self::assertSame(PickupStatus::Cancelled, $cancelled->getStatus());
+        self::assertNotEmpty($cancelled->getCancelReason());
+        self::assertNotNull($cancelled->getCancelledAt());
+        $history = static::getContainer()->get(StatusHistoryRepository::class)->findForRequest($cancelled);
+        self::assertNotEmpty($history);
+        self::assertSame(PickupStatus::Cancelled, $history[\count($history) - 1]->getToStatus());
+        $payment = $cancelled->getPayment();
+        self::assertNotNull($payment);
+        self::assertSame(PaymentStatus::Refunded, $payment->getStatus());
+        self::assertNotEmpty($payment->getPaymentIntentId());
+        self::assertNotEmpty($payment->getRefundId());
+        foreach (['PH-DEMO0001', 'PH-DEMO0002'] as $reference) {
+            $published = $repository->findOneBy(['reference' => $reference]);
+            self::assertSame(PickupStatus::Published, $published?->getStatus(), $reference);
+            self::assertSame(PaymentStatus::Paid, $published->getPayment()?->getStatus(), $reference);
         }
     }
 
