@@ -336,6 +336,8 @@ Le candidat renseigne aussi son numéro SIRET (obligatoire, format et clé de co
 
 La page Mon profil collecteur affiche l'état de ce compte : à créer, à compléter (inscription inachevée, ou informations redemandées par le prestataire) ou prêt. Un compte prêt donne accès à l'espace du collecteur chez le prestataire. Cet état ne change que sur un webhook signé.
 
+La charte fixe aussi des engagements que l'application ne contrôle pas : déposer les appareils dans les 7 jours après l'enlèvement, ne pas les vendre, les donner ni les garder, et ne demander aucun supplément. Le collecteur peut refuser sur place un appareil dangereux ou non conforme à la description. Pharenos lui demande sa version des faits avant de trancher un signalement qui le concerne.
+
 Le profil passe au statut En attente. Un administrateur le valide ou le refuse avec un motif ; le demandeur est prévenu par email. Un profil ne peut être validé que si son compte de paiement est apte à recevoir des versements.
 
 Le candidat refusé lit le motif sur sa page et peut corriger puis renvoyer sa candidature, SIRET compris, en acceptant de nouveau la charte : elle repasse En attente avec une nouvelle date de candidature, et le compte de paiement est conservé. Un collecteur validé dont le compte de paiement n'est plus prêt garde son statut et son accès ; sa page lui demande de compléter ce compte.
@@ -553,3 +555,4 @@ Ces fonctionnalités sont hors périmètre de la V1 et classées par priorité ;
 6.  **Tournées** : un collecteur regroupe plusieurs demandes proches sur un même créneau, avec un itinéraire conseillé.
 7.  **Application installable (PWA)** : icône sur l'écran d'accueil et notifications push pour le collecteur.
 8.  **Thème sombre**.
+9.  **Assurance du collecteur** : le formulaire de candidature permet de déclarer une assurance de responsabilité civile professionnelle, que la charte exige alors.

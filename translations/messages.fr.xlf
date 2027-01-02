@@ -1025,10 +1025,6 @@
                 <source>collector_charter.title</source>
                 <target>Charte du collecteur</target>
             </trans-unit>
-            <trans-unit id="collector_charter.coming_soon">
-                <source>collector_charter.coming_soon</source>
-                <target>Texte à venir.</target>
-            </trans-unit>
             <trans-unit id="flash.collector.applied">
                 <source>flash.collector.applied</source>
                 <target>Votre candidature est envoyée.</target>

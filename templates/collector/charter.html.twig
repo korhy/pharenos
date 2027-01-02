@@ -1,11 +1,83 @@
-{% extends 'base.html.twig' %}
+{% extends 'legal/layout.html.twig' %}
 
 {% block title %}{{ 'collector_charter.title'|trans }} · {{ parent() }}{% endblock %}
 
-{% block body %}
-    <main id="main" class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-8">
-        <h1 class="text-2xl font-semibold">{{ 'collector_charter.title'|trans }}</h1>
-        {# TODO: the charter must be written before the first production release (CDC §8, legal pages). #}
-        <p class="text-muted-foreground">{{ 'collector_charter.coming_soon'|trans }}</p>
-    </main>
+{% block heading %}{{ 'collector_charter.title'|trans }}{% endblock %}
+
+{% block updated_at %}
+    <p class="text-sm text-muted-foreground">{{ 'legal.updated_at'|trans }} <time datetime="2027-01-02">2 janvier 2027</time></p>
+{% endblock %}
+
+{% block content %}
+    <p>Cette charte réunit les engagements du collecteur et ceux de Pharenos. Vous l’acceptez en envoyant votre candidature. Elle complète les <a href="{{ path('app_terms') }}">conditions d’utilisation</a>.</p>
+    <p><strong>Pharenos est une démonstration.</strong> Aucun collecteur ne se déplace, aucun appareil n’est enlevé et aucune somme n’est versée. La charte décrit les règles qu’un service réel appliquerait.</p>
+
+    <h2>1. Votre indépendance</h2>
+    <ul>
+        <li>Vous exercez à votre compte, avec votre propre numéro SIRET. Vous n’êtes pas salarié de Pharenos.</li>
+        <li>Vous choisissez votre rayon, vos créneaux et les demandes que vous acceptez. Ne pas accepter une demande n’entraîne aucune sanction.</li>
+        <li>Vous pouvez travailler avec d’autres plateformes et avoir vos propres clients.</li>
+        <li>Vous déclarez vos revenus et payez vos cotisations.</li>
+    </ul>
+
+    <h2>2. Avant de commencer</h2>
+    <ul>
+        <li>Vous fournissez des informations exactes et les corrigez quand elles changent.</li>
+        <li>Votre véhicule est en règle, assuré et adapté aux appareils transportés.</li>
+        <li>Vous respectez les règles de collecte et de transport des déchets électroniques : contrat avec la filière de recyclage et, au-delà des seuils légaux, déclaration en préfecture.</li>
+    </ul>
+
+    <h2>3. Quand vous acceptez une demande</h2>
+    <ul>
+        <li>Vous vérifiez d’abord que vous pouvez transporter tous les appareils décrits et tenir le créneau choisi.</li>
+        <li>Vous avez au maximum 3 demandes acceptées et non déposées.</li>
+        <li>Vous n’acceptez pas votre propre demande.</li>
+        <li>Si vous avez un empêchement, vous demandez votre désistement au plus tôt. C’est possible tant que l’enlèvement n’est pas confirmé. La demande est alors proposée à d’autres collecteurs.</li>
+    </ul>
+
+    <h2>4. Chez le particulier</h2>
+    <ul>
+        <li>Vous venez au créneau retenu et prévenez en cas de retard, si un téléphone est renseigné.</li>
+        <li>Vous restez courtois, respectez les lieux et ne faites aucune discrimination.</li>
+        <li>Vous n’emportez que les appareils décrits dans la demande.</li>
+        <li>Vous ne demandez aucun supplément et n’acceptez aucun paiement en dehors de Pharenos.</li>
+        <li>Vous pouvez refuser l’enlèvement si un appareil est dangereux ou ne correspond pas à la description. Vous prévenez alors Pharenos.</li>
+        <li>Vous demandez le code de remise sur place, une fois les appareils vérifiés, et jamais à l’avance. Après 5 codes erronés, la saisie est bloquée.</li>
+    </ul>
+
+    <h2>5. Jusqu’au point de collecte</h2>
+    <ul>
+        <li>Vous transportez les appareils sans les démonter, les vendre, les donner ni les garder.</li>
+        <li>Vous déposez tous les appareils dans les 7 jours, à un point de collecte proposé par Pharenos qui accepte leurs catégories. Vous respectez ses horaires et ses conditions d’accès.</li>
+        <li>Vous ne les abandonnez jamais ailleurs, même si le point de collecte les refuse. Dans ce cas, vous contactez Pharenos.</li>
+        <li>Vous prenez une photo des appareils déposés, sans personne reconnaissable. Une photo fausse ou réutilisée est un manquement grave.</li>
+    </ul>
+
+    <h2>6. Données personnelles</h2>
+    <ul>
+        <li>Vous utilisez l’adresse, les informations d’accès et le téléphone uniquement pour la collecte en cours.</li>
+        <li>Vous ne les transmettez à personne et n’en gardez aucune copie après la clôture.</li>
+        <li>Vous ne cherchez jamais à lire les données restées dans un appareil.</li>
+    </ul>
+
+    <h2>7. Votre rémunération</h2>
+    <ul>
+        <li>Le montant que vous toucherez est affiché avant l’acceptation.</li>
+        <li>Il est versé à la clôture : quand le particulier confirme le dépôt, ou 7 jours après le dépôt sans réaction de sa part.</li>
+        <li>Un problème signalé suspend le versement jusqu’à la décision d’un administrateur.</li>
+        <li>Votre compte de paiement Stripe doit rester en état de recevoir des versements.</li>
+    </ul>
+
+    <h2>8. Les engagements de Pharenos</h2>
+    <ul>
+        <li>Vous montrer, avant l’acceptation, les appareils, la commune, la distance, les créneaux et votre rémunération.</li>
+        <li>Trier les demandes par distance, sans classement payant.</li>
+        <li>Vous donner le motif d’un refus de candidature ou d’un retrait de validation.</li>
+        <li>Vous demander votre version des faits avant de trancher un signalement qui vous concerne.</li>
+        <li>Vous prévenir d’un changement important de cette charte.</li>
+    </ul>
+
+    <h2>9. En cas de problème ou de manquement</h2>
+    <p>Pour un accident, un dommage, un désaccord ou un désistement, écrivez à <a href="mailto:contact@clementboudinel.fr">contact@clementboudinel.fr</a> avec la référence de la demande.</p>
+    <p>Un manquement à cette charte peut entraîner le retrait de votre validation ou la suspension de votre compte. Vous pouvez contester cette décision à la même adresse.</p>
 {% endblock %}
