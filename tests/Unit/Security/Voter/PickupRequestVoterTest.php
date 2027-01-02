@@ -103,6 +103,64 @@ final class PickupRequestVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_ABSTAIN, self::vote(self::token($owner), self::request($owner, PickupStatus::Draft), 'ACCEPT'));
     }
 
+    /**
+     * @return iterable<string, array{PickupStatus}>
+     */
+    public static function cancellableStatusProvider(): iterable
+    {
+        yield 'published' => [PickupStatus::Published];
+        yield 'accepted' => [PickupStatus::Accepted];
+    }
+
+    #[DataProvider('cancellableStatusProvider')]
+    #[TestDox('008 U2: the author may cancel a published or accepted request')]
+    public function testTheOwnerMayCancel(PickupStatus $status): void
+    {
+        $owner = self::user(1);
+
+        self::assertSame(VoterInterface::ACCESS_GRANTED, self::vote(self::token($owner), self::request($owner, $status), PickupRequestVoter::CANCEL));
+    }
+
+    /**
+     * @return iterable<string, array{PickupStatus}>
+     */
+    public static function notCancellableStatusProvider(): iterable
+    {
+        foreach ([PickupStatus::Draft, PickupStatus::Collected, PickupStatus::Deposited, PickupStatus::Closed, PickupStatus::Cancelled, PickupStatus::Expired] as $status) {
+            yield $status->value => [$status];
+        }
+    }
+
+    #[DataProvider('notCancellableStatusProvider')]
+    #[TestDox('008 U2: the author may not cancel in any other status')]
+    public function testTheOwnerMayNotCancelInAnotherStatus(PickupStatus $status): void
+    {
+        $owner = self::user(1);
+
+        self::assertSame(VoterInterface::ACCESS_DENIED, self::vote(self::token($owner), self::request($owner, $status), PickupRequestVoter::CANCEL));
+    }
+
+    /**
+     * @return iterable<string, array{?string}>
+     */
+    public static function cancelStrangerProvider(): iterable
+    {
+        yield 'another account' => ['ROLE_USER'];
+        yield 'a collector' => ['ROLE_COLLECTOR'];
+        yield 'an administrator' => ['ROLE_ADMIN'];
+        yield 'a visitor' => [null];
+    }
+
+    #[DataProvider('cancelStrangerProvider')]
+    #[TestDox('008 U2: nobody but the author may cancel a published request')]
+    public function testOnlyTheAuthorMayCancel(?string $role): void
+    {
+        $token = null === $role ? new NullToken() : self::token(self::user(2, [$role]));
+        $request = self::request(self::user(1), PickupStatus::Published);
+
+        self::assertSame(VoterInterface::ACCESS_DENIED, self::vote($token, $request, PickupRequestVoter::CANCEL));
+    }
+
     private static function vote(TokenInterface $token, mixed $subject, string $attribute): int
     {
         return (new PickupRequestVoter())->vote($token, $subject, [$attribute]);

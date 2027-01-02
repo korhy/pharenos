@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\PaymentStatus;
+use App\Enum\RefundState;
 use App\Repository\PaymentRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * The payment of a request: amounts frozen in cents when the checkout is launched. Its state only
- * changes from the Stripe webhook handler (CLAUDE.md rule 12).
+ * The payment of a request: amounts frozen in cents when the checkout is launched. Its status only
+ * changes on a verified Stripe webhook (CLAUDE.md rule 12). The refund request and failure dates are
+ * ours: also written by the cancellation and the worker.
  */
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
 #[ORM\Table(name: 'payment')]
@@ -60,6 +62,12 @@ class Payment
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $refundedAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $refundRequestedAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $refundFailedAt = null;
 
     public function __construct(PickupRequest $pickupRequest)
     {
@@ -153,6 +161,84 @@ class Payment
         $this->status = PaymentStatus::Paid;
         $this->paymentIntentId = $paymentIntentId;
         $this->paidAt = $paidAt;
+
+        return $this;
+    }
+
+    public function getRefundId(): ?string
+    {
+        return $this->refundId;
+    }
+
+    public function getRefundRequestedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundRequestedAt;
+    }
+
+    public function getRefundedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundedAt;
+    }
+
+    public function getRefundFailedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundFailedAt;
+    }
+
+    /** What the requester is told about the refund; null when none was asked for. */
+    public function getRefundState(): ?RefundState
+    {
+        return match (true) {
+            null === $this->refundRequestedAt => null,
+            PaymentStatus::Refunded === $this->status => RefundState::Refunded,
+            null !== $this->refundFailedAt => RefundState::Failed,
+            default => RefundState::Pending,
+        };
+    }
+
+    /**
+     * Records that the full amount must be given back. The payment stays paid until Stripe confirms.
+     */
+    public function requestRefund(\DateTimeImmutable $at): static
+    {
+        if (!$this->isPaid()) {
+            throw new \LogicException('Only a paid payment can be refunded.');
+        }
+        $this->refundRequestedAt ??= $at;
+
+        return $this;
+    }
+
+    public function markRefundSent(string $refundId): static
+    {
+        $this->refundId = $refundId;
+        $this->refundFailedAt = null;
+
+        return $this;
+    }
+
+    /**
+     * Called by RefundTracker on a verified webhook only.
+     */
+    public function markRefunded(string $refundId, \DateTimeImmutable $at): static
+    {
+        $this->status = PaymentStatus::Refunded;
+        $this->refundId = $refundId;
+        $this->refundedAt = $at;
+        $this->refundFailedAt = null;
+
+        return $this;
+    }
+
+    /**
+     * Also undoes a confirmed refund that Stripe later reports as failed: the money is still held.
+     */
+    public function markRefundFailed(?string $refundId, \DateTimeImmutable $at): static
+    {
+        $this->status = PaymentStatus::Paid;
+        $this->refundId = $refundId ?? $this->refundId;
+        $this->refundedAt = null;
+        $this->refundFailedAt = $at;
 
         return $this;
     }

@@ -1,0 +1,25 @@
+{# This page is the confirmation of the cancellation. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'pickup_request.cancel.title'|trans }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <main id="main" class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-8">
+        <h1 class="text-2xl font-semibold">{{ 'pickup_request.cancel.title'|trans }}</h1>
+        <p>{{ 'pickup_request.cancel.description'|trans({'%reference%': pickup_request.reference}) }}</p>
+        {% if pickup_request.payment and pickup_request.payment.paid %}
+            <p>{{ 'pickup_request.cancel.refund'|trans({'%amount%': pickup_request.payment.amountCents|money}) }}</p>
+        {% endif %}
+
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-6', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <twig:Field:Group>
+                {{ form_row(form.reason) }}
+            </twig:Field:Group>
+            <div class="flex flex-wrap gap-2">
+                <twig:Button type="submit" variant="destructive" class="h-11 md:h-9">{{ 'pickup_request.cancel.confirm'|trans }}</twig:Button>
+                <twig:Button as="a" href="{{ path('app_pickup_request_show', {id: pickup_request.id}) }}" variant="ghost" class="h-11 md:h-9">{{ 'pickup_request.cancel.keep'|trans }}</twig:Button>
+            </div>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}

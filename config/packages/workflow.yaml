@@ -1,7 +1,7 @@
 framework:
     workflows:
         # Lifecycle of a pickup request (CDC §7, docs/workflow-demande.md). Guards and side effects
-        # are listeners in src/Workflow; only `publish` is applied by the application for now.
+        # are listeners in src/Workflow; only `publish` and `cancel` are applied by the application for now.
         pickup_request:
             type: state_machine
             audit_trail:

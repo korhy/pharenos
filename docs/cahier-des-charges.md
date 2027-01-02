@@ -142,7 +142,7 @@ Ajouts liés au paiement :
 
 | Table | Champs ajoutés ou nouveaux | Relations |
 | --- | --- | --- |
-| `payment` (nouvelle) | id, amount_cents, platform_fee_cents, collector_amount_cents, currency, status (en attente / payé / versé / remboursé), checkout_session_id, payment_intent_id, transfer_id, refund_id, paid_at, transferred_at, refunded_at | 1-1 `pickup_request` |
+| `payment` (nouvelle) | id, amount_cents, platform_fee_cents, collector_amount_cents, currency, status (en attente / payé / versé / remboursé), checkout_session_id, payment_intent_id, transfer_id, refund_id, paid_at, transferred_at, refunded_at, refund_requested_at, refund_failed_at | 1-1 `pickup_request` |
 | `collector_profile` | siret, payment_account_id, payouts_enabled |  |
 | `device_category` | price_cents |  |
 | `pickup_item` | unit_price_cents (prix figé au lancement du paiement) |  |
@@ -216,7 +216,7 @@ stateDiagram-v2
 | Collectée | Le collecteur saisit le code de remise donné par le particulier | La demande ne peut plus être annulée |
 | Déposée | Le collecteur choisit le point de collecte et joint une photo de preuve | Le particulier est invité à confirmer |
 | Clôturée | Le particulier confirme, ou 7 jours passent sans réaction | Rémunération versée au collecteur ; données de contact masquées |
-| Annulée | Le particulier annule avant la collecte | Le particulier est remboursé ; le collecteur éventuel est prévenu |
+| Annulée | Le particulier annule avant la collecte, avec un motif | Le particulier est remboursé ; le collecteur éventuel est prévenu |
 | Expirée | Aucune acceptation 30 jours après publication | Le particulier est remboursé et peut republier |
 
 Cas particuliers :
@@ -286,6 +286,10 @@ Cette page permet de publier une demande de ramassage. Le formulaire se déroule
 Paiement : le récapitulatif affiche le prix total, calculé à partir des catégories et des quantités. Le particulier paie par carte sur la page de paiement hébergée par le prestataire. La demande n'est publiée qu'à la confirmation du paiement reçue côté serveur ; si le paiement échoue ou est abandonné, elle reste en brouillon et peut être reprise. Un reçu est envoyé par email.
 
 Remboursement : intégral et automatique si la demande est annulée avant la collecte ou si elle expire. Après la collecte, un remboursement passe par un signalement et une décision de l'administrateur.
+
+Le détail de la demande affiche « Remboursement en cours » jusqu'à la confirmation du prestataire, puis le montant et la date ; le particulier reçoit alors un email. Si le prestataire est indisponible, le remboursement est repris automatiquement (7 fois, sur une quinzaine d'heures). S'il est refusé ou si les reprises sont épuisées, le détail l'indique avec l'adresse de contact, et un email d'alerte sans donnée personnelle part à cette adresse : le remboursement est alors refait à la main dans Stripe.
+
+L'annulation demande un motif (255 caractères au plus). Le collecteur éventuel reçoit un email avec la référence et la commune, sans le motif.
 
 #### B. Mes demandes
 
@@ -405,7 +409,7 @@ Liste des profils collecteur En attente, les plus anciens en premier. La fiche a
 
 Liste de toutes les demandes. Filtres : statut, période, commune, catégorie. Recherche par référence.
 
-Fiche : toutes les informations de la demande et son historique de statuts. L'administrateur peut annuler une demande ou la retirer à son collecteur, avec un motif ; les deux parties sont prévenues.
+Fiche : toutes les informations de la demande et son historique de statuts. L'administrateur peut annuler une demande ou la retirer à son collecteur, avec un motif ; les deux parties sont prévenues. L'annulation et le remboursement par l'administrateur font l'objet d'un lot à part.
 
 La fiche affiche aussi le paiement : montant, part du collecteur, commission, état, dates. L'administrateur peut rembourser le particulier, en tout ou partie, et débloquer ou annuler le versement au collecteur après un signalement.
 

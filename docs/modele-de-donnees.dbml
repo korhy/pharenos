@@ -243,6 +243,8 @@ Table payment {
   paid_at datetime
   transferred_at datetime
   refunded_at datetime
+  refund_requested_at datetime [note: 'Remboursement demandé (annulation ou expiration) ; le statut reste paid jusqu’au webhook']
+  refund_failed_at datetime [note: 'Remboursement abandonné ou refusé par Stripe']
 }
 
 Table stripe_event {

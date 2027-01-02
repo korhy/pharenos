@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Dto\CancellationData;
 use App\Dto\PickupRequestFilter;
 use App\Entity\PickupRequest;
 use App\Entity\User;
 use App\Enum\PickupStatus;
 use App\Form\Filter\PickupRequestFilterType;
+use App\Form\PickupCancellationType;
+use App\PickupRequest\Exception\CancellationNotAllowed;
+use App\PickupRequest\PickupRequestCanceller;
 use App\PickupRequest\PickupRequestDraftEditor;
 use App\PickupRequest\PickupRequestTimeline;
 use App\Repository\PickupRequestRepository;
@@ -23,7 +27,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * « Mes demandes » and the detail of a request (CDC §7.II.B and C): read-only pages for the requester.
+ * « Mes demandes », the detail of a request and its cancellation (CDC §7.II.B and C), for the requester.
  */
 #[Route('/requests')]
 final class MyPickupRequestController extends AbstractController
@@ -91,5 +95,40 @@ final class MyPickupRequestController extends AbstractController
             'pickup_request' => $pickupRequest,
             'timeline' => $timeline->build($pickupRequest->getStatus(), $histories->findForRequest($pickupRequest)),
         ]);
+    }
+
+    /** The page of the reason is the confirmation of the cancellation. */
+    #[Route('/{id}/cancel', name: 'app_pickup_request_cancel', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted(PickupRequestVoter::VIEW, subject: 'pickupRequest')]
+    public function cancel(Request $request, PickupRequest $pickupRequest, PickupRequestCanceller $canceller): Response
+    {
+        if (!$this->isGranted(PickupRequestVoter::CANCEL, $pickupRequest)) {
+            $this->addFlash('error', 'flash.pickup_request.not_cancellable');
+
+            return $this->redirectToDetail($pickupRequest);
+        }
+
+        $data = new CancellationData();
+        $form = $this->createForm(PickupCancellationType::class, $data)->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $canceller->cancel($pickupRequest, $data->reason);
+                $this->addFlash('success', 'flash.pickup_request.cancelled');
+            } catch (CancellationNotAllowed) {
+                $this->addFlash('error', 'flash.pickup_request.not_cancellable');
+            }
+
+            return $this->redirectToDetail($pickupRequest);
+        }
+
+        return $this->render('pickup_request/cancel.html.twig', [
+            'pickup_request' => $pickupRequest,
+            'form' => $form,
+        ]);
+    }
+
+    private function redirectToDetail(PickupRequest $pickupRequest): Response
+    {
+        return $this->redirectToRoute('app_pickup_request_show', ['id' => $pickupRequest->getId()], Response::HTTP_SEE_OTHER);
     }
 }

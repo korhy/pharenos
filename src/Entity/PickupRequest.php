@@ -384,6 +384,19 @@ class PickupRequest
         return $this;
     }
 
+    public function markCancelled(string $reason, \DateTimeImmutable $cancelledAt): static
+    {
+        $this->cancelReason = $reason;
+        $this->cancelledAt = $cancelledAt;
+
+        return $this;
+    }
+
+    public function getCancelledAt(): ?\DateTimeImmutable
+    {
+        return $this->cancelledAt;
+    }
+
     public function getCancelReason(): ?string
     {
         return $this->cancelReason;

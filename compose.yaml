@@ -95,7 +95,7 @@ services:
     env_file:
       - path: .env.local
         required: false
-    entrypoint: ["sh", "-c", "exec stripe listen --api-key \"$$STRIPE_SECRET_KEY\" --events checkout.session.completed,account.updated --forward-to http://frankenphp/webhook/stripe --forward-connect-to http://frankenphp/webhook/stripe/connect"]
+    entrypoint: ["sh", "-c", "exec stripe listen --api-key \"$$STRIPE_SECRET_KEY\" --events checkout.session.completed,account.updated,refund.created,refund.updated,refund.failed --forward-to http://frankenphp/webhook/stripe --forward-connect-to http://frankenphp/webhook/stripe/connect"]
     depends_on:
       - frankenphp
 

@@ -20,10 +20,14 @@
             </p>
         </header>
 
+        {% if pickup_request.payment and pickup_request.payment.refundState %}
+            {{ include('pickup_request/_refund_status.html.twig', {payment: pickup_request.payment, reference: pickup_request.reference}, with_context: false) }}
+        {% endif %}
+
         {% if status.cancelled and pickup_request.cancelReason %}
             <twig:Alert variant="destructive">
                 <twig:ux:icon name="lucide:circle-alert" aria-hidden="true" />
-                <twig:Alert:Description>{{ 'pickup_request.show.cancel_reason'|trans }} {{ pickup_request.cancelReason }}</twig:Alert:Description>
+                <twig:Alert:Description class="min-w-0 wrap-anywhere">{{ 'pickup_request.show.cancel_reason'|trans }} {{ pickup_request.cancelReason|nl2br }}</twig:Alert:Description>
             </twig:Alert>
         {% endif %}
 
@@ -104,5 +108,11 @@
                 </ul>
             </twig:Card:Content>
         </twig:Card>
+
+        {% if is_granted('CANCEL', pickup_request) %}
+            <div>
+                <twig:Button as="a" href="{{ path('app_pickup_request_cancel', {id: pickup_request.id}) }}" variant="outline" class="h-11 md:h-9">{{ 'pickup_request.show.cancel'|trans }}</twig:Button>
+            </div>
+        {% endif %}
     </main>
 {% endblock %}

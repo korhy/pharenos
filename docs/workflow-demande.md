@@ -52,6 +52,23 @@ Chaque transition écrit une ligne dans `status_history` (auteur nul pour le Sch
   l'email de reçu une fois la transition terminée.
 - `StatusHistoryListener` (événement `completed`, toutes transitions) écrit la ligne `status_history`.
 
+## Implémentation de `cancel` (annulation avec remboursement)
+
+- `GET/POST /requests/{id}/cancel` (auteur seul, voter `CANCEL` en `published` ou `accepted`) appelle
+  `PickupRequestCanceller` : transaction, demande relue sous verrou, puis `apply('cancel')` avec le motif.
+- `CancelListener` note le motif et la date, puis `RefundRequester` date la demande de remboursement et met
+  en file `RefundPayment`, et `CancellationMailer` prévient le collecteur éventuel. Tout est enregistré
+  ensemble, ou rien.
+- `RefundPaymentHandler` appelle Stripe hors transaction (clé d'idempotence `refund-<référence>`). Stripe
+  indisponible : Messenger reprend. Refus, ou reprises épuisées (`RefundAbandonedListener`) : échec et alerte
+  à l'adresse de contact. Après des reprises épuisées, le message est dans `failed` et se rejoue avec
+  `messenger:failed:retry`. Après un refus de Stripe, il n'y est pas : le remboursement se refait à la main
+  dans Stripe.
+- Les webhooks `refund.created`, `refund.updated` et `refund.failed`, rattachés par `payment_intent_id`,
+  passent par `ProcessRefundEvent`. `RefundTracker` (seul à faire avancer un remboursement, demande puis
+  paiement verrouillés) marque le paiement `refunded` et envoie l'email au particulier, ou note l'échec.
+- Le verrou d'un paiement se prend toujours après celui de sa demande.
+
 ## Tâches planifiées
 
 Symfony Scheduler, consommé par le worker Messenger : expiration des demandes publiées depuis plus

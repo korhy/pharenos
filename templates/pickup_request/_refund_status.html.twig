@@ -1,0 +1,21 @@
+{% set amount = payment.amountCents|money %}
+{% if payment.refundState.value == 'failed' %}
+    <twig:Alert variant="destructive">
+        <twig:ux:icon name="lucide:circle-alert" aria-hidden="true" />
+        <twig:Alert:Description>
+            <p>{{ 'pickup_request.refund.failed'|trans({'%amount%': amount, '%reference%': reference}) }}</p>
+            <p>{{ 'pickup_request.refund.contact'|trans }} <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+        </twig:Alert:Description>
+    </twig:Alert>
+{% else %}
+    <twig:Alert role="status">
+        <twig:ux:icon name="{{ payment.refundState.value == 'refunded' ? 'lucide:check' : 'lucide:circle-alert' }}" aria-hidden="true" />
+        <twig:Alert:Description>
+            {% if payment.refundState.value == 'refunded' %}
+                {{ 'pickup_request.refund.refunded'|trans({'%amount%': amount, '%date%': payment.refundedAt|date('d/m/Y')}) }}
+            {% else %}
+                {{ 'pickup_request.refund.pending'|trans({'%amount%': amount}) }}
+            {% endif %}
+        </twig:Alert:Description>
+    </twig:Alert>
+{% endif %}

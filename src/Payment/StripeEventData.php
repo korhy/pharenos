@@ -17,6 +17,8 @@ final readonly class StripeEventData
         public ?string $paymentStatus,
         public ?string $clientReferenceId = null,
         public ?string $metadataPaymentId = null,
+        /** Set for a `refund.*` event only. */
+        public ?RefundEventData $refund = null,
     ) {
     }
 }

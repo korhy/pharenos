@@ -280,6 +280,14 @@
                 <source>collector_profile.rejection_reason.too_long</source>
                 <target>Le motif ne peut pas dépasser 1 000 caractères.</target>
             </trans-unit>
+            <trans-unit id="pickup_request.cancel_reason.not_blank">
+                <source>pickup_request.cancel_reason.not_blank</source>
+                <target>Saisissez le motif de l’annulation.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel_reason.too_long">
+                <source>pickup_request.cancel_reason.too_long</source>
+                <target>Le motif ne peut pas dépasser 255 caractères.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

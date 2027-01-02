@@ -17,6 +17,16 @@ interface PaymentGatewayInterface
     public function expireCheckoutSession(string $sessionId): void;
 
     /**
+     * Gives money back to the card of a payment. The same idempotency key never refunds twice.
+     *
+     * @return string the refund id
+     *
+     * @throws Exception\RefundRejected  Stripe refuses this refund: trying again is useless
+     * @throws PaymentGatewayUnavailable try again later
+     */
+    public function refund(RefundRequest $request): string;
+
+    /**
      * Creates the account that will receive a collector's transfers. Only the email leaves the application.
      *
      * @return string the account id

@@ -1,0 +1,9 @@
+{{ 'email.greeting'|trans({'%first_name%': first_name}) }}
+
+{{ 'email.pickup_request_refunded.intro'|trans({'%reference%': reference, '%amount%': amount_cents|money}) }}
+
+{{ 'email.pickup_request_refunded.delay'|trans }}
+
+{{ request_url }}
+
+{{ 'email.signature'|trans }}
