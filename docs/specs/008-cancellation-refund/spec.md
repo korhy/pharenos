@@ -1,7 +1,7 @@
 # 008 — Annulation par le particulier avec remboursement
 
 - Date : 2027-01-02
-- Status: In review
+- Status: Done
 - Issue : #22
 - Besoin : depuis le détail de sa demande, le particulier l'annule avec un motif tant que les appareils ne sont pas
   collectés ; il est remboursé en entier et le collecteur éventuel est prévenu.
