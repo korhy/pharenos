@@ -273,14 +273,17 @@ final class CollectorApplicationTest extends WebTestCase
         self::assertSelectorTextContains('#collector_application_siret_error', 'déjà utilisé');
     }
 
-    #[TestDox('F21: the charter is public and says its text is to come')]
+    #[TestDox('F21: the charter is public, states the collector’s commitments and recalls the demonstration')]
     public function testTheCharterIsPublic(): void
     {
         $this->client->request('GET', '/collector-charter');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Charte du collecteur');
-        self::assertSelectorTextContains('main', 'Texte à venir');
+        self::assertSelectorTextContains('main', 'Pharenos est une démonstration.');
+        self::assertSelectorTextContains('main', 'Vous déposez tous les appareils dans les 7 jours');
+        self::assertSelectorTextNotContains('main', 'Texte à venir');
+        self::assertSelectorExists('main a[href="/terms"]');
     }
 
     #[TestDox('F21: the application form links to the charter')]
