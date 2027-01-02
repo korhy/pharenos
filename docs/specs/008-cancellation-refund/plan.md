@@ -58,8 +58,9 @@ Ordre des verrous, partout : la demande, puis le paiement.
   - remboursement jamais demandé, ou montant différent du paiement → aucun effet, erreur dans le journal ;
   - `succeeded` : sans effet si déjà remboursé, ou si **ce même** remboursement a déjà échoué ; sinon `markRefunded`
     et email au particulier ;
-  - `failed` ou `canceled` : sans effet si un **autre** remboursement est noté, ou si l'échec est déjà connu (l'id est
-    noté s'il manquait) ; sinon `markRefundFailed` et alerte ;
+  - `failed` ou `canceled` : sans effet si un **autre** remboursement est noté et n'a pas échoué. Échec déjà connu :
+    pas de seconde alerte pour le même remboursement (l'id est noté s'il manquait) ; un nouveau remboursement qui échoue
+    à son tour remplace l'id et envoie une alerte. Sinon `markRefundFailed` et alerte ;
   - `pending`, `requires_action` : aucun effet.
 - État, et email mis en file, dans la même transaction.
 

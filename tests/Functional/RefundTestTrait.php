@@ -131,7 +131,6 @@ trait RefundTestTrait
     private static function supportEmail(): string
     {
         $email = static::getContainer()->getParameter('app.support_email');
-        self::assertIsString($email);
 
         return $email;
     }

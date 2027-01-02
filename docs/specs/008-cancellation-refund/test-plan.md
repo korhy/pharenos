@@ -55,6 +55,7 @@ Le message est remis directement au handler : en test, `async` garde les message
 | F24 | désordre : `failed` avant `succeeded` pour le même id → reste `Failed`, aucun email de remboursement | cas limites |
 | F25 | `succeeded` puis `failed` pour le même id → `Failed`, `refundedAt` effacé, alerte envoyée | cas limites |
 | F26 | après un échec, `succeeded` d'un autre remboursement → `refunded`, nouvel id, email au particulier ; un `failed` tardif du premier ne change plus rien | US-3.3 |
+| F31 | un premier remboursement échoué, puis un second échoué aussi : nouvel id noté, seconde alerte ; un `succeeded` tardif du second ne change rien (ni `refunded`, ni email) | cas limites, relecture |
 | F27 | `succeeded` et `failed` d'un montant partiel, ou sur une demande non annulée : 200, rien ne change, erreur dans le journal | cas limites |
 | F28 | `pending` et `requires_action` : aucun effet ; `payment_intent` inconnu : 200, aucun événement enregistré | plan, webhook |
 | F29 | email d'alerte : à `app.support_email` seulement ; référence, montant, `payment_intent` et id du remboursement ; sans cet id après un abandon. Ni prénom, nom, email, téléphone, rue, commune ou motif du particulier (HTML, texte et objet) | US-3.2, FR-7 |

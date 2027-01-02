@@ -397,6 +397,19 @@ final class PickupRequestCancellationTest extends WebTestCase
         self::assertCount(0, $crawler->filter('main script, main b'));
     }
 
+    #[TestDox('F12: the line breaks of the reason are kept on the detail')]
+    public function testTheReasonKeepsItsLineBreaks(): void
+    {
+        $author = UserFactory::createOne();
+        $request = self::paidRequest($author);
+        $this->client->loginUser($author);
+
+        $this->cancel($request, "Première ligne\nSeconde ligne");
+        $this->client->followRedirect();
+
+        self::assertMatchesRegularExpression('#Première ligne\s*<br\s*/?>\s*Seconde ligne#u', (string) $this->client->getResponse()->getContent());
+    }
+
     private static function cancelUrl(PickupRequest $request): string
     {
         return \sprintf('/requests/%d/cancel', $request->getId());

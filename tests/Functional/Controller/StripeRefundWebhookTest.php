@@ -217,6 +217,26 @@ final class StripeRefundWebhookTest extends WebTestCase
         self::assertSame([$author->getEmail()], self::recipients(self::emails()[1]));
     }
 
+    #[TestDox('F31: a second refund that fails too is noted and alerted; its late success changes nothing')]
+    public function testASecondRefundThatFailsToo(): void
+    {
+        $request = self::refundPendingRequest();
+        $this->receive($request, 'evt_refund_1', 're_test_1', 'failed');
+        $this->receive($request, 'evt_refund_2', 're_test_2', 'failed');
+
+        $this->receive($request, 'evt_refund_3', 're_test_2', 'succeeded');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        $payment = self::paymentOf($request->getId());
+        self::assertSame('re_test_2', $payment->getRefundId());
+        self::assertSame(RefundState::Failed, $payment->getRefundState());
+        self::assertSame(PaymentStatus::Paid, $payment->getStatus());
+        self::assertQueuedEmailCount(2);
+        foreach (self::emails() as $email) {
+            self::assertSame([self::supportEmail()], self::recipients($email));
+        }
+    }
+
     /**
      * @return iterable<string, array{string, int, bool}>
      */
