@@ -4,6 +4,10 @@
 
 {% block heading %}{{ 'legal.privacy'|trans }}{% endblock %}
 
+{% block updated_at %}
+    <p class="text-sm text-muted-foreground">{{ 'legal.updated_at'|trans }} <time datetime="2027-01-02">2 janvier 2027</time></p>
+{% endblock %}
+
 {% block content %}
     <h2>Responsable</h2>
     <p>Clément Boudinel est responsable des données traitées sur Pharenos. Pour toute question ou demande : <a href="mailto:contact@clementboudinel.fr">contact@clementboudinel.fr</a>.</p>
@@ -27,6 +31,11 @@
             <twig:Table:Row>
                 <twig:Table:Cell class="whitespace-normal align-top">Appareils, adresse, accès, créneaux, téléphone et commentaire facultatifs</twig:Table:Cell>
                 <twig:Table:Cell class="whitespace-normal align-top">Publier et suivre une demande</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Exécution des conditions d’utilisation</twig:Table:Cell>
+            </twig:Table:Row>
+            <twig:Table:Row>
+                <twig:Table:Cell class="whitespace-normal align-top">Motif d’annulation d’une demande</twig:Table:Cell>
+                <twig:Table:Cell class="whitespace-normal align-top">Garder la trace de l’annulation</twig:Table:Cell>
                 <twig:Table:Cell class="whitespace-normal align-top">Exécution des conditions d’utilisation</twig:Table:Cell>
             </twig:Table:Row>
             <twig:Table:Row>

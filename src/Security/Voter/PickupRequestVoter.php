@@ -22,6 +22,7 @@ final class PickupRequestVoter extends Voter
     public const string EDIT_DRAFT = 'EDIT_DRAFT';
     public const string PAY = 'PAY';
     public const string VIEW = 'VIEW';
+    public const string CANCEL = 'CANCEL';
     /** Subject: the User who wants to compose a new request. */
     public const string CREATE = 'CREATE';
 
@@ -29,7 +30,7 @@ final class PickupRequestVoter extends Voter
     {
         return match ($attribute) {
             self::CREATE => $subject instanceof User,
-            self::EDIT_DRAFT, self::PAY, self::VIEW => $subject instanceof PickupRequest,
+            self::EDIT_DRAFT, self::PAY, self::VIEW, self::CANCEL => $subject instanceof PickupRequest,
             default => false,
         };
     }
@@ -51,6 +52,7 @@ final class PickupRequestVoter extends Voter
 
         return match ($attribute) {
             self::VIEW => true,
+            self::CANCEL => \in_array($subject->getStatus(), [PickupStatus::Published, PickupStatus::Accepted], true),
             self::EDIT_DRAFT, self::PAY => PickupStatus::Draft === $subject->getStatus(),
             default => false,
         };

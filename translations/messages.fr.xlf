@@ -1349,6 +1349,118 @@
                 <source>email.collector_withdrawn.cta</source>
                 <target>Voir mon profil collecteur</target>
             </trans-unit>
+            <trans-unit id="flash.pickup_request.cancelled">
+                <source>flash.pickup_request.cancelled</source>
+                <target>Votre demande est annulée.</target>
+            </trans-unit>
+            <trans-unit id="flash.pickup_request.not_cancellable">
+                <source>flash.pickup_request.not_cancellable</source>
+                <target>Cette demande ne peut plus être annulée.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.show.cancel">
+                <source>pickup_request.show.cancel</source>
+                <target>Annuler la demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel.title">
+                <source>pickup_request.cancel.title</source>
+                <target>Annuler la demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel.description">
+                <source>pickup_request.cancel.description</source>
+                <target>Vous allez annuler la demande %reference%. Cette action est définitive.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel.refund">
+                <source>pickup_request.cancel.refund</source>
+                <target>Le remboursement est intégral : %amount%.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel.reason">
+                <source>pickup_request.cancel.reason</source>
+                <target>Motif de l’annulation</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel.reason_help">
+                <source>pickup_request.cancel.reason_help</source>
+                <target>255 caractères au maximum.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel.confirm">
+                <source>pickup_request.cancel.confirm</source>
+                <target>Confirmer l’annulation</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.cancel.keep">
+                <source>pickup_request.cancel.keep</source>
+                <target>Garder ma demande</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.refund.pending">
+                <source>pickup_request.refund.pending</source>
+                <target>Remboursement en cours : %amount%.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.refund.refunded">
+                <source>pickup_request.refund.refunded</source>
+                <target>Remboursement de %amount% effectué le %date%.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.refund.failed">
+                <source>pickup_request.refund.failed</source>
+                <target>Le remboursement de %amount% pour la demande %reference% n’a pas abouti.</target>
+            </trans-unit>
+            <trans-unit id="pickup_request.refund.contact">
+                <source>pickup_request.refund.contact</source>
+                <target>Écrivez-nous en indiquant cette référence :</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_refunded.subject">
+                <source>email.pickup_request_refunded.subject</source>
+                <target>Votre demande %reference% est remboursée</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_refunded.intro">
+                <source>email.pickup_request_refunded.intro</source>
+                <target>Le remboursement de votre demande %reference% est effectué : %amount%.</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_refunded.delay">
+                <source>email.pickup_request_refunded.delay</source>
+                <target>La somme apparaît sur votre compte selon les délais de votre banque.</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_refunded.cta">
+                <source>email.pickup_request_refunded.cta</source>
+                <target>Voir ma demande</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_cancelled.subject">
+                <source>email.pickup_request_cancelled.subject</source>
+                <target>La demande %reference% est annulée</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_cancelled.intro">
+                <source>email.pickup_request_cancelled.intro</source>
+                <target>La demande %reference% (%city%), que vous aviez acceptée, est annulée par le particulier.</target>
+            </trans-unit>
+            <trans-unit id="email.pickup_request_cancelled.next">
+                <source>email.pickup_request_cancelled.next</source>
+                <target>Ne vous déplacez pas : il n’y a plus rien à collecter.</target>
+            </trans-unit>
+            <trans-unit id="email.refund_failed_alert.subject">
+                <source>email.refund_failed_alert.subject</source>
+                <target>Remboursement à traiter : %reference%</target>
+            </trans-unit>
+            <trans-unit id="email.refund_failed_alert.intro">
+                <source>email.refund_failed_alert.intro</source>
+                <target>Le remboursement de la demande %reference% n’a pas abouti.</target>
+            </trans-unit>
+            <trans-unit id="email.refund_failed_alert.amount">
+                <source>email.refund_failed_alert.amount</source>
+                <target>Montant :</target>
+            </trans-unit>
+            <trans-unit id="email.refund_failed_alert.payment_intent">
+                <source>email.refund_failed_alert.payment_intent</source>
+                <target>Paiement Stripe :</target>
+            </trans-unit>
+            <trans-unit id="email.refund_failed_alert.refund">
+                <source>email.refund_failed_alert.refund</source>
+                <target>Remboursement Stripe :</target>
+            </trans-unit>
+            <trans-unit id="email.refund_failed_alert.unknown">
+                <source>email.refund_failed_alert.unknown</source>
+                <target>inconnu</target>
+            </trans-unit>
+            <trans-unit id="email.refund_failed_alert.next">
+                <source>email.refund_failed_alert.next</source>
+                <target>Vérifiez le paiement dans le tableau de bord Stripe et refaites le remboursement à la main.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

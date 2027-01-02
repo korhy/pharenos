@@ -1,0 +1,9 @@
+{{ 'email.refund_failed_alert.intro'|trans({'%reference%': reference}) }}
+
+- {{ 'email.refund_failed_alert.amount'|trans }} {{ amount_cents|money }}
+- {{ 'email.refund_failed_alert.payment_intent'|trans }} {{ payment_intent_id ?? 'email.refund_failed_alert.unknown'|trans }}
+{% if refund_id %}
+- {{ 'email.refund_failed_alert.refund'|trans }} {{ refund_id }}
+{% endif %}
+
+{{ 'email.refund_failed_alert.next'|trans }}

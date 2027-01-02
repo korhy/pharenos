@@ -1,0 +1,5 @@
+<p>{{ 'email.greeting'|trans({'%first_name%': first_name}) }}</p>
+<p>{{ 'email.pickup_request_refunded.intro'|trans({'%reference%': reference, '%amount%': amount_cents|money}) }}</p>
+<p>{{ 'email.pickup_request_refunded.delay'|trans }}</p>
+<p><a href="{{ request_url }}">{{ 'email.pickup_request_refunded.cta'|trans }}</a></p>
+<p>{{ 'email.signature'|trans }}</p>

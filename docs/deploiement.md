@@ -126,7 +126,7 @@ Un projet Coolify, deux environnements (`preprod`, `production`), chacun avec tr
 
    | Endpoint | « Events from » | Événement | Variable |
    |---|---|---|---|
-   | `https://<domaine>/webhook/stripe` | Your account | `checkout.session.completed` | `STRIPE_WEBHOOK_SECRET` |
+   | `https://<domaine>/webhook/stripe` | Your account | `checkout.session.completed`, `refund.created`, `refund.updated`, `refund.failed` | `STRIPE_WEBHOOK_SECRET` |
    | `https://<domaine>/webhook/stripe/connect` | Connected accounts | `account.updated` | `STRIPE_CONNECT_WEBHOOK_SECRET` |
 
 ### Vérifications après déploiement

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Payment;
 
+use App\Payment\Exception\RefundRejected;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\InvalidRequestException;
+use Stripe\Exception\RateLimitException;
 use Stripe\StripeClient;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -84,6 +86,28 @@ final class StripePaymentGateway implements PaymentGatewayInterface
         }
     }
 
+    public function refund(RefundRequest $request): string
+    {
+        try {
+            $refund = $this->client()->refunds->create([
+                'payment_intent' => $request->paymentIntentId,
+                'amount' => $request->amountCents,
+                'metadata' => $request->metadata,
+            ], ['idempotency_key' => $request->idempotencyKey]);
+        } catch (RateLimitException $exception) {
+            // Extends InvalidRequestException, but passes with time.
+            throw $this->unavailable('Stripe could not create the refund.', $exception);
+        } catch (InvalidRequestException $exception) {
+            $this->logger->error('Stripe rejected the refund.', $this->errorContext($exception) + ['payment_intent' => $request->paymentIntentId]);
+
+            throw new RefundRejected('Stripe rejected the refund.', previous: $exception);
+        } catch (ApiErrorException $exception) {
+            throw $this->unavailable('Stripe could not create the refund.', $exception);
+        }
+
+        return (string) $refund->id;
+    }
+
     public function createPayoutAccount(string $email, string $idempotencyKey): string
     {
         try {
@@ -151,14 +175,22 @@ final class StripePaymentGateway implements PaymentGatewayInterface
      */
     private function unavailable(string $message, ?ApiErrorException $exception = null): PaymentGatewayUnavailable
     {
-        $this->logger->error($message, null === $exception ? [] : [
+        $this->logger->error($message, null === $exception ? [] : $this->errorContext($exception));
+
+        return new PaymentGatewayUnavailable($message, previous: $exception);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function errorContext(ApiErrorException $exception): array
+    {
+        return [
             'stripe_error' => $exception->getMessage(),
             'stripe_code' => $exception->getStripeCode(),
             'http_status' => $exception->getHttpStatus(),
             'request_id' => $exception->getRequestId(),
-        ]);
-
-        return new PaymentGatewayUnavailable($message, previous: $exception);
+        ];
     }
 
     private function client(): StripeClient

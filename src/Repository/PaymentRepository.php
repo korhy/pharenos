@@ -22,4 +22,9 @@ class PaymentRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['checkoutSessionId' => $sessionId]);
     }
+
+    public function findOneByPaymentIntentId(string $paymentIntentId): ?Payment
+    {
+        return $this->findOneBy(['paymentIntentId' => $paymentIntentId]);
+    }
 }

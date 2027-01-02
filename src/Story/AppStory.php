@@ -8,7 +8,6 @@ use App\Entity\DeviceCategory;
 use App\Entity\User;
 use App\Enum\CollectionPointType;
 use App\Enum\ItemCondition;
-use App\Enum\PaymentStatus;
 use App\Enum\PickupStatus;
 use App\Enum\VehicleType;
 use App\Factory\AvailabilitySlotFactory;
@@ -18,6 +17,7 @@ use App\Factory\DeviceCategoryFactory;
 use App\Factory\PaymentFactory;
 use App\Factory\PickupItemFactory;
 use App\Factory\PickupRequestFactory;
+use App\Factory\StatusHistoryFactory;
 use App\Factory\UserFactory;
 use App\Pricing\PriceCalculator;
 use Zenstruck\Foundry\Attribute\AsFixture;
@@ -26,7 +26,8 @@ use Zenstruck\Foundry\Story;
 /**
  * Demo dataset (CDC §8 « Jeu d'essai »): one account per profile, all with
  * UserFactory::DEFAULT_PASSWORD, the device categories with their prices and a few collection
- * points. One draft and two paid published requests for the particulier account; other statuses come with their transitions. Loaded without a logged-in admin: no admin log entry.
+ * points. One draft, two paid published requests and one cancelled and refunded request for the particulier
+ * account; other statuses come with their transitions. Loaded without a logged-in admin: no admin log entry.
  */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story
@@ -54,8 +55,8 @@ final class AppStory extends Story
     }
 
     /**
-     * One draft and two published requests (paid), for the requester account. The other statuses
-     * come with their transitions.
+     * One draft, two published requests (paid) and one cancelled and refunded, for the requester account.
+     * The other statuses come with their transitions.
      *
      * @param array<string, DeviceCategory> $categories
      */
@@ -69,13 +70,18 @@ final class AppStory extends Story
         PickupItemFactory::createOne(['pickupRequest' => $draft, 'deviceCategory' => $categories['Smartphone'], 'label' => 'Vieux smartphone', 'quantity' => 2, 'condition' => ItemCondition::OutOfOrder]);
         AvailabilitySlotFactory::createOne(['pickupRequest' => $draft, 'startAt' => $now->modify('+3 days')->setTime(9, 0), 'endAt' => $now->modify('+3 days')->setTime(12, 0)]);
 
+        // Their payments do not exist at Stripe: cancelling a published one shows a failed refund.
         foreach ([
             ['PH-DEMO0001', 'Nantes', '44000', '47.2184000', '-1.5536000', [['Ordinateur portable', 'Portable de bureau', 1, ItemCondition::Working], ['Écran', 'Écran 24 pouces', 1, ItemCondition::OutOfOrder]]],
             ['PH-DEMO0002', 'Lille', '59000', '50.6292000', '3.0573000', [['Tablette', 'Tablette familiale', 2, ItemCondition::Working]]],
+            ['PH-DEMO0003', 'Bordeaux', '33000', '44.8378000', '-0.5792000', [['Imprimante', 'Imprimante de salon', 1, ItemCondition::OutOfOrder]]],
         ] as [$reference, $city, $postalCode, $latitude, $longitude, $lines]) {
+            $cancelled = 'PH-DEMO0003' === $reference;
             $request = PickupRequestFactory::createOne([
                 'requester' => $requester,
-                'status' => PickupStatus::Published,
+                'status' => $cancelled ? PickupStatus::Cancelled : PickupStatus::Published,
+                'cancelReason' => $cancelled ? 'J’ai donné l’imprimante à un voisin.' : null,
+                'cancelledAt' => $cancelled ? $now->modify('-1 day') : null,
                 'reference' => $reference,
                 'createdAt' => $now->modify('-2 days'),
                 'publishedAt' => $now->modify('-2 days'),
@@ -92,16 +98,22 @@ final class AppStory extends Story
             AvailabilitySlotFactory::createOne(['pickupRequest' => $request, 'startAt' => $now->modify('+5 days')->setTime(14, 0), 'endAt' => $now->modify('+5 days')->setTime(18, 0)]);
             $total = $calculator->itemsTotal($items);
             $split = $calculator->split($total, 20);
-            PaymentFactory::createOne([
+            $payment = $cancelled
+                ? PaymentFactory::new()->refunded()->with(['refundId' => 're_test_demo_'.strtolower($reference), 'refundRequestedAt' => $now->modify('-1 day'), 'refundedAt' => $now->modify('-1 day')])
+                : PaymentFactory::new()->paid();
+            $payment->create([
                 'pickupRequest' => $request,
                 'amountCents' => $total,
                 'platformFeeCents' => $split['fee'],
                 'collectorAmountCents' => $split['collector'],
-                'status' => PaymentStatus::Paid,
                 'checkoutSessionId' => 'cs_test_demo_'.strtolower($reference),
                 'paymentIntentId' => 'pi_test_demo_'.strtolower($reference),
                 'paidAt' => $now->modify('-2 days'),
             ]);
+            if ($cancelled) {
+                StatusHistoryFactory::createOne(['pickupRequest' => $request, 'createdAt' => $now->modify('-2 days')]);
+                StatusHistoryFactory::createOne(['pickupRequest' => $request, 'actor' => $requester, 'fromStatus' => PickupStatus::Published, 'toStatus' => PickupStatus::Cancelled, 'createdAt' => $now->modify('-1 day')]);
+            }
         }
     }
 

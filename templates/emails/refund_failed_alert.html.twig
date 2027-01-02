@@ -1,0 +1,7 @@
+<p>{{ 'email.refund_failed_alert.intro'|trans({'%reference%': reference}) }}</p>
+<ul>
+    <li>{{ 'email.refund_failed_alert.amount'|trans }} {{ amount_cents|money }}</li>
+    <li>{{ 'email.refund_failed_alert.payment_intent'|trans }} {{ payment_intent_id ?? 'email.refund_failed_alert.unknown'|trans }}</li>
+    {% if refund_id %}<li>{{ 'email.refund_failed_alert.refund'|trans }} {{ refund_id }}</li>{% endif %}
+</ul>
+<p>{{ 'email.refund_failed_alert.next'|trans }}</p>

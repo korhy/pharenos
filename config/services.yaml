@@ -11,6 +11,8 @@ parameters:
     app.mail_sender: '%env(MAIL_SENDER)%'
     # Platform commission, in percent of the price, rounded down to the cent (CDC §9 « Paiement »).
     app.platform_fee_percent: 20
+    # Contact address shown to users, and recipient of the alerts that need a person (failed refund).
+    app.support_email: 'contact@clementboudinel.fr'
 
 services:
     # default configuration for services in *this* file

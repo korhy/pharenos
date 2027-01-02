@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Payment;
 
+use App\Payment\Exception\RefundRejected;
+
 /**
  * Test-environment gateway (aliased in `when@test`): no network, a journal of the calls for assertions.
  * Session ids are random so that several processes (E2E server) never collide on the unique column.
@@ -17,6 +19,16 @@ final class InMemoryPaymentGateway implements PaymentGatewayInterface
     private array $expiredSessionIds = [];
 
     private bool $failExpiries = false;
+
+    /** @var array<string, string> refund ids by idempotency key */
+    private array $refundIds = [];
+
+    /** @var list<RefundRequest> */
+    private array $createdRefunds = [];
+
+    private bool $failRefunds = false;
+
+    private bool $rejectRefunds = false;
 
     /** @var list<array{email: string, idempotencyKey: string}> */
     private array $createdPayoutAccounts = [];
@@ -51,6 +63,40 @@ final class InMemoryPaymentGateway implements PaymentGatewayInterface
         }
 
         $this->expiredSessionIds[] = $sessionId;
+    }
+
+    public function failRefunds(bool $fail = true): void
+    {
+        $this->failRefunds = $fail;
+    }
+
+    public function rejectRefunds(bool $reject = true): void
+    {
+        $this->rejectRefunds = $reject;
+    }
+
+    public function refund(RefundRequest $request): string
+    {
+        if ($this->failRefunds) {
+            throw new PaymentGatewayUnavailable('Simulated Stripe failure while refunding.');
+        }
+        if ($this->rejectRefunds) {
+            throw new RefundRejected('Simulated Stripe refusal of the refund.');
+        }
+        if (!isset($this->refundIds[$request->idempotencyKey])) {
+            $this->createdRefunds[] = $request;
+            $this->refundIds[$request->idempotencyKey] = 're_test_'.bin2hex(random_bytes(8));
+        }
+
+        return $this->refundIds[$request->idempotencyKey];
+    }
+
+    /**
+     * @return list<RefundRequest>
+     */
+    public function createdRefunds(): array
+    {
+        return $this->createdRefunds;
     }
 
     public function failPayoutAccounts(bool $fail = true): void
